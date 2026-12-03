@@ -2,8 +2,10 @@ import { isTimeZone } from '@flightcheck/domain';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
 import { z } from 'zod';
+import { AirportDirectory } from './airports.ts';
 import type { Config } from './config.ts';
 import { HttpError } from './errors.ts';
+import { IDEMPOTENCY_KEY, monitorBody, Monitors } from './monitors.ts';
 import { RateLimiter } from './rate-limit.ts';
 import { createAnonymous, identify } from './sessions.ts';
 
@@ -12,7 +14,10 @@ export interface AppDeps {
   readonly pool: Pool;
   readonly now?: () => number;
   readonly logger?: boolean;
+  readonly airports?: AirportDirectory;
 }
+
+const searchQuery = z.strictObject({ q: z.string().max(40) });
 
 const deviceBody = z.strictObject({
   platform: z.enum(['ios', 'android', 'web']),
@@ -21,17 +26,20 @@ const deviceBody = z.strictObject({
   locale: z.string().regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/).max(35),
 });
 
-export function buildApp({ config, pool, now = Date.now, logger = false }: AppDeps): FastifyInstance {
-  // 请求日志只记方法和路径，不记 IP 与请求头。
-  const serializers = { req: (r: { method: string; url: string }) => ({ method: r.method, url: r.url }) };
+export function buildApp({ config, pool, now = Date.now, logger = false, airports }: AppDeps): FastifyInstance {
+  // 请求日志只记方法和路径（不含查询参数），不记 IP 与请求头。
+  const serializers = { req: (r: { method: string; url: string }) => ({ method: r.method, url: r.url.split('?')[0] ?? '' }) };
   const app = Fastify({ logger: logger ? { serializers } : false, bodyLimit: 16 * 1024 });
   const signups = new RateLimiter(10, 60_000, now);
+  // 起草的中文名没核对前不进正式环境（M2-5）。
+  const directory = airports ?? AirportDirectory.load(config.env !== 'production');
+  const monitors = new Monitors(pool, directory, now);
 
   app.addHook('onRequest', async (request, reply) => {
     const origin = request.headers.origin;
     if (origin && config.devOrigins.includes(origin)) {
       reply.header('access-control-allow-origin', origin);
-      reply.header('access-control-allow-headers', 'authorization, content-type');
+      reply.header('access-control-allow-headers', 'authorization, content-type, idempotency-key');
       reply.header('access-control-allow-methods', 'GET, POST, OPTIONS');
       reply.header('vary', 'origin');
       if (request.method === 'OPTIONS') return reply.code(204).send();
@@ -75,6 +83,25 @@ export function buildApp({ config, pool, now = Date.now, logger = false }: AppDe
   app.get('/v1/me', async (request) => {
     const identity = await identify(pool, request.headers.authorization);
     return { accountId: identity.accountId, kind: identity.kind };
+  });
+
+  app.get('/v1/airports', async (request) => {
+    await identify(pool, request.headers.authorization);
+    const { q } = searchQuery.parse(request.query);
+    return { results: directory.search(q, now()) };
+  });
+
+  app.get('/v1/monitors', async (request) => {
+    const identity = await identify(pool, request.headers.authorization);
+    return monitors.list(identity.accountId);
+  });
+
+  app.post('/v1/monitors', async (request, reply) => {
+    const identity = await identify(pool, request.headers.authorization);
+    const key = request.headers['idempotency-key'];
+    if (typeof key !== 'string' || !IDEMPOTENCY_KEY.test(key)) throw new HttpError(400, 'idempotency_key_missing');
+    const outcome = await monitors.create(identity.accountId, key, monitorBody.parse(request.body));
+    return reply.code(outcome.status).send(outcome.body);
   });
 
   return app;

@@ -8,7 +8,17 @@ import { Txt } from './Txt';
 
 export interface FieldProps extends Pick<
   TextInputProps,
-  'value' | 'onChangeText' | 'keyboardType' | 'autoComplete' | 'autoCapitalize' | 'placeholder' | 'maxLength' | 'editable'
+  | 'value'
+  | 'onChangeText'
+  | 'keyboardType'
+  | 'autoComplete'
+  | 'autoCapitalize'
+  | 'autoCorrect'
+  | 'autoFocus'
+  | 'placeholder'
+  | 'maxLength'
+  | 'editable'
+  | 'returnKeyType'
 > {
   label: string;
   icon?: IconName;

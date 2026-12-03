@@ -19,6 +19,10 @@ async function mockApi(page: Page, reply: (call: Call, n: number) => Reply): Pro
     const request = route.request();
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    // M2 起首页会取监测列表；这些 M1 用例只关心账号与会话，统一回空列表，不计入调用记录。
+    if (new URL(request.url()).pathname === '/v1/monitors') {
+      return route.fulfill({ status: 200, headers: cors, json: { monitors: [], counts: { open: 0, ended: 0 }, max: 10 } });
+    }
     const call = { method: request.method(), path: new URL(request.url()).pathname, auth: request.headers().authorization, body: request.postDataJSON() as unknown };
     calls.push(call);
     const r = reply(call, calls.length);

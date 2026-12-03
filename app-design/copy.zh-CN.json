@@ -1628,6 +1628,98 @@
     "privacy.rights.body": {
       "text": "随时导出或删除全部数据，不登录也可以。",
       "figma": "new"
+    },
+    "cabin.economy": {
+      "text": "经济舱",
+      "figma": "new"
+    },
+    "cabin.premium": {
+      "text": "超级经济舱",
+      "figma": "new"
+    },
+    "cabin.business": {
+      "text": "公务舱",
+      "figma": "new"
+    },
+    "cabin.first": {
+      "text": "头等舱",
+      "figma": "new"
+    },
+    "c.return": {
+      "text": "返程日期",
+      "figma": "new"
+    },
+    "c.pick": {
+      "text": "请选择",
+      "figma": "new"
+    },
+    "c.drop.label": {
+      "text": "跌幅（%）",
+      "figma": "new"
+    },
+    "c.drop.help": {
+      "text": "比第一次查到的价格低这么多时提醒。",
+      "figma": "new"
+    },
+    "c.any.help": {
+      "text": "与上次提醒时的价格相差 1% 以上就提醒，同一条件 24 小时内最多一次。",
+      "figma": "new"
+    },
+    "c8.from": {
+      "text": "请选择出发地",
+      "figma": "new"
+    },
+    "c8.to": {
+      "text": "请选择目的地",
+      "figma": "new"
+    },
+    "c8.date": {
+      "text": "请选择出发日期",
+      "figma": "new"
+    },
+    "c8.dateSoon": {
+      "text": "出发日期最早可选明天",
+      "figma": "new"
+    },
+    "c8.dateFar": {
+      "text": "超出可选的日期范围",
+      "figma": "new"
+    },
+    "c8.return": {
+      "text": "请选择返程日期",
+      "figma": "new"
+    },
+    "c8.returnOrder": {
+      "text": "返程日期不能早于出发日期",
+      "figma": "new"
+    },
+    "c8.drop": {
+      "text": "跌幅需在 1% 到 50% 之间",
+      "figma": "new"
+    },
+    "c7.nav.return": {
+      "text": "返程日期",
+      "figma": "new"
+    },
+    "c7.prev": {
+      "text": "上个月",
+      "figma": "new"
+    },
+    "c7.next": {
+      "text": "下个月",
+      "figma": "new"
+    },
+    "card.status.pending": {
+      "text": "等待第一次价格",
+      "figma": "new"
+    },
+    "card.time.created": {
+      "text": "{relTime}创建",
+      "figma": "new"
+    },
+    "card.note.targetOnly": {
+      "text": "降到 {target} 时提醒",
+      "figma": "new"
     }
   }
 }

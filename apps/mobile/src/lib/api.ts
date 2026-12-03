@@ -4,11 +4,19 @@ const TIMEOUT_MS = 15_000;
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
+  /** The server's error object, e.g. `{ code, monitorId }` or `{ code, problems }`. */
+  readonly detail: Readonly<Record<string, unknown>>;
 
-  constructor(status: number, code: string) {
+  constructor(status: number, code: string, detail: Record<string, unknown> = {}) {
     super(`${status} ${code}`);
     this.status = status;
     this.code = code;
+    this.detail = detail;
+  }
+
+  /** No answer at all: offline, timeout, or the connection dropped. The outcome is unknown. */
+  get unanswered() {
+    return this.status === 0;
   }
 }
 
@@ -16,9 +24,10 @@ export interface ApiOptions {
   readonly method?: 'GET' | 'POST';
   readonly body?: unknown;
   readonly token?: string;
+  readonly headers?: Readonly<Record<string, string>>;
 }
 
-export async function api<T>(path: string, { method = 'GET', body, token }: ApiOptions = {}): Promise<T> {
+export async function api<T>(path: string, { method = 'GET', body, token, headers = {} }: ApiOptions = {}): Promise<T> {
   if (!__DEV__ && !BASE.startsWith('https://')) throw new ApiError(0, 'insecure_api');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -27,13 +36,17 @@ export async function api<T>(path: string, { method = 'GET', body, token }: ApiO
       method,
       signal: controller.signal,
       headers: {
+        ...headers,
         ...(body === undefined ? {} : { 'content-type': 'application/json' }),
         ...(token === undefined ? {} : { authorization: `Bearer ${token}` }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
-    const json = (await response.json().catch(() => null)) as { error?: { code?: string } } | null;
-    if (!response.ok) throw new ApiError(response.status, json?.error?.code ?? 'unknown');
+    const json = (await response.json().catch(() => null)) as { error?: Record<string, unknown> } | null;
+    if (!response.ok) {
+      const error = json?.error ?? {};
+      throw new ApiError(response.status, typeof error.code === 'string' ? error.code : 'unknown', error);
+    }
     return json as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;

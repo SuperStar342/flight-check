@@ -405,7 +405,30 @@ export const copyZhCN = {
   "privacy.not.title": "不收集",
   "privacy.not.body": "位置、通讯录、广告标识、订单。",
   "privacy.rights.title": "你可以",
-  "privacy.rights.body": "随时导出或删除全部数据，不登录也可以。"
+  "privacy.rights.body": "随时导出或删除全部数据，不登录也可以。",
+  "cabin.economy": "经济舱",
+  "cabin.premium": "超级经济舱",
+  "cabin.business": "公务舱",
+  "cabin.first": "头等舱",
+  "c.return": "返程日期",
+  "c.pick": "请选择",
+  "c.drop.label": "跌幅（%）",
+  "c.drop.help": "比第一次查到的价格低这么多时提醒。",
+  "c.any.help": "与上次提醒时的价格相差 1% 以上就提醒，同一条件 24 小时内最多一次。",
+  "c8.from": "请选择出发地",
+  "c8.to": "请选择目的地",
+  "c8.date": "请选择出发日期",
+  "c8.dateSoon": "出发日期最早可选明天",
+  "c8.dateFar": "超出可选的日期范围",
+  "c8.return": "请选择返程日期",
+  "c8.returnOrder": "返程日期不能早于出发日期",
+  "c8.drop": "跌幅需在 1% 到 50% 之间",
+  "c7.nav.return": "返程日期",
+  "c7.prev": "上个月",
+  "c7.next": "下个月",
+  "card.status.pending": "等待第一次价格",
+  "card.time.created": "{relTime}创建",
+  "card.note.targetOnly": "降到 {target} 时提醒"
 } as const;
 
 export type CopyKey = keyof typeof copyZhCN;

@@ -85,9 +85,19 @@ export function audit(page: Page): Promise<AuditReport> {
       }
       const range = document.createRange();
       range.selectNodeContents(node);
+      // Text scrolled out of a scroll area is hidden by it; only the visible part can overlap anything.
+      let view = { t: -Infinity, b: Infinity };
+      for (let e: Element | null = el.parentElement; e; e = e.parentElement) {
+        if (/(auto|scroll)/.test(getComputedStyle(e).overflowY)) {
+          const r = e.getBoundingClientRect();
+          view = { t: Math.max(view.t, r.top), b: Math.min(view.b, r.bottom) };
+        }
+      }
       for (const box of range.getClientRects()) {
         if (box.left < -0.5 || box.right > width + 0.5) report.overflow.push(where(el));
-        boxes.push({ label: where(el), l: box.left, t: box.top + box.height * 0.2, r: box.right, b: box.bottom - box.height * 0.2 });
+        const t = Math.max(box.top + box.height * 0.2, view.t);
+        const b = Math.min(box.bottom - box.height * 0.2, view.b);
+        if (b > t) boxes.push({ label: where(el), l: box.left, t, r: box.right, b });
       }
       if (style.overflow !== 'visible' && el.scrollWidth > el.clientWidth + 1) report.clipped.push(where(el));
       if (amount.test(value) && !style.fontFamily.includes('JetBrains Mono')) report.notMono.push(`${where(el)} «${value}»`);

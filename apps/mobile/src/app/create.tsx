@@ -1,0 +1,332 @@
+// C1 新建监测，以及 C8 校验错误、C9 重复、C12 已满、C13 无网络、C14 提交失败。
+import { radius, sizes, space, t } from '@flightcheck/design';
+import { CABINS, CONDITION_TYPES, DEFAULT_MONITOR_PARAMS, minorDigits, money, type ConditionInput } from '@flightcheck/domain';
+import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import { useRef, useState } from 'react';
+import { View } from 'react-native';
+import { Banner } from '@/components/Banner';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
+import { Field } from '@/components/Field';
+import { Group } from '@/components/Group';
+import { Icon } from '@/components/Icon';
+import { ListRow } from '@/components/ListRow';
+import { NavBar } from '@/components/NavBar';
+import { Screen } from '@/components/Screen';
+import { Touch } from '@/components/Touch';
+import { Txt } from '@/components/Txt';
+import { errorNumber, type ApiError } from '@/lib/api';
+import { draftStore, hasContent, useDraft, type Draft } from '@/lib/draft';
+import { cabinName, formatDay } from '@/lib/format';
+import { newSubmitKey, submitMonitor, type MonitorRequest } from '@/lib/monitors';
+import { useSession } from '@/lib/session';
+import { useTheme } from '@/theme/theme';
+
+// 设置里的默认币种在 M5 做，之前固定人民币（T-05）。
+const CURRENCY = 'CNY';
+
+type FieldName = 'from' | 'to' | 'depart' | 'return' | 'target' | 'drop';
+type Panel =
+  | { kind: 'duplicate'; monitorId: string }
+  | { kind: 'limit'; max: number }
+  | { kind: 'offline' }
+  | { kind: 'timeout'; error: ApiError }
+  | { kind: 'refused'; error: ApiError };
+
+const PROBLEM_FIELD: Record<string, [FieldName, string]> = {
+  same_airport: ['to', 'c8.sameAirport'],
+  origin_invalid: ['from', 'c8.from'],
+  origin_unknown: ['from', 'c8.from'],
+  destination_invalid: ['to', 'c8.to'],
+  destination_unknown: ['to', 'c8.to'],
+  depart_invalid: ['depart', 'c8.date'],
+  depart_too_soon: ['depart', 'c8.dateSoon'],
+  depart_too_far: ['depart', 'c8.dateFar'],
+  return_invalid: ['return', 'c8.return'],
+  return_before_depart: ['return', 'c8.returnOrder'],
+  return_too_far: ['return', 'c8.dateFar'],
+  target_invalid: ['target', 'c8.target'],
+  drop_invalid: ['drop', 'c8.drop'],
+};
+
+function parseTarget(text: string): number | null {
+  const s = text.trim();
+  const digits = minorDigits(CURRENCY);
+  const pattern = digits ? new RegExp(`^\\d+(\\.\\d{1,${digits}})?$`) : /^\d+$/;
+  if (!pattern.test(s)) return null;
+  const { minor } = money(Number(s), CURRENCY);
+  return minor > 0 ? minor : null;
+}
+
+/** C8: what can be checked before asking the server. */
+function check(d: Draft): Partial<Record<FieldName, string>> {
+  const e: Partial<Record<FieldName, string>> = {};
+  if (!d.from) e.from = t('c8.from');
+  if (!d.to) e.to = t('c8.to');
+  else if (d.from && d.from.iata === d.to.iata) e.to = t('c8.sameAirport');
+  if (!d.departDate) e.depart = t('c8.date');
+  if (d.trip === 'round' && !d.returnDate) e.return = t('c8.return');
+  if (d.condition === 'target' && parseTarget(d.target) === null) e.target = t('c8.target');
+  const drop = Number(d.drop);
+  if (d.condition === 'drop' && !(Number.isInteger(drop) && drop >= DEFAULT_MONITOR_PARAMS.dropMinPercent && drop <= DEFAULT_MONITOR_PARAMS.dropMaxPercent)) e.drop = t('c8.drop');
+  return e;
+}
+
+function toRequest(d: Draft): MonitorRequest | null {
+  if (!d.from || !d.to || !d.departDate) return null;
+  const condition: ConditionInput =
+    d.condition === 'target' ? { type: 'target', targetMinor: parseTarget(d.target) ?? 0 } : d.condition === 'drop' ? { type: 'drop', dropPercent: Number(d.drop) } : { type: 'any' };
+  return {
+    origin: d.from.iata,
+    destination: d.to.iata,
+    departDate: d.departDate,
+    returnDate: d.trip === 'round' ? d.returnDate : null,
+    cabin: d.cabin,
+    adults: d.adults,
+    currency: CURRENCY,
+    condition,
+  };
+}
+
+function FieldError({ text }: { text?: string | undefined }) {
+  return text ? (
+    <Txt variant="caption" color="danger" aria-live="polite">
+      {text}
+    </Txt>
+  ) : null;
+}
+
+function Stepper({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const { c } = useTheme();
+  const button = (icon: 'minus' | 'plus', label: string, next: number, enabled: boolean) => (
+    <Touch
+      role="button"
+      aria-label={label}
+      aria-disabled={!enabled}
+      disabled={!enabled}
+      onPress={() => onChange(next)}
+      style={{ width: sizes.touchMin, height: sizes.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, borderWidth: 1, borderColor: c['border-control'] }}
+    >
+      <Icon name={icon} color={enabled ? 'ink-900' : 'ink-500'} />
+    </Touch>
+  );
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[4] }}>
+      {button('minus', `${t('c.pax')} -1`, value - 1, value > 1)}
+      <Txt variant="body-strong" aria-live="polite">
+        {t('c.pax.value', { n: value })}
+      </Txt>
+      {button('plus', `${t('c.pax')} +1`, value + 1, value < 9)}
+    </View>
+  );
+}
+
+export default function CreateMonitor() {
+  const router = useRouter();
+  const client = useQueryClient();
+  const session = useSession();
+  const draft = useDraft();
+  const [restored] = useState(() => hasContent(draftStore.get()));
+  const [showRestored, setShowRestored] = useState(restored);
+  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
+
+  const set = (patch: Partial<Draft>) => {
+    draftStore.update(patch);
+    setPanel(null);
+    setErrors((e) => ({ ...e, ...Object.fromEntries(Object.keys(patch).map((k) => [k === 'departDate' ? 'depart' : k === 'returnDate' ? 'return' : k, undefined])) }));
+  };
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  // 在机场页、日期页填好的字段，回来时不再显示「请选择」的错误。
+  const shownErrors: Partial<Record<FieldName, string>> = {
+    ...errors,
+    ...(draft.from && errors.from === t('c8.from') ? { from: undefined } : {}),
+    ...(draft.to && errors.to === t('c8.to') ? { to: undefined } : {}),
+    ...(draft.departDate && errors.depart === t('c8.date') ? { depart: undefined } : {}),
+    ...(draft.returnDate && errors.return === t('c8.return') ? { return: undefined } : {}),
+  };
+
+  async function submit() {
+    if (submitting.current) return;
+    const found = check(draft);
+    setErrors(found);
+    const request = toRequest(draft);
+    const token = session.data?.token;
+    if (Object.keys(found).length || !request || !token) return;
+    submitting.current = true;
+    setBusy(true);
+    setPanel(null);
+    const key = draft.submitKey ?? newSubmitKey();
+    draftStore.update({ submitKey: key });
+    const outcome = await submitMonitor(token, key, request);
+    submitting.current = false;
+    setBusy(false);
+    if (outcome.kind === 'unknown') {
+      setPanel(outcome.error.code === 'network' ? { kind: 'offline' } : { kind: 'timeout', error: outcome.error });
+      return; // keep the key: a retry must not create a second monitor (M-09)
+    }
+    draftStore.update({ submitKey: null });
+    if (outcome.kind === 'created') {
+      draftStore.clear();
+      void client.invalidateQueries({ queryKey: ['monitors'] });
+      router.replace({ pathname: '/created/[id]', params: { id: outcome.monitor.id } });
+    } else if (outcome.kind === 'duplicate') setPanel({ kind: 'duplicate', monitorId: outcome.monitorId });
+    else if (outcome.kind === 'limit') setPanel({ kind: 'limit', max: outcome.max });
+    else if (outcome.kind === 'refused') setPanel({ kind: 'refused', error: outcome.error });
+    else {
+      const next: Partial<Record<FieldName, string>> = {};
+      for (const p of outcome.problems) {
+        const [field, key2] = PROBLEM_FIELD[p] ?? ['depart', 'c8.date'];
+        next[field] ??= t(key2 as 'c8.date');
+      }
+      setErrors(next);
+    }
+  }
+
+  let banner = null;
+  if (panel?.kind === 'duplicate') {
+    banner = <Banner kind="info" icon="info" title={t('c9.title')} body={t('c9.body')} actionLabel={t('c9.view')} onAction={() => router.replace('/')} />;
+  } else if (panel?.kind === 'limit') {
+    banner = (
+      <Banner kind="warn" title={t('c12.title', { limit: panel.max })} body={t('c12.body')} actionLabel={t('c12.manage')} onAction={() => router.replace('/')} />
+    );
+  } else if (panel?.kind === 'offline') {
+    banner = <Banner kind="offline" title={t('common.offline.title')} body={t('c13.banner.body')} />;
+  } else if (panel?.kind === 'timeout') {
+    banner = <Banner kind="danger" title={t('c14.timeout.title')} body={t('c14.timeout.body')} actionLabel={t('common.retry')} onAction={() => void submit()} />;
+  } else if (panel?.kind === 'refused') {
+    banner = (
+      <Banner
+        kind="danger"
+        title={t('c14.title')}
+        body={t('c14.body', { errorCode: errorNumber('CR', panel.error) })}
+        actionLabel={t('common.retry')}
+        onAction={() => void submit()}
+      />
+    );
+  }
+
+  const place = (a: Draft['from']) => (a ? `${a.city} · ${a.iata}` : t('c.pick'));
+  const target = draft.condition === 'target';
+
+  return (
+    <Screen
+      header={<NavBar kind="close" title={t('c.nav')} onLeave={leave} />}
+      footer={<Button label={panel?.kind === 'offline' ? t('c13.submit') : t('c.submit')} busy={busy} disabled={busy || panel?.kind === 'limit'} onPress={() => void submit()} />}
+      gap={space[5]}
+    >
+      {showRestored ? (
+        <Banner
+          kind="info"
+          title={t('c.draft.restored')}
+          actionLabel={t('c.draft.clear')}
+          onAction={() => {
+            draftStore.clear();
+            setErrors({});
+            setShowRestored(false);
+          }}
+        />
+      ) : null}
+      {banner}
+      <View role="radiogroup" style={{ flexDirection: 'row', gap: space[3] }}>
+        <Chip label={t('c.trip.oneway')} selected={draft.trip === 'oneway'} onPress={() => set({ trip: 'oneway', returnDate: null })} />
+        <Chip label={t('c.trip.round')} selected={draft.trip === 'round'} onPress={() => set({ trip: 'round' })} />
+      </View>
+      <View style={{ gap: space[2] }}>
+        <Group>
+          <ListRow icon="takeoff" title={place(draft.from)} sub={t('c.from')} onPress={() => router.push({ pathname: '/airport', params: { field: 'from' } })} />
+          <ListRow icon="landing" title={place(draft.to)} sub={t('c.to')} onPress={() => router.push({ pathname: '/airport', params: { field: 'to' } })} />
+        </Group>
+        <FieldError text={shownErrors.from} />
+        <FieldError text={shownErrors.to} />
+        <Button variant="ghost" size="md" icon="swap" label={t('c.swap')} onPress={() => set({ from: draft.to, to: draft.from })} style={{ alignSelf: 'flex-start' }} />
+      </View>
+      <View style={{ gap: space[2] }}>
+        <Group>
+          <ListRow
+            icon="calendar"
+            title={t('c.date')}
+            value={draft.departDate ? formatDay(draft.departDate) : t('c.pick')}
+            onPress={() => router.push({ pathname: '/date', params: { field: 'depart' } })}
+          />
+          {draft.trip === 'round' ? (
+            <ListRow
+              icon="calendar"
+              title={t('c.return')}
+              value={draft.returnDate ? formatDay(draft.returnDate) : t('c.pick')}
+              onPress={() => router.push({ pathname: '/date', params: { field: 'return' } })}
+            />
+          ) : null}
+        </Group>
+        <FieldError text={shownErrors.depart} />
+        <FieldError text={shownErrors.return} />
+      </View>
+      <View style={{ gap: space[3] }}>
+        <Txt variant="caption" color="ink-700">
+          {t('c.cabin')}
+        </Txt>
+        <View role="radiogroup" aria-label={t('c.cabin')} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[3] }}>
+          {CABINS.map((cabin) => (
+            <Chip key={cabin} label={cabinName(cabin)} selected={draft.cabin === cabin} onPress={() => set({ cabin })} />
+          ))}
+        </View>
+      </View>
+      <View style={{ gap: space[3] }}>
+        <Txt variant="caption" color="ink-700">
+          {t('c.pax')}
+        </Txt>
+        <Stepper value={draft.adults} onChange={(adults) => set({ adults })} />
+      </View>
+      <View style={{ gap: space[3] }}>
+        <Txt variant="caption" color="ink-700">
+          {t('c.when')}
+        </Txt>
+        <View role="radiogroup" aria-label={t('c.when')} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[3] }}>
+          {CONDITION_TYPES.map((type) => (
+            <Chip key={type} label={t(`c.cond.${type}`)} selected={draft.condition === type} onPress={() => set({ condition: type })} />
+          ))}
+        </View>
+        {target ? (
+          <Field
+            label={t('c.target.label')}
+            value={draft.target}
+            onChangeText={(text) => set({ target: text })}
+            unit={CURRENCY}
+            help={t('c.realert')}
+            error={shownErrors.target}
+            numeric
+            keyboardType="decimal-pad"
+            maxLength={9}
+          />
+        ) : draft.condition === 'drop' ? (
+          <Field
+            label={t('c.drop.label')}
+            value={draft.drop}
+            onChangeText={(text) => set({ drop: text })}
+            unit="%"
+            help={t('c.drop.help')}
+            error={shownErrors.drop}
+            numeric
+            keyboardType="number-pad"
+            maxLength={2}
+          />
+        ) : (
+          <Txt variant="caption" color="ink-500">
+            {t('c.any.help')}
+          </Txt>
+        )}
+      </View>
+      {draft.departDate && draft.from ? (
+        <Banner
+          kind="info"
+          icon="clock"
+          title={t('c.expiry.title', { date: formatDay(draft.departDate) })}
+          body={t('c.expiry.body', { city: draft.from.city })}
+        />
+      ) : null}
+    </Screen>
+  );
+}
