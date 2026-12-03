@@ -1,4 +1,4 @@
-import type { Cabin, ConditionInput, RouteQuery } from '@flightcheck/domain';
+import type { Cabin, ConditionInput, HealthState, Offer, RouteQuery } from '@flightcheck/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api, ApiError } from './api';
@@ -26,6 +26,49 @@ export interface Monitor {
   readonly condition: ConditionInput;
   readonly expiresAt: string;
   readonly createdAt: string;
+  readonly endedAt: string | null;
+  readonly startPriceMinor: number | null;
+  readonly price: { readonly amountMinor: number; readonly priceTime: string; readonly checkedAt: string; readonly previousMinor: number | null; readonly previousTime: string | null } | null;
+  readonly health: { readonly state: HealthState; readonly failures: number; readonly lastCheckedAt: string | null; readonly nextCheckAt: string | null };
+  readonly otherCurrency: { readonly amountMinor: number; readonly currency: string } | null;
+  readonly source: { readonly name: string; readonly kind: 'live' | 'cached'; readonly staleAfterMs: number };
+}
+
+export interface MonitorDetail {
+  readonly monitor: Monitor;
+  readonly offers: { readonly checkedAt: string; readonly list: readonly Offer[] } | null;
+  readonly history: readonly { readonly priceTime: string; readonly amountMinor: number }[];
+  readonly stats: { readonly low: number; readonly median: number; readonly high: number; readonly window: '30d' | 'all' } | null;
+}
+
+/** F-07: computed when shown, never stored. */
+export const isPriceStale = (m: Monitor, now: number) => m.price !== null && now - Date.parse(m.price.priceTime) > m.source.staleAfterMs;
+
+export function useMonitor(id: string) {
+  const session = useSession();
+  const token = session.data?.token;
+  const query = useQuery({
+    queryKey: ['monitor', id, token],
+    queryFn: () => api<MonitorDetail>(`/v1/monitors/${encodeURIComponent(id)}`, { token: token ?? '' }),
+    enabled: token !== undefined,
+  });
+  return { session, query };
+}
+
+export async function monitorAction(token: string, id: string, action: 'pause' | 'resume' | 'end'): Promise<Monitor> {
+  return (await api<{ monitor: Monitor }>(`/v1/monitors/${encodeURIComponent(id)}/${action}`, { method: 'POST', token, body: {} })).monitor;
+}
+
+export type RefreshOutcome = { kind: 'scheduled' } | { kind: 'fresh' } | { kind: 'tooSoon'; retryAt: number };
+
+export async function refreshMonitor(token: string, id: string, mode: 'manual' | 'auto'): Promise<RefreshOutcome> {
+  try {
+    const r = await api<{ scheduled: boolean }>(`/v1/monitors/${encodeURIComponent(id)}/refresh`, { method: 'POST', token, body: { mode } });
+    return r.scheduled ? { kind: 'scheduled' } : { kind: 'fresh' };
+  } catch (e) {
+    if (e instanceof ApiError && e.code === 'refresh_too_soon') return { kind: 'tooSoon', retryAt: Date.parse(String(e.detail.retryAt)) };
+    throw e;
+  }
 }
 
 export interface MonitorList {
@@ -39,13 +82,15 @@ export interface MonitorRequest extends RouteQuery {
   readonly condition: ConditionInput;
 }
 
-export function useMonitors() {
+/** `pollMs` keeps asking while a screen waits for a result (C10). */
+export function useMonitors(pollMs?: number) {
   const session = useSession();
   const token = session.data?.token;
   const query = useQuery({
     queryKey: ['monitors', token],
     queryFn: () => api<MonitorList>('/v1/monitors', { token: token ?? '' }),
     enabled: token !== undefined,
+    ...(pollMs ? { refetchInterval: pollMs } : {}),
   });
   return { session, query };
 }

@@ -1,14 +1,21 @@
 import { createHash } from 'node:crypto';
 import {
   checkWindow,
+  DEFAULT_FETCH_PARAMS,
   DEFAULT_MONITOR_PARAMS,
   expiresAt,
+  median,
   queryKey,
+  refreshAllowed,
+  staleAfter,
   validateCondition,
   validateQuery,
   type ConditionInput,
+  type HealthState,
   type MonitorParams,
+  type Offer,
   type RouteQuery,
+  type SourceDeclaration,
 } from '@flightcheck/domain';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
@@ -44,6 +51,14 @@ export interface MonitorView {
   readonly condition: ConditionInput;
   readonly expiresAt: string;
   readonly createdAt: string;
+  readonly endedAt: string | null;
+  readonly startPriceMinor: number | null;
+  /** Latest valid price of the route (F-04), with the one before it for the trend badge. */
+  readonly price: { readonly amountMinor: number; readonly priceTime: string; readonly checkedAt: string; readonly previousMinor: number | null; readonly previousTime: string | null } | null;
+  readonly health: { readonly state: HealthState; readonly failures: number; readonly lastCheckedAt: string | null; readonly nextCheckAt: string | null };
+  /** Last price in another currency, shown when health is 'currency' (F-05, D13). */
+  readonly otherCurrency: { readonly amountMinor: number; readonly currency: string } | null;
+  readonly source: { readonly name: string; readonly kind: 'live' | 'cached'; readonly staleAfterMs: number };
 }
 
 export interface Outcome {
@@ -67,28 +82,132 @@ interface MonitorRow {
   drop_percent: number | null;
   expires_at: Date;
   created_at: Date;
+  ended_at: Date | null;
+  start_price_minor: string | null;
+  query_key_id: string;
+  health: HealthState;
+  consecutive_failures: number;
+  last_checked_at: Date | null;
+  next_check_at: Date | null;
+  price_minor: string | null;
+  price_time: Date | null;
+  price_checked_at: Date | null;
+  prev_minor: string | null;
+  prev_time: Date | null;
+  other_minor: string | null;
+  other_currency: string | null;
 }
 
 const SELECT = `
   select m.id, m.status, m.end_reason, q.origin, q.destination,
          to_char(q.depart_date, 'YYYY-MM-DD') as depart_date,
          to_char(q.return_date, 'YYYY-MM-DD') as return_date,
-         q.cabin, q.adults, q.currency, c.type, c.target_minor, c.drop_percent, m.expires_at, m.created_at
+         q.cabin, q.adults, q.currency, c.type, c.target_minor, c.drop_percent, m.expires_at, m.created_at,
+         m.ended_at, m.start_price_minor, m.query_key_id, q.health, q.consecutive_failures, q.last_checked_at, q.next_check_at,
+         lv.amount_minor as price_minor, lv.price_time, lv.checked_at as price_checked_at, pv.amount_minor as prev_minor, pv.price_time as prev_time,
+         lc.amount_minor as other_minor, lc.currency as other_currency
     from monitors m
     join query_keys q on q.id = m.query_key_id
-    join conditions c on c.monitor_id = m.id and c.is_current`;
+    join conditions c on c.monitor_id = m.id and c.is_current
+    left join lateral (select amount_minor, price_time, checked_at from observations o
+                        where o.query_key_id = q.id and o.kind = 'valid' order by price_time desc, id desc limit 1) lv on true
+    left join lateral (select amount_minor, price_time from observations o
+                        where o.query_key_id = q.id and o.kind = 'valid' order by price_time desc, id desc offset 1 limit 1) pv on true
+    left join lateral (select amount_minor, currency from observations o
+                        where o.query_key_id = q.id and o.kind = 'currency' order by checked_at desc limit 1) lc on true`;
 
 export class Monitors {
   private readonly pool: Pool;
   private readonly airports: AirportDirectory;
   private readonly now: () => number;
   private readonly params: MonitorParams;
+  private readonly sourceInfo: MonitorView['source'];
 
-  constructor(pool: Pool, airports: AirportDirectory, now: () => number, params: MonitorParams = DEFAULT_MONITOR_PARAMS) {
+  constructor(
+    pool: Pool,
+    airports: AirportDirectory,
+    now: () => number,
+    source: SourceDeclaration | null,
+    params: MonitorParams = DEFAULT_MONITOR_PARAMS,
+  ) {
     this.pool = pool;
     this.airports = airports;
     this.now = now;
     this.params = params;
+    const kind = source?.kind ?? 'live';
+    this.sourceInfo = { name: source?.name ?? '', kind, staleAfterMs: staleAfter(kind, null) };
+  }
+
+  private async own(accountId: string, id: string): Promise<MonitorRow> {
+    if (!/^[0-9a-f-]{36}$/.test(id)) throw new HttpError(404, 'not_found');
+    const { rows } = await this.pool.query<MonitorRow>(`${SELECT} where m.id = $1 and m.account_id = $2`, [id, accountId]);
+    const row = rows[0];
+    if (!row) throw new HttpError(404, 'not_found');
+    return row;
+  }
+
+  /** D1: the monitor, the latest flights, and its price history since it started. */
+  async detail(accountId: string, id: string) {
+    const row = await this.own(accountId, id);
+    const [offers, history] = await Promise.all([
+      this.pool.query<{ offers: Offer[]; checked_at: Date }>(`select offers, checked_at from offers where query_key_id = $1`, [row.query_key_id]),
+      this.pool.query<{ amount_minor: string; price_time: Date }>(
+        `select amount_minor, price_time from observations
+          where query_key_id = $1 and kind = 'valid' and price_time >= $2
+          order by price_time limit 500`,
+        [row.query_key_id, row.created_at],
+      ),
+    ]);
+    const points = history.rows.map((h) => ({ priceTime: h.price_time.toISOString(), amountMinor: Number(h.amount_minor) }));
+    const amounts = points.map((p) => p.amountMinor);
+    const span = points.length ? this.now() - Date.parse(points[0]?.priceTime ?? '') : 0;
+    return {
+      monitor: this.view(row),
+      offers: offers.rows[0] ? { checkedAt: offers.rows[0].checked_at.toISOString(), list: [...offers.rows[0].offers].sort((a, b) => a.amountMinor - b.amountMinor) } : null,
+      history: points,
+      stats: amounts.length
+        ? {
+            low: Math.min(...amounts),
+            median: median(amounts),
+            high: Math.max(...amounts),
+            // P-STATS: call it "30 days" only with 30 days and 20 valid prices behind it.
+            window: span >= 30 * 86_400_000 && amounts.length >= 20 ? '30d' : 'all',
+          }
+        : null,
+    };
+  }
+
+  /** MS-05, MS-06, MS-08, MS-12. */
+  async transition(accountId: string, id: string, action: 'pause' | 'resume' | 'end'): Promise<MonitorView> {
+    const row = await this.own(accountId, id);
+    const nowMs = this.now();
+    if (row.status === 'ended') throw new HttpError(409, 'monitor_ended');
+    if (action === 'resume' && row.expires_at.getTime() <= nowMs) throw new HttpError(409, 'monitor_expired');
+    const from = action === 'pause' ? 'active' : action === 'resume' ? 'paused' : row.status;
+    if (row.status !== from) throw new HttpError(409, 'monitor_state');
+    if (action === 'end') {
+      await this.pool.query(`update monitors set status = 'ended', end_reason = 'user', ended_at = $2 where id = $1`, [id, new Date(nowMs)]);
+    } else {
+      await this.pool.query(`update monitors set status = $2 where id = $1`, [id, action === 'pause' ? 'paused' : 'active']);
+      // MS-06: resuming schedules a query at once (the scheduler skipped this key while paused).
+      if (action === 'resume') await this.pool.query(`update query_keys set next_check_at = $2 where id = $1`, [row.query_key_id, new Date(nowMs)]);
+    }
+    return this.view(await this.own(accountId, id));
+  }
+
+  /** F-09: manual refreshes at most every P-REFRESH-MIN; automatic ones only for prices older than P-BOOK-FRESH. */
+  async refresh(accountId: string, id: string, mode: 'manual' | 'auto'): Promise<Outcome> {
+    const row = await this.own(accountId, id);
+    if (row.status !== 'active') throw new HttpError(409, 'monitor_state');
+    const nowMs = this.now();
+    const verdict = refreshAllowed(mode, row.price_time?.getTime() ?? null, row.last_checked_at?.getTime() ?? null, nowMs, DEFAULT_FETCH_PARAMS);
+    if (!verdict.ok) {
+      return verdict.retryAt === null
+        ? { status: 200, body: { scheduled: false } }
+        : { status: 429, body: { error: { code: 'refresh_too_soon', retryAt: new Date(verdict.retryAt).toISOString() } } };
+    }
+    await this.pool.query(`update query_keys set next_check_at = $2 where id = $1`, [row.query_key_id, new Date(nowMs)]);
+    return { status: 202, body: { scheduled: true } };
   }
 
   private view(r: MonitorRow): MonitorView {
@@ -113,6 +232,26 @@ export class Monitors {
       condition,
       expiresAt: r.expires_at.toISOString(),
       createdAt: r.created_at.toISOString(),
+      endedAt: r.ended_at?.toISOString() ?? null,
+      startPriceMinor: r.start_price_minor === null ? null : Number(r.start_price_minor),
+      price:
+        r.price_minor === null || r.price_time === null || r.price_checked_at === null
+          ? null
+          : {
+              amountMinor: Number(r.price_minor),
+              priceTime: r.price_time.toISOString(),
+              checkedAt: r.price_checked_at.toISOString(),
+              previousMinor: r.prev_minor === null ? null : Number(r.prev_minor),
+              previousTime: r.prev_time?.toISOString() ?? null,
+            },
+      health: {
+        state: r.health,
+        failures: r.consecutive_failures,
+        lastCheckedAt: r.last_checked_at?.toISOString() ?? null,
+        nextCheckAt: r.next_check_at?.toISOString() ?? null,
+      },
+      otherCurrency: r.health === 'currency' && r.other_minor !== null && r.other_currency !== null ? { amountMinor: Number(r.other_minor), currency: r.other_currency } : null,
+      source: this.sourceInfo,
     };
   }
 

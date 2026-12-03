@@ -38,6 +38,12 @@ const monitor = (over: Record<string, unknown> = {}) => ({
   condition: { type: 'target', targetMinor: 200000 },
   expiresAt: '2027-01-19T16:00:00.000Z',
   createdAt: new Date().toISOString(),
+  endedAt: null,
+  startPriceMinor: null,
+  price: null,
+  health: { state: 'pending', failures: 0, lastCheckedAt: null, nextCheckAt: null },
+  otherCurrency: null,
+  source: { name: '示例数据源', kind: 'live', staleAfterMs: 9 * 3_600_000 },
   ...over,
 });
 const list = (monitors: unknown[], ended = 0) => ({ status: 200, json: { monitors, counts: { open: monitors.length - ended, ended }, max: 10 } });

@@ -26,7 +26,8 @@
     "android:stop": "node scripts/android.mjs stop",
     "export:web": "node scripts/expo.mjs export --platform web --output-dir dist",
     "test:ui": "playwright test",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "sim:schedule": "node scripts/simulate-schedule.ts 1000"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

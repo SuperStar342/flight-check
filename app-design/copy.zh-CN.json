@@ -686,7 +686,7 @@
       "figma": "same"
     },
     "c15.body": {
-      "text": "第一次价格已记录。之后约每 {interval} 查询一次，实际间隔受数据源限制。",
+      "text": "第一次价格已记录。之后约每 {interval}查询一次，实际间隔受数据源限制。",
       "figma": "same"
     },
     "c15.reached": {

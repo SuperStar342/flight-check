@@ -1,0 +1,326 @@
+// D 组详情：D1 默认、D2 加载、D3 历史为空、D4 过期、D5 抓取失败、D6 加载失败、D9 无报价、D11 已暂停、D12 已结束、D13 币种不一致、D18 结束确认。
+// 去预订（D14–D17）在 M4 和跳转规则一起做。
+import { radius, space, t } from '@flightcheck/design';
+import { DEFAULT_FETCH_PARAMS, formatPercent, priceDelta } from '@flightcheck/domain';
+import { useQueryClient } from '@tanstack/react-query';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { Banner } from '@/components/Banner';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
+import { FlightRow } from '@/components/FlightRow';
+import { Group } from '@/components/Group';
+import { ListRow } from '@/components/ListRow';
+import { NavBar } from '@/components/NavBar';
+import { PriceChart } from '@/components/PriceChart';
+import { RouteLine } from '@/components/RouteLine';
+import { Screen } from '@/components/Screen';
+import { SkeletonCard } from '@/components/SkeletonCard';
+import { SourceTag } from '@/components/SourceTag';
+import { StateBlock } from '@/components/StateBlock';
+import { TrendBadge } from '@/components/TrendBadge';
+import { Txt } from '@/components/Txt';
+import { errorNumber } from '@/lib/api';
+import { absTime, cabinName, conditionNote, formatDay, price, relTime } from '@/lib/format';
+import { isPriceStale, monitorAction, refreshMonitor, useMonitor, type MonitorDetail } from '@/lib/monitors';
+import { useTheme } from '@/theme/theme';
+
+const DAY = 86_400_000;
+type Range = '7' | '30' | 'all';
+
+function History({ detail, now }: { detail: MonitorDetail; now: number }) {
+  const [range, setRange] = useState<Range>('all');
+  const { monitor: m, history, stats } = detail;
+  const points = history
+    .map((h) => ({ t: Date.parse(h.priceTime), amount: h.amountMinor }))
+    .filter((p) => range === 'all' || now - p.t <= Number(range) * DAY);
+  const cur = m.query.currency;
+  const label = (key: 'low' | 'mid' | 'high') => t(stats?.window === '30d' ? `d.stat.${key}30` : `d.stat.${key}`);
+  return (
+    <View style={{ gap: space[3] }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: space[2] }}>
+        <Txt variant="heading">{t('d.hist.title')}</Txt>
+        <Txt variant="caption" color="ink-500">
+          {t('d.hist.unit', { currency: cur })}
+        </Txt>
+      </View>
+      {history.length === 0 ? (
+        <Txt color="ink-700">{t('d.hist.none')}</Txt>
+      ) : history.length === 1 ? (
+        <Txt color="ink-700">{t('d.hist.one')}</Txt>
+      ) : (
+        <>
+          <View role="radiogroup" aria-label={t('d.hist.title')} style={{ flexDirection: 'row', gap: space[3] }}>
+            {(['7', '30', 'all'] as const).map((r) => (
+              <Chip key={r} label={t(`d.hist.${r}`)} selected={range === r} onPress={() => setRange(r)} />
+            ))}
+          </View>
+          <PriceChart
+            points={points}
+            target={m.condition.type === 'target' ? m.condition.targetMinor : null}
+            gapMs={DEFAULT_FETCH_PARAMS.intervalMs * 2}
+            label={`${t('d.hist.title')}，${points.length} 个价格`}
+          />
+          <Txt variant="caption" color="ink-500">
+            {t('d.hist.gap')}
+          </Txt>
+        </>
+      )}
+      {stats ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[4] }}>
+          {(
+            [
+              ['low', stats.low],
+              ['mid', stats.median],
+              ['high', stats.high],
+            ] as const
+          ).map(([k, v]) => (
+            <View key={k} style={{ flexGrow: 1, minWidth: 90, gap: space[1] }}>
+              <Txt variant="caption" color="ink-500">
+                {label(k)}
+              </Txt>
+              <Txt variant="price-md">{price(Math.round(v), cur)}</Txt>
+            </View>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+export default function MonitorScreen() {
+  const router = useRouter();
+  const client = useQueryClient();
+  const { c } = useTheme();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { session, query } = useMonitor(id);
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const autoRefreshed = useRef(false);
+  const token = session.data?.token;
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const reload = () => {
+    void client.invalidateQueries({ queryKey: ['monitor', id] });
+    void client.invalidateQueries({ queryKey: ['monitors'] });
+  };
+
+  const refresh = async (mode: 'manual' | 'auto') => {
+    if (!token) return;
+    const r = await refreshMonitor(token, id, mode).catch(() => null);
+    if (mode === 'auto') return;
+    if (r?.kind === 'tooSoon') setNotice(t('refresh.tooSoon', { minutes: Math.max(1, Math.ceil((r.retryAt - Date.now()) / 60_000)) }));
+    else if (r?.kind === 'fresh') setNotice(t('refresh.none'));
+    else setNotice(null);
+    setTimeout(reload, 4_000);
+  };
+
+  // F-09: opening the page refreshes once when the price is older than an hour.
+  useEffect(() => {
+    if (!query.data || autoRefreshed.current || query.data.monitor.status !== 'active') return;
+    autoRefreshed.current = true;
+    void refresh('auto');
+  });
+
+  const act = async (action: 'pause' | 'resume' | 'end') => {
+    if (!token) return;
+    setBusy(true);
+    try {
+      await monitorAction(token, id, action);
+      setConfirmEnd(false);
+      reload();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const header = (
+    <NavBar
+      kind="back"
+      title={query.data ? `${query.data.monitor.origin.city} → ${query.data.monitor.destination.city}` : ''}
+      onLeave={leave}
+      {...(query.data?.monitor.status === 'active' ? { action: { icon: 'refresh', label: t('b5.banner.action'), onPress: () => void refresh('manual') } } : {})}
+    />
+  );
+
+  if (query.isError || session.isError) {
+    return (
+      <Screen header={header} center>
+        <StateBlock
+          icon="warning"
+          title={t('d6.title')}
+          body={t('d6.body', { errorCode: errorNumber('DT', query.error ?? session.error) })}
+          primary={{ label: t('common.retry'), onPress: () => void query.refetch() }}
+          secondary={{ label: t('d6.back'), onPress: () => router.replace('/') }}
+        />
+      </Screen>
+    );
+  }
+  if (!query.data) {
+    return (
+      <Screen header={header}>
+        <SkeletonCard />
+        <SkeletonCard />
+        <SkeletonCard />
+      </Screen>
+    );
+  }
+
+  const detail = query.data;
+  const m = detail.monitor;
+  const now = query.dataUpdatedAt;
+  const cur = m.query.currency;
+  const stale = isPriceStale(m, now);
+  const failing = m.status === 'active' && m.health.state === 'failing';
+  const noresult = m.health.state === 'noresult';
+  const dim = m.status !== 'active' || failing;
+  const delta = m.price ? priceDelta({ minor: m.price.amountMinor, currency: cur }, m.price.previousMinor === null ? null : { minor: m.price.previousMinor, currency: cur }) : null;
+  const priceTime = m.price ? Date.parse(m.price.priceTime) : null;
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const offers = failing || noresult ? [] : (detail.offers?.list ?? []);
+  const offset = (m.destination.utcOffsetMinutes - m.origin.utcOffsetMinutes) / 60;
+
+  let banner = null;
+  if (m.status === 'ended') {
+    banner =
+      m.endReason === 'expired' ? (
+        <Banner kind="info" title={t('d12.banner.title')} body={t('d12.banner.body', { date: formatDay(m.query.departDate) })} />
+      ) : (
+        <Banner kind="info" title={t('d12.banner.ended')} />
+      );
+  } else if (m.status === 'paused') {
+    banner = <Banner kind="info" icon="pause" title={t('d11.banner.title')} body={t('d11.banner.body')} />;
+  } else if (m.health.state === 'currency' && m.otherCurrency) {
+    banner = (
+      <Banner
+        kind="warn"
+        title={t('d13.banner.title')}
+        body={t('d13.banner.body', { other: price(m.otherCurrency.amountMinor, m.otherCurrency.currency), currency: cur })}
+      />
+    );
+  } else if (failing) {
+    const minutes = m.health.nextCheckAt ? Math.max(1, Math.round((Date.parse(m.health.nextCheckAt) - now) / 60_000)) : 15;
+    banner = (
+      <Banner
+        kind="danger"
+        title={t('d5.banner.title', { n: m.health.failures })}
+        body={t('d5.banner.body', { minutes })}
+        actionLabel={t('d5.banner.action')}
+        onAction={() => void refresh('manual')}
+      />
+    );
+  } else if (stale && priceTime !== null) {
+    banner = (
+      <Banner
+        kind="warn"
+        title={t('b5.banner.title')}
+        body={t('d4.banner.body', { relTime: relTime(priceTime, now) })}
+        actionLabel={t('b5.banner.action')}
+        onAction={() => void refresh('manual')}
+      />
+    );
+  }
+
+  return (
+    <Screen header={header} gap={space[5]}>
+      {banner}
+      {notice ? <Banner kind="info" title={notice} /> : null}
+      <View style={{ gap: space[4], padding: space[5], borderRadius: radius.md, borderWidth: 1, borderColor: c['border-subtle'], backgroundColor: c['surface-200'] }}>
+        <RouteLine from={{ code: m.query.origin, city: m.origin.city }} to={{ code: m.query.destination, city: m.destination.city }} dim={dim} />
+        <Txt variant="caption" color="ink-700">
+          {t('card.meta', { date: formatDay(m.query.departDate), cabin: cabinName(m.query.cabin), pax: t('c.pax.value', { n: m.query.adults }) })}
+        </Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space[3] }}>
+          {m.price && !noresult ? <TrendBadge delta={delta} /> : <Txt variant="caption" color="ink-500">{t(noresult ? 'card.status.noresult' : 'card.status.pending')}</Txt>}
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space[2], marginLeft: 'auto' }}>
+            {m.price && !noresult ? (
+              <Txt variant="caption" color="ink-500">
+                {t('common.perAdult')}
+              </Txt>
+            ) : null}
+            <Txt variant="price-xl" color={dim || stale ? 'ink-500' : 'ink-900'}>
+              {m.price && !noresult ? price(m.price.amountMinor, cur) : '--'}
+            </Txt>
+          </View>
+        </View>
+        {noresult ? (
+          <Txt variant="caption" color="ink-700">
+            {t('d9.cmp', { date: formatDay(m.query.departDate) })}
+          </Txt>
+        ) : failing && m.price ? (
+          <Txt variant="caption" color="ink-700">
+            {t('d5.cmp')}
+          </Txt>
+        ) : m.price?.previousMinor ? (
+          <Txt variant="caption" color="ink-700">
+            {`${t('d.cmp.prev', { absTime: m.price.previousTime ? absTime(Date.parse(m.price.previousTime)) : '', price: price(m.price.previousMinor, cur) })}${
+              delta !== null && Math.abs(delta) >= 0.01 ? ` ${delta < 0 ? '↓' : '↑'}${formatPercent(delta)}` : ''
+            }`}
+          </Txt>
+        ) : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] }}>
+          <Txt variant="caption" color={stale || failing ? 'warn' : 'ink-500'} style={{ flex: 1 }}>
+            {priceTime !== null ? t('d.time', { relTime: relTime(priceTime, now), absTime: absTime(priceTime), tz }) : ''}
+          </Txt>
+          <SourceTag name={m.source.name || t('common.source.placeholder')} />
+        </View>
+      </View>
+
+      <History detail={detail} now={now} />
+
+      {offers.length ? (
+        <View style={{ gap: space[3] }}>
+          <Txt variant="heading">{t('d.offers')}</Txt>
+          <Txt variant="caption" color="ink-500">
+            {offset === 0
+              ? t('d.offers.tz.same')
+              : t(offset > 0 ? 'd.offers.tz' : 'd.offers.tz.slow', { toCity: m.destination.city, fromCity: m.origin.city, hours: Math.abs(offset) })}
+          </Txt>
+          <Group>
+            {offers.map((o) => {
+              const leg = o.legs[0];
+              if (!leg) return null;
+              return (
+                <FlightRow
+                  key={`${leg.flightNumber}-${o.amountMinor}`}
+                  airline={leg.airline}
+                  flightNumber={leg.flightNumber}
+                  from={leg.from}
+                  to={leg.to}
+                  depart={leg.departLocal.slice(11, 16)}
+                  arrive={leg.arriveLocal.slice(-5)}
+                  dayOffset={leg.dayOffset}
+                  durationMinutes={leg.durationMinutes}
+                  stops={leg.stops}
+                  price={price(o.amountMinor, o.currency)}
+                  belowMedian={detail.stats?.window === '30d' && o.amountMinor < detail.stats.median}
+                  source={m.source.name || t('common.source.placeholder')}
+                />
+              );
+            })}
+          </Group>
+        </View>
+      ) : null}
+
+      <View style={{ gap: space[3] }}>
+        <Txt variant="heading">{t('d.manage')}</Txt>
+        <Group>
+          <ListRow icon="alert" title={t('d.manage.cond')} sub={conditionNote(m.condition, cur)} />
+          <ListRow icon="calendar" title={t('d.manage.expiry')} value={formatDay(m.query.departDate)} sub={t('d.manage.expiry.sub', { city: m.origin.city })} />
+        </Group>
+        {m.status === 'active' ? <Button variant="secondary" icon="pause" label={t('d.manage.pause')} busy={busy} onPress={() => void act('pause')} /> : null}
+        {m.status === 'paused' ? <Button icon="refresh" label={t('d.manage.resume')} busy={busy} onPress={() => void act('resume')} /> : null}
+        {m.status !== 'ended' && !confirmEnd ? <Button variant="danger" label={t('d.manage.end')} onPress={() => setConfirmEnd(true)} /> : null}
+        {confirmEnd ? (
+          <View style={{ gap: space[3], padding: space[4], borderRadius: radius.md, borderWidth: 1, borderColor: c.danger }}>
+            <Txt variant="body-strong">{t('d18.title')}</Txt>
+            <Txt color="ink-700">{t('d18.body')}</Txt>
+            <Button variant="dangerFill" label={t('d.manage.end')} busy={busy} onPress={() => void act('end')} />
+            <Button variant="ghost" label={t('common.cancel')} onPress={() => setConfirmEnd(false)} />
+          </View>
+        ) : null}
+      </View>
+    </Screen>
+  );
+}

@@ -28,6 +28,12 @@ export const formatMonth = (month: string) => monthFormat.format(Date.parse(`${m
 
 export const cabinName = (cabin: Cabin) => t(`cabin.${cabin}`);
 
+export const price = (minor: number, currency: string) => formatMoney({ minor, currency });
+
+const timeFormat = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+/** Absolute time in the phone's zone, e.g. "12/3 18:05", for screen readers and detail lines (T-03). */
+export const absTime = (ms: number) => timeFormat.format(ms);
+
 export function conditionNote(c: ConditionInput, currency: string): string {
   if (c.type === 'target') return t('card.note.targetOnly', { target: formatMoney({ minor: c.targetMinor, currency }) });
   if (c.type === 'drop') return t('card.note.drop', { pct: `${c.dropPercent}%` });

@@ -1,3 +1,4 @@
+export * from './fetch.ts';
 export * from './money.ts';
 export * from './monitor.ts';
 export * from './query.ts';

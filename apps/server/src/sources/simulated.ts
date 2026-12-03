@@ -76,7 +76,8 @@ export class SimulatedSource implements FareSource {
           : [];
         return {
           legs: [out, ...back],
-          amountMinor: Math.round(amountMinor * (1 + c.extra)),
+          // Whole currency units, like real fares in CNY.
+          amountMinor: Math.round((amountMinor * (1 + c.extra)) / 100) * 100,
           currency,
           perAdult: true,
           taxIncluded: true,
@@ -104,4 +105,12 @@ export const scenarios = {
   mismatch: (_q, call) => (call === 1 ? { kind: 'price', amountMinor: 45_000, currency: 'JPY' } : { kind: 'price', amountMinor: 218_000 }),
   stale: () => ({ kind: 'price', amountMinor: 218_000, ageMinutes: 10 * 60 }),
   slow: () => ({ kind: 'delay', ms: 12_000, then: { kind: 'price', amountMinor: 218_000 } }),
+  /** For local development: each route gets its own base price and drifts up and down; some routes have no offers. */
+  walk: (q, call) => {
+    let h = 2166136261;
+    for (const ch of queryKey(q)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    if (h % 11 === 0) return { kind: 'empty' };
+    const base = 80_000 + (h % 400_000);
+    return { kind: 'price', amountMinor: Math.round((base * (1 + 0.08 * Math.sin(call * 1.3 + (h % 7)))) / 100) * 100 };
+  },
 } satisfies Record<string, Script>;

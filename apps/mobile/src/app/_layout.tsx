@@ -29,6 +29,7 @@ function Routes() {
           <Stack.Screen name="airport" options={{ presentation: 'card' }} />
           <Stack.Screen name="date" options={{ presentation: 'card' }} />
           <Stack.Screen name="created/[id]" options={{ presentation: 'card', gestureEnabled: false }} />
+          <Stack.Screen name="monitor/[id]" options={{ presentation: 'card' }} />
         </Stack.Protected>
         <Stack.Protected guard={!done} redirectTo="/">
           <Stack.Screen name="onboarding/index" />

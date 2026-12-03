@@ -1,4 +1,4 @@
-import { isTimeZone } from '@flightcheck/domain';
+import { isTimeZone, type SourceDeclaration } from '@flightcheck/domain';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
 import { z } from 'zod';
@@ -15,9 +15,12 @@ export interface AppDeps {
   readonly now?: () => number;
   readonly logger?: boolean;
   readonly airports?: AirportDirectory;
+  /** The fare source in use; shown with every price (I-12). */
+  readonly source?: SourceDeclaration | null;
 }
 
 const searchQuery = z.strictObject({ q: z.string().max(40) });
+const refreshBody = z.strictObject({ mode: z.enum(['manual', 'auto']) });
 
 const deviceBody = z.strictObject({
   platform: z.enum(['ios', 'android', 'web']),
@@ -26,14 +29,14 @@ const deviceBody = z.strictObject({
   locale: z.string().regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/).max(35),
 });
 
-export function buildApp({ config, pool, now = Date.now, logger = false, airports }: AppDeps): FastifyInstance {
+export function buildApp({ config, pool, now = Date.now, logger = false, airports, source = null }: AppDeps): FastifyInstance {
   // 请求日志只记方法和路径（不含查询参数），不记 IP 与请求头。
   const serializers = { req: (r: { method: string; url: string }) => ({ method: r.method, url: r.url.split('?')[0] ?? '' }) };
   const app = Fastify({ logger: logger ? { serializers } : false, bodyLimit: 16 * 1024 });
   const signups = new RateLimiter(10, 60_000, now);
   // 起草的中文名没核对前不进正式环境（M2-5）。
   const directory = airports ?? AirportDirectory.load(config.env !== 'production');
-  const monitors = new Monitors(pool, directory, now);
+  const monitors = new Monitors(pool, directory, now, source);
 
   app.addHook('onRequest', async (request, reply) => {
     const origin = request.headers.origin;
@@ -101,6 +104,25 @@ export function buildApp({ config, pool, now = Date.now, logger = false, airport
     const key = request.headers['idempotency-key'];
     if (typeof key !== 'string' || !IDEMPOTENCY_KEY.test(key)) throw new HttpError(400, 'idempotency_key_missing');
     const outcome = await monitors.create(identity.accountId, key, monitorBody.parse(request.body));
+    return reply.code(outcome.status).send(outcome.body);
+  });
+
+  app.get<{ Params: { id: string } }>('/v1/monitors/:id', async (request) => {
+    const identity = await identify(pool, request.headers.authorization);
+    return monitors.detail(identity.accountId, request.params.id);
+  });
+
+  for (const action of ['pause', 'resume', 'end'] as const) {
+    app.post<{ Params: { id: string } }>(`/v1/monitors/:id/${action}`, async (request) => {
+      const identity = await identify(pool, request.headers.authorization);
+      return { monitor: await monitors.transition(identity.accountId, request.params.id, action) };
+    });
+  }
+
+  app.post<{ Params: { id: string } }>('/v1/monitors/:id/refresh', async (request, reply) => {
+    const identity = await identify(pool, request.headers.authorization);
+    const { mode } = refreshBody.parse(request.body ?? {});
+    const outcome = await monitors.refresh(identity.accountId, request.params.id, mode);
     return reply.code(outcome.status).send(outcome.body);
   });
 

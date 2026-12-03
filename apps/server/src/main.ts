@@ -1,19 +1,40 @@
 import pg from 'pg';
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
+import { Fetcher } from './fetcher.ts';
 import { migrate } from './migrate.ts';
 import { createSource } from './sources/index.ts';
+
+const TICK_MS = 5_000;
 
 const config = loadConfig(process.env);
 const source = createSource(config.env);
 const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 10 });
 const applied = await migrate(pool);
-const app = buildApp({ config, pool, logger: true });
+const app = buildApp({ config, pool, logger: true, source: source.declaration });
+const fetcher = new Fetcher({ pool, source, now: Date.now });
 
 app.log.info({ applied, source: source.declaration.id }, 'ready to listen');
 
+// 一轮没跑完不开始下一轮；出错只记日志，下一轮照常。
+let running = false;
+const timer = setInterval(() => {
+  if (running) return;
+  running = true;
+  fetcher
+    .tick(Math.ceil((source.declaration.limits.perMinute * TICK_MS) / 60_000))
+    .then((r) => {
+      if (r.checked || r.expired) app.log.info(r, 'fetch tick');
+    })
+    .catch((error: unknown) => app.log.error(error, 'fetch tick failed'))
+    .finally(() => {
+      running = false;
+    });
+}, TICK_MS);
+
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
+    clearInterval(timer);
     void app.close().then(() => pool.end());
   });
 }
