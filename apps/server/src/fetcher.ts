@@ -11,6 +11,7 @@ import {
   type RouteQuery,
 } from '@flightcheck/domain';
 import type { Pool } from 'pg';
+import type { Alerts } from './alerts.ts';
 
 const LEASE_MS = 30_000;
 const SEARCH_TIMEOUT_MS = 25_000; // under the lease, so a slow source cannot outlive it
@@ -39,6 +40,8 @@ export interface FetcherOptions {
   readonly random?: () => number;
   readonly params?: FetchParams;
   readonly searchTimeoutMs?: number;
+  /** Judges each new valid price in the same transaction (7.4). */
+  readonly alerts?: Alerts;
 }
 
 export interface TickResult {
@@ -53,8 +56,10 @@ export class Fetcher {
   readonly #random: () => number;
   readonly #params: FetchParams;
   readonly #timeoutMs: number;
+  readonly #alerts: Alerts | null;
 
-  constructor({ pool, source, now, random = Math.random, params = DEFAULT_FETCH_PARAMS, searchTimeoutMs = SEARCH_TIMEOUT_MS }: FetcherOptions) {
+  constructor({ pool, source, now, random = Math.random, params = DEFAULT_FETCH_PARAMS, searchTimeoutMs = SEARCH_TIMEOUT_MS, alerts }: FetcherOptions) {
+    this.#alerts = alerts ?? null;
     this.#pool = pool;
     this.#source = source;
     this.#now = now;
@@ -150,10 +155,11 @@ export class Fetcher {
     const client = await this.#pool.connect();
     try {
       await client.query('begin');
-      const inserted = await client.query(
+      const inserted = await client.query<{ id: string }>(
         `insert into observations (query_key_id, attempt, source, kind, amount_minor, currency, price_time, checked_at)
          values ($1, $2, $3, $4, $5, $6, $7, $8)
-         on conflict (query_key_id, attempt) do nothing`,
+         on conflict (query_key_id, attempt) do nothing
+         returning id`,
         [row.id, row.attempt, this.#source.declaration.id, obs.kind, obs.amountMinor, obs.currency, obs.priceTime === null ? null : new Date(obs.priceTime), new Date(now)],
       );
       if (inserted.rowCount === 1) {
@@ -172,6 +178,16 @@ export class Fetcher {
             [row.id, this.#source.declaration.id, new Date(now), JSON.stringify(result.offers.filter((o) => o.currency === query.currency))],
           );
         }
+        // Before the start price is set: a monitor without one is on its first price (A-12).
+        await this.#alerts?.onObservation(client, {
+          keyId: row.id,
+          observationId: inserted.rows[0]?.id as string,
+          kind: obs.kind,
+          amountMinor: obs.amountMinor,
+          currency: obs.currency,
+          previousHealth: row.health,
+          everPriced: row.ever_priced,
+        });
         if (obs.kind === 'valid') {
           // HS-01: the first valid price after a monitor starts is its start price (A-01).
           await client.query(

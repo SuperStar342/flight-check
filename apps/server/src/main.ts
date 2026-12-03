@@ -1,4 +1,5 @@
 import pg from 'pg';
+import { Alerts, LocalPush } from './alerts.ts';
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { Fetcher } from './fetcher.ts';
@@ -11,8 +12,11 @@ const config = loadConfig(process.env);
 const source = createSource(config.env);
 const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 10 });
 const applied = await migrate(pool);
-const app = buildApp({ config, pool, logger: true, source: source.declaration });
-const fetcher = new Fetcher({ pool, source, now: Date.now });
+// 甲（docs/M4计划.md）：还没有推送服务，「推送」只记日志，App 取提醒时用本机通知显示。
+const push = new LocalPush((m) => app.log.info({ alert: m.alertId, type: m.type, delivery: m.deliveryId }, 'push (local)'));
+const alerts = new Alerts({ pool, now: Date.now, source: source.declaration, push });
+const app = buildApp({ config, pool, logger: true, source: source.declaration, alerts });
+const fetcher = new Fetcher({ pool, source, now: Date.now, alerts });
 
 app.log.info({ applied, source: source.declaration.id }, 'ready to listen');
 
@@ -23,8 +27,10 @@ const timer = setInterval(() => {
   running = true;
   fetcher
     .tick(Math.ceil((source.declaration.limits.perMinute * TICK_MS) / 60_000))
-    .then((r) => {
+    .then(async (r) => {
       if (r.checked || r.expired) app.log.info(r, 'fetch tick');
+      const a = await alerts.tick();
+      if (a.created || a.settled || a.sent) app.log.info(a, 'alert tick');
     })
     .catch((error: unknown) => app.log.error(error, 'fetch tick failed'))
     .finally(() => {

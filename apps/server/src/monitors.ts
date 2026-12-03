@@ -59,6 +59,8 @@ export interface MonitorView {
   /** Last price in another currency, shown when health is 'currency' (F-05, D13). */
   readonly otherCurrency: { readonly amountMinor: number; readonly currency: string } | null;
   readonly source: { readonly name: string; readonly kind: 'live' | 'cached'; readonly staleAfterMs: number };
+  /** The current condition's last counted alert, and whether a new condition was already met when set (A-13). */
+  readonly alerting: { readonly version: number; readonly metOnEdit: boolean; readonly last: { readonly priceMinor: number; readonly at: string } | null };
 }
 
 export interface Outcome {
@@ -80,6 +82,10 @@ interface MonitorRow {
   type: ConditionInput['type'];
   target_minor: string | null;
   drop_percent: number | null;
+  version: number;
+  met_on_edit: boolean;
+  last_price_minor: string | null;
+  last_at: Date | null;
   expires_at: Date;
   created_at: Date;
   ended_at: Date | null;
@@ -105,7 +111,7 @@ const SELECT = `
   select m.id, m.status, m.end_reason, q.origin, q.destination,
          to_char(q.depart_date, 'YYYY-MM-DD') as depart_date,
          to_char(q.return_date, 'YYYY-MM-DD') as return_date,
-         q.cabin, q.adults, q.currency, c.type, c.target_minor, c.drop_percent, m.expires_at, m.created_at,
+         q.cabin, q.adults, q.currency, c.type, c.target_minor, c.drop_percent, c.version, c.met_on_edit, c.last_price_minor, c.last_at, m.expires_at, m.created_at,
          m.ended_at, m.start_price_minor, m.query_key_id, q.health, q.consecutive_failures, q.last_checked_at, q.next_check_at,
          lv.amount_minor as price_minor, lv.price_time, lv.checked_at as price_checked_at, pv.amount_minor as prev_minor, pv.price_time as prev_time,
          lc.amount_minor as other_minor, lc.currency as other_currency
@@ -166,13 +172,20 @@ export class Monitors {
         [row.query_key_id, row.created_at, ended],
       ),
       ended
-        ? this.pool.query<{ n: string }>(`select count(*) as n from observations where query_key_id = $1 and checked_at >= $2 and checked_at <= $3`, [
-            row.query_key_id,
-            row.created_at,
-            ended,
-          ])
+        ? this.pool.query<{ n: string; alerts: string }>(
+            `select (select count(*) from observations where query_key_id = $1 and checked_at >= $2 and checked_at <= $3) as n,
+                    (select count(*) from alerts where monitor_id = $4 and status = 'done') as alerts`,
+            [row.query_key_id, row.created_at, ended, row.id],
+          )
         : null,
     ]);
+    // E8: what was held back since the last counted alert of the current condition.
+    const suppressed = await this.pool.query<{ reason: 'not_rearmed' | 'cooldown'; price_minor: string; at: Date }>(
+      `select reason, price_minor, at from suppressions
+        where monitor_id = $1 and condition_version = $2 and ($3::timestamptz is null or at >= $3)
+        order by at desc limit 5`,
+      [row.id, row.version, row.last_at],
+    );
     const points = history.rows.map((h) => ({ priceTime: h.price_time.toISOString(), amountMinor: Number(h.amount_minor) }));
     const amounts = points.map((p) => p.amountMinor);
     const span = points.length ? (ended?.getTime() ?? this.now()) - Date.parse(points[0]?.priceTime ?? '') : 0;
@@ -181,11 +194,16 @@ export class Monitors {
       monitor: this.view(row),
       offers: offerRow ? { checkedAt: offerRow.checked_at.toISOString(), list: [...offerRow.offers].sort((a, b) => a.amountMinor - b.amountMinor) } : null,
       history: points,
-      // D12: days started, every check made while it ran (failures included); alerts come with M4, so null means "not counted yet".
+      // D12: days started, every check made while it ran (failures included), alerts that counted.
       summary:
         ended && checks
-          ? { days: Math.max(1, Math.ceil((ended.getTime() - row.created_at.getTime()) / 86_400_000)), checks: Number(checks.rows[0]?.n ?? 0), alerts: null }
+          ? {
+              days: Math.max(1, Math.ceil((ended.getTime() - row.created_at.getTime()) / 86_400_000)),
+              checks: Number(checks.rows[0]?.n ?? 0),
+              alerts: Number(checks.rows[0]?.alerts ?? 0),
+            }
           : null,
+      suppressed: suppressed.rows.map((s) => ({ reason: s.reason, priceMinor: Number(s.price_minor), at: s.at.toISOString() })),
       stats: amounts.length
         ? {
             low: Math.min(...amounts),
@@ -280,6 +298,11 @@ export class Monitors {
       },
       otherCurrency: r.health === 'currency' && r.other_minor !== null && r.other_currency !== null ? { amountMinor: Number(r.other_minor), currency: r.other_currency } : null,
       source: this.sourceInfo,
+      alerting: {
+        version: r.version,
+        metOnEdit: r.met_on_edit,
+        last: r.last_price_minor === null || r.last_at === null ? null : { priceMinor: Number(r.last_price_minor), at: r.last_at.toISOString() },
+      },
     };
   }
 

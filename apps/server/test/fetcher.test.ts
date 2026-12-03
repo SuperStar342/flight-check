@@ -230,7 +230,7 @@ describe('monitor API with prices (B1, D1, MS-05 to MS-12, F-09)', () => {
     expect(d.monitor.price.amountMinor).toBe(238000);
     expect(d.history).toHaveLength(2);
     expect(d.offers).toBeNull();
-    expect(d.summary).toEqual({ days: 1, checks: 2, alerts: null });
+    expect(d.summary).toEqual({ days: 1, checks: 2, alerts: 0 });
     expect((await del()).statusCode).toBe(204);
     expect((await get(auth, `/v1/monitors/${id}`)).statusCode).toBe(404);
     expect((await del()).statusCode).toBe(404);
