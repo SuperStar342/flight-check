@@ -165,7 +165,8 @@ export function refreshAllowed(
   now: number,
   p = DEFAULT_FETCH_PARAMS,
 ): { ok: boolean; retryAt: number | null } {
-  if (lastCheckedAt !== null && now - lastCheckedAt < p.refreshMinMs) return { ok: false, retryAt: lastCheckedAt + p.refreshMinMs };
+  // Only a person waits for a retry time; an automatic refresh just doesn't happen.
+  if (lastCheckedAt !== null && now - lastCheckedAt < p.refreshMinMs) return { ok: false, retryAt: mode === 'manual' ? lastCheckedAt + p.refreshMinMs : null };
   if (mode === 'auto' && priceTime !== null && now - priceTime < p.bookFreshMs) return { ok: false, retryAt: null };
   return { ok: true, retryAt: null };
 }

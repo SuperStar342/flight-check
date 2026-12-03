@@ -208,6 +208,7 @@ test('an ended monitor sums up, starts again from its route, and deletes after a
   await expect(page).toHaveURL(/\/create$/);
   await expect(visible(page, /PEK/)).toBeVisible();
   await expect(visible(page, /ICN/)).toBeVisible();
+  await expect(page.getByText('已带出上次没有完成的内容')).toHaveCount(0); // filled by the app, not left over
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem('monitor.draft') ?? 'null') as Record<string, unknown> | null);
   expect(draft).toMatchObject({ departDate: '2027-01-20', condition: 'target', target: '1400', cabin: 'economy', adults: 1 });
 

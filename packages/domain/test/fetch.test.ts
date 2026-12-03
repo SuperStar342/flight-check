@@ -149,5 +149,8 @@ describe('refresh (F-09)', () => {
     expect(refreshAllowed('auto', NOW - 30 * MIN, NOW - 30 * MIN, NOW)).toEqual({ ok: false, retryAt: null });
     expect(refreshAllowed('auto', NOW - 2 * HOUR, NOW - 30 * MIN, NOW).ok).toBe(true);
     expect(refreshAllowed('auto', null, null, NOW).ok).toBe(true);
+    // just checked: an automatic refresh is quietly skipped, never "too soon"
+    expect(refreshAllowed('auto', NOW - 20_000, NOW - 20_000, NOW)).toEqual({ ok: false, retryAt: null });
+    expect(refreshAllowed('auto', NOW - 2 * HOUR, NOW - 5 * MIN, NOW)).toEqual({ ok: false, retryAt: null });
   });
 });

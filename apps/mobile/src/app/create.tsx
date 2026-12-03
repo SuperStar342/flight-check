@@ -127,7 +127,7 @@ export default function CreateMonitor() {
   const client = useQueryClient();
   const session = useSession();
   const draft = useDraft();
-  const [restored] = useState(() => hasContent(draftStore.get()));
+  const [restored] = useState(() => hasContent(draftStore.get()) && !draftStore.get().prefilled);
   const [showRestored, setShowRestored] = useState(restored);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [panel, setPanel] = useState<Panel | null>(null);

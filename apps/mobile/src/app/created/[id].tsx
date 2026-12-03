@@ -20,7 +20,14 @@ export default function Created() {
   const router = useRouter();
   const { c } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { query } = useMonitors(3_000);
+  // C10 asks every 3 s until the first price or "no offers" is in; C15 and C11 then stay put.
+  const { query } = useMonitors({
+    ms: 3_000,
+    until: (list) => {
+      const m = list.monitors.find((x) => x.id === id);
+      return m !== undefined && (m.price !== null || m.health.state === 'noresult');
+    },
+  });
   const monitor = query.data?.monitors.find((m) => m.id === id);
   const route = monitor ? `${monitor.origin.city} → ${monitor.destination.city}` : '';
   const toList = () => router.replace('/');
@@ -59,7 +66,7 @@ export default function Created() {
           secondary={{
             label: t('c11.change'),
             onPress: () => {
-              draftStore.update({ from: monitor.origin, to: monitor.destination, departDate: null, cabin: monitor.query.cabin, adults: monitor.query.adults });
+              draftStore.prefill({ from: monitor.origin, to: monitor.destination, cabin: monitor.query.cabin, adults: monitor.query.adults });
               router.replace('/create');
             },
           }}

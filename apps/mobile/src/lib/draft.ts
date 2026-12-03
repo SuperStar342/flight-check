@@ -20,6 +20,8 @@ export interface Draft {
   readonly drop: string;
   /** Idempotency key of a submission whose outcome is still unknown (M-09). */
   readonly submitKey: string | null;
+  /** Filled in by the app from another monitor (D12, C11), not left over by the user: C1 says nothing about restoring it. */
+  readonly prefilled: boolean;
 }
 
 export const EMPTY_DRAFT: Draft = {
@@ -34,7 +36,17 @@ export const EMPTY_DRAFT: Draft = {
   target: '',
   drop: '10',
   submitKey: null,
+  prefilled: false,
 };
+
+const BOOKKEEPING = new Set(['submitKey', 'prefilled']);
+
+function save(next: Draft) {
+  current = next;
+  if (hasContent(next)) prefs.set(KEY, JSON.stringify(next));
+  else prefs.remove(KEY);
+  for (const l of listeners) l();
+}
 
 function read(): Draft {
   try {
@@ -55,13 +67,14 @@ export const hasContent = (d: Draft) =>
 
 export const draftStore = {
   get,
-  /** Changing the form forgets a pending submit key: a different body needs a new key. */
+  /** Changing the form forgets a pending submit key (a different body needs a new key) and makes the draft the user's own. */
   update(patch: Partial<Draft>) {
-    const next = { ...get(), ...(Object.keys(patch).every((k) => k === 'submitKey') ? {} : { submitKey: null }), ...patch };
-    current = next;
-    if (hasContent(next)) prefs.set(KEY, JSON.stringify(next));
-    else prefs.remove(KEY);
-    for (const l of listeners) l();
+    const edits = Object.keys(patch).some((k) => !BOOKKEEPING.has(k));
+    save({ ...get(), ...(edits ? { submitKey: null, prefilled: false } : {}), ...patch });
+  },
+  /** Replaces the whole draft with values taken from a monitor; nothing of the old draft is kept (M-08 keeps one draft). */
+  prefill(values: Partial<Draft>) {
+    save({ ...EMPTY_DRAFT, ...values, submitKey: null, prefilled: true });
   },
   clear() {
     current = EMPTY_DRAFT;

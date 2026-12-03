@@ -89,15 +89,15 @@ export interface MonitorRequest extends RouteQuery {
   readonly condition: ConditionInput;
 }
 
-/** `pollMs` keeps asking while a screen waits for a result (C10). */
-export function useMonitors(pollMs?: number) {
+/** `poll` keeps asking every `ms` while a screen waits for a result (C10), and stops once `until` holds. */
+export function useMonitors(poll?: { readonly ms: number; readonly until: (list: MonitorList) => boolean }) {
   const session = useSession();
   const token = session.data?.token;
   const query = useQuery({
     queryKey: ['monitors', token],
     queryFn: () => api<MonitorList>('/v1/monitors', { token: token ?? '' }),
     enabled: token !== undefined,
-    ...(pollMs ? { refetchInterval: pollMs } : {}),
+    ...(poll ? { refetchInterval: (q: { state: { data?: MonitorList } }) => (q.state.data && poll.until(q.state.data) ? false : poll.ms) } : {}),
   });
   return { session, query };
 }

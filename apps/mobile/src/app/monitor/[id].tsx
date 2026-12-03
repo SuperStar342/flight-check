@@ -144,8 +144,8 @@ export default function MonitorScreen() {
     setBusy(true);
     try {
       await deleteMonitor(token, id);
+      // Leave the cached detail alone: removing it while this screen animates out makes it fetch the deleted record again.
       leave();
-      client.removeQueries({ queryKey: ['monitor', id] });
       void client.invalidateQueries({ queryKey: ['monitors'] });
     } finally {
       setBusy(false);
@@ -155,7 +155,7 @@ export default function MonitorScreen() {
   // M-07: watching again is a new monitor; start C1 from this one's route and condition.
   const again = (m: MonitorDetail['monitor']) => {
     const keepDates = m.endReason !== 'expired';
-    draftStore.update({
+    draftStore.prefill({
       trip: m.query.returnDate ? 'round' : 'oneway',
       from: m.origin,
       to: m.destination,
