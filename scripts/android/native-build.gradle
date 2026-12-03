@@ -1,0 +1,24 @@
+// Gradle init script, used by scripts/android.mjs, for the C/C++ parts of the build.
+// 1. Ninja runs one compile per CPU thread by default (34 on this machine), which needs
+//    far more memory than is free. Each CMake build is capped at a few compiles.
+// 2. CMake names object files after the full source path, so some reach 330+ characters
+//    and Ninja fails on Windows (260-character limit). CMAKE_OBJECT_PATH_MAX makes CMake
+//    replace the long middle part with a hash. 240 was too tight for CMake to shorten the
+//    gesture-handler files at all; with 250 the longest full path is 248 (checked with a
+//    test configure of the app's native project).
+def compileJobs = System.getenv('FLIGHTCHECK_NATIVE_JOBS') ?: '2'
+
+gradle.allprojects { p ->
+  ['com.android.application', 'com.android.library'].each { id ->
+    p.plugins.withId(id) {
+      p.androidComponents.finalizeDsl({ ext ->
+        ext.defaultConfig.externalNativeBuild.cmake.arguments.addAll([
+          "-DCMAKE_JOB_POOLS=fc_compile=${compileJobs};fc_link=1".toString(),
+          '-DCMAKE_JOB_POOL_COMPILE=fc_compile',
+          '-DCMAKE_JOB_POOL_LINK=fc_link',
+          '-DCMAKE_OBJECT_PATH_MAX=250'
+        ])
+      } as Action)
+    }
+  }
+}

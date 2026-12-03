@@ -1,0 +1,2779 @@
+{
+  "meta": {
+    "figma": "https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL",
+    "page": "02 屏幕 · 浅色",
+    "count": 78,
+    "seen": {
+      "full": "看过可读截图，之后未改",
+      "changed": "看过可读截图，之后又改过",
+      "thumb": "只看过缩略图",
+      "none": "没有看过截图"
+    },
+    "tags": {
+      "default": "默认",
+      "loading": "加载",
+      "empty": "空",
+      "error": "错误",
+      "stale": "数据过期",
+      "offline": "无网络",
+      "denied": "通知被拒",
+      "edge": "边界",
+      "sheet": "底部面板"
+    }
+  },
+  "screens": [
+    {
+      "id": "A1",
+      "name": "引导 · 价值",
+      "figmaNode": "5:194",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "首次启动。老用户升级不再出现。",
+      "actions": [
+        {
+          "label": "下一步",
+          "to": "A2"
+        },
+        {
+          "label": "跳过",
+          "to": "A3"
+        }
+      ],
+      "rules": [
+        "U-05"
+      ],
+      "pending": [
+        "R-08"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "A2",
+      "name": "引导 · 数据来源说明",
+      "figmaNode": "5:247",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "A1 之后。",
+      "actions": [
+        {
+          "label": "知道了",
+          "to": "A3"
+        },
+        {
+          "label": "跳过",
+          "to": "A3"
+        }
+      ],
+      "rules": [
+        "J-01"
+      ],
+      "pending": [
+        "R-05"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "A3",
+      "name": "引导 · 通知预授权",
+      "figmaNode": "5:289",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default",
+        "denied"
+      ],
+      "base": null,
+      "when": "A2 之后，在弹出系统授权框之前。Android 12 及以下没有运行时授权，跳过本屏。",
+      "actions": [
+        {
+          "label": "开启通知",
+          "to": "系统授权框"
+        },
+        {
+          "label": "以后再说",
+          "to": "B3"
+        }
+      ],
+      "rules": [
+        "A-09",
+        "A-04"
+      ],
+      "pending": [
+        "R-09",
+        "R-18"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "A4",
+      "name": "登录 · 默认",
+      "figmaNode": "5:334",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "从设置页「登录以同步监测」进入。登录可选，不是使用前提。",
+      "actions": [
+        {
+          "label": "发送验证码",
+          "to": "A6"
+        },
+        {
+          "label": "先不登录",
+          "to": "返回来处"
+        },
+        {
+          "label": "关闭",
+          "to": "返回来处"
+        }
+      ],
+      "rules": [
+        "U-01",
+        "U-02"
+      ],
+      "pending": [
+        "R-04"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "A5",
+      "name": "登录 · 邮箱格式错误",
+      "figmaNode": "5:379",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "error"
+      ],
+      "base": "A4",
+      "when": "邮箱格式不完整时点了发送。",
+      "actions": [
+        {
+          "label": "发送验证码",
+          "to": "A6"
+        }
+      ],
+      "rules": [],
+      "pending": [
+        "R-04"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "A6",
+      "name": "登录 · 发送中",
+      "figmaNode": "5:425",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "loading"
+      ],
+      "base": "A4",
+      "when": "验证码请求进行中。",
+      "actions": [
+        {
+          "label": "（自动）成功",
+          "to": "A8"
+        },
+        {
+          "label": "（自动）失败",
+          "to": "A4"
+        }
+      ],
+      "rules": [],
+      "pending": [
+        "R-04"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "A7",
+      "name": "登录 · 无网络",
+      "figmaNode": "5:481",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "offline"
+      ],
+      "base": "A4",
+      "when": "打开登录页时没有网络。",
+      "actions": [
+        {
+          "label": "先不登录",
+          "to": "返回来处"
+        }
+      ],
+      "rules": [],
+      "pending": [
+        "R-04"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "A8",
+      "name": "验证码 · 输入中",
+      "figmaNode": "5:525",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "验证码已发送。",
+      "actions": [
+        {
+          "label": "验证",
+          "to": "F2"
+        },
+        {
+          "label": "返回",
+          "to": "A4"
+        }
+      ],
+      "rules": [
+        "U-02"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "A9",
+      "name": "验证码 · 错误或过期",
+      "figmaNode": "5:575",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "error",
+        "stale"
+      ],
+      "base": "A8",
+      "when": "验证码不对、已过期或次数用尽。",
+      "actions": [
+        {
+          "label": "重新发送验证码",
+          "to": "A8"
+        },
+        {
+          "label": "换一个邮箱",
+          "to": "A4"
+        }
+      ],
+      "rules": [],
+      "pending": [
+        "G-11"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "B1",
+      "name": "首页 · 默认",
+      "figmaNode": "5:825",
+      "width": 390,
+      "height": 1543,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "打开 App 或切到「监测」页签，至少有一个进行中的监测。",
+      "actions": [
+        {
+          "label": "监测卡",
+          "to": "D1"
+        },
+        {
+          "label": "新建监测",
+          "to": "C1"
+        },
+        {
+          "label": "已结束",
+          "to": "B9"
+        },
+        {
+          "label": "刷新",
+          "to": "原地刷新，受 F-09 限制"
+        },
+        {
+          "label": "提醒页签",
+          "to": "E1"
+        },
+        {
+          "label": "设置页签",
+          "to": "F1"
+        }
+      ],
+      "rules": [
+        "F-01",
+        "F-07",
+        "F-09"
+      ],
+      "pending": [
+        "R-07",
+        "R-12",
+        "S-01",
+        "S-02"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "done",
+        "scriptAudit": "not-run",
+        "screenshot": "viewed"
+      }
+    },
+    {
+      "id": "B2",
+      "name": "首页 · 加载",
+      "figmaNode": "5:911",
+      "width": 390,
+      "height": 890,
+      "tags": [
+        "loading"
+      ],
+      "base": "B1",
+      "when": "首次加载且本地没有缓存。有缓存时先显示缓存，不出现骨架。",
+      "actions": [
+        {
+          "label": "新建监测",
+          "to": "C1"
+        }
+      ],
+      "rules": [],
+      "pending": [
+        "S-01"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "B3",
+      "name": "首页 · 空",
+      "figmaNode": "5:977",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "empty"
+      ],
+      "base": "B1",
+      "when": "没有任何监测。",
+      "actions": [
+        {
+          "label": "新建监测",
+          "to": "C1"
+        }
+      ],
+      "rules": [],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "B4",
+      "name": "首页 · 加载失败",
+      "figmaNode": "5:1036",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "error"
+      ],
+      "base": "B1",
+      "when": "请求失败且没有缓存。",
+      "actions": [
+        {
+          "label": "重新加载",
+          "to": "B2"
+        }
+      ],
+      "rules": [],
+      "pending": [
+        "R-10"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "B5",
+      "name": "首页 · 数据过期",
+      "figmaNode": "5:1179",
+      "width": 390,
+      "height": 962,
+      "tags": [
+        "stale"
+      ],
+      "base": "B1",
+      "when": "列表中有监测错过了计划查询（F-07）。",
+      "actions": [
+        {
+          "label": "立即刷新",
+          "to": "原地刷新"
+        },
+        {
+          "label": "监测卡",
+          "to": "D4"
+        }
+      ],
+      "rules": [
+        "F-07"
+      ],
+      "pending": [
+        "R-02"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "B6",
+      "name": "首页 · 无网络",
+      "figmaNode": "5:1322",
+      "width": 390,
+      "height": 916,
+      "tags": [
+        "offline"
+      ],
+      "base": "B1",
+      "when": "没有网络，显示本地缓存。",
+      "actions": [
+        {
+          "label": "监测卡",
+          "to": "D7"
+        }
+      ],
+      "rules": [],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "B7",
+      "name": "首页 · 通知被拒",
+      "figmaNode": "5:1465",
+      "width": 390,
+      "height": 962,
+      "tags": [
+        "denied"
+      ],
+      "base": "B1",
+      "when": "系统通知关闭。提示条每次冷启动最多出现一次，用户可关闭，7 天后再提示。",
+      "actions": [
+        {
+          "label": "去系统设置开启",
+          "to": "系统设置"
+        }
+      ],
+      "rules": [
+        "A-09"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "B8",
+      "name": "首页 · 部分失败与暂停",
+      "figmaNode": "5:1632",
+      "width": 390,
+      "height": 1061,
+      "tags": [
+        "error",
+        "edge"
+      ],
+      "base": "B1",
+      "when": "个别监测抓取失败或已暂停，不影响其他卡片。",
+      "actions": [
+        {
+          "label": "抓取失败卡",
+          "to": "D5"
+        },
+        {
+          "label": "已暂停卡",
+          "to": "D11"
+        }
+      ],
+      "rules": [
+        "F-02",
+        "M-06"
+      ],
+      "pending": [
+        "R-02"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "B9",
+      "name": "首页 · 已结束",
+      "figmaNode": "5:1758",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default",
+        "edge"
+      ],
+      "base": "B1",
+      "when": "筛选切到「已结束」。",
+      "actions": [
+        {
+          "label": "已结束卡",
+          "to": "D12"
+        },
+        {
+          "label": "新建监测",
+          "to": "C1"
+        }
+      ],
+      "rules": [
+        "M-04",
+        "M-07"
+      ],
+      "pending": [
+        "R-01"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C1",
+      "name": "新建 · 默认",
+      "figmaNode": "6:1447",
+      "width": 390,
+      "height": 912,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "点「新建监测」。有草稿时自动带出并提示（G-09）。",
+      "actions": [
+        {
+          "label": "出发地 / 目的地",
+          "to": "C2"
+        },
+        {
+          "label": "出发日期",
+          "to": "C7"
+        },
+        {
+          "label": "舱位 / 乘客",
+          "to": "选择面板（G-04）"
+        },
+        {
+          "label": "开始监测",
+          "to": "C10"
+        },
+        {
+          "label": "关闭",
+          "to": "返回来处并保存草稿"
+        }
+      ],
+      "rules": [
+        "M-01",
+        "M-02",
+        "M-04",
+        "M-08",
+        "A-01",
+        "A-02"
+      ],
+      "pending": [
+        "R-01",
+        "R-03",
+        "G-04",
+        "G-09"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C2",
+      "name": "机场搜索 · 结果",
+      "figmaNode": "6:1509",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "输入城市、机场或三字代码。",
+      "actions": [
+        {
+          "label": "选择一行",
+          "to": "C1"
+        }
+      ],
+      "rules": [],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C3",
+      "name": "机场搜索 · 加载",
+      "figmaNode": "6:1550",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "loading"
+      ],
+      "base": "C2",
+      "when": "搜索请求进行中。",
+      "actions": [],
+      "rules": [],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C4",
+      "name": "机场搜索 · 无匹配",
+      "figmaNode": "6:1600",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "empty"
+      ],
+      "base": "C2",
+      "when": "没有匹配结果。",
+      "actions": [],
+      "rules": [],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C5",
+      "name": "机场搜索 · 无网络",
+      "figmaNode": "6:1663",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "offline"
+      ],
+      "base": "C2",
+      "when": "没有网络。",
+      "actions": [
+        {
+          "label": "选择一行",
+          "to": "C1"
+        }
+      ],
+      "rules": [],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C6",
+      "name": "机场搜索 · 失败",
+      "figmaNode": "6:1713",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "error"
+      ],
+      "base": "C2",
+      "when": "搜索服务出错。",
+      "actions": [
+        {
+          "label": "重试",
+          "to": "C3"
+        }
+      ],
+      "rules": [],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C7",
+      "name": "选择日期",
+      "figmaNode": "6:1839",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "选择出发日期。往返的区间选择未画（G-01）。",
+      "actions": [
+        {
+          "label": "确定",
+          "to": "C1"
+        }
+      ],
+      "rules": [
+        "M-04",
+        "T-06"
+      ],
+      "pending": [
+        "G-01"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C8",
+      "name": "新建 · 校验错误",
+      "figmaNode": "6:1971",
+      "width": 390,
+      "height": 938,
+      "tags": [
+        "error"
+      ],
+      "base": "C1",
+      "when": "提交时校验不通过。",
+      "actions": [
+        {
+          "label": "开始监测",
+          "to": "C10"
+        }
+      ],
+      "rules": [
+        "M-01"
+      ],
+      "pending": [
+        "R-01",
+        "R-03"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C9",
+      "name": "新建 · 重复监测",
+      "figmaNode": "6:2127",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "edge",
+        "sheet"
+      ],
+      "base": "C1",
+      "when": "同账号已有未结束的同键监测（M-01）。",
+      "actions": [
+        {
+          "label": "改为新条件",
+          "to": "D1"
+        },
+        {
+          "label": "查看已有监测",
+          "to": "D1"
+        }
+      ],
+      "rules": [
+        "M-01"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C10",
+      "name": "新建 · 首次查询中",
+      "figmaNode": "6:2179",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "loading"
+      ],
+      "base": null,
+      "when": "监测已创建，正在等第一次价格。",
+      "actions": [
+        {
+          "label": "（自动）有价格",
+          "to": "C15"
+        },
+        {
+          "label": "（自动）无结果",
+          "to": "C11"
+        },
+        {
+          "label": "先去监测列表",
+          "to": "B1"
+        }
+      ],
+      "rules": [
+        "F-01"
+      ],
+      "pending": [
+        "R-25"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C11",
+      "name": "新建 · 航线无结果",
+      "figmaNode": "6:2232",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "empty",
+        "edge"
+      ],
+      "base": null,
+      "when": "第一次查询没有价格。",
+      "actions": [
+        {
+          "label": "继续监测",
+          "to": "B1"
+        },
+        {
+          "label": "换个日期或机场",
+          "to": "C1"
+        }
+      ],
+      "rules": [
+        "F-03",
+        "A-07"
+      ],
+      "pending": [
+        "R-06",
+        "R-28"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C12",
+      "name": "新建 · 监测数量已满",
+      "figmaNode": "6:2285",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "edge"
+      ],
+      "base": null,
+      "when": "进行中与已暂停合计已到 10 个。",
+      "actions": [
+        {
+          "label": "管理监测",
+          "to": "B1"
+        },
+        {
+          "label": "稍后再说",
+          "to": "B1"
+        }
+      ],
+      "rules": [
+        "M-03",
+        "M-08"
+      ],
+      "pending": [
+        "R-13"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C13",
+      "name": "新建 · 无网络",
+      "figmaNode": "6:2424",
+      "width": 390,
+      "height": 1012,
+      "tags": [
+        "offline"
+      ],
+      "base": "C1",
+      "when": "填写时没有网络。",
+      "actions": [],
+      "rules": [
+        "M-08"
+      ],
+      "pending": [
+        "R-01",
+        "R-03",
+        "R-13"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C14",
+      "name": "新建 · 提交失败",
+      "figmaNode": "6:2563",
+      "width": 390,
+      "height": 1014,
+      "tags": [
+        "error"
+      ],
+      "base": "C1",
+      "when": "提交被明确拒绝或服务出错。请求超时用「没有确认创建结果」文案（R-16）。",
+      "actions": [
+        {
+          "label": "重试",
+          "to": "C10"
+        }
+      ],
+      "rules": [
+        "M-09"
+      ],
+      "pending": [
+        "R-16",
+        "R-01",
+        "R-03"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C15",
+      "name": "新建 · 成功",
+      "figmaNode": "6:2637",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "拿到第一次价格。首次价格已达标时换文案（R-29）。",
+      "actions": [
+        {
+          "label": "查看监测",
+          "to": "D3"
+        },
+        {
+          "label": "再建一个",
+          "to": "C1"
+        }
+      ],
+      "rules": [
+        "F-01",
+        "A-12"
+      ],
+      "pending": [
+        "R-29"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C16",
+      "name": "新建 · 成功但通知被拒",
+      "figmaNode": "6:2722",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "denied"
+      ],
+      "base": "C15",
+      "when": "创建成功，但系统通知关闭。",
+      "actions": [
+        {
+          "label": "去系统设置开启",
+          "to": "系统设置"
+        },
+        {
+          "label": "查看监测",
+          "to": "D3"
+        }
+      ],
+      "rules": [
+        "A-09"
+      ],
+      "pending": [
+        "R-09"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D1",
+      "name": "详情 · 默认",
+      "figmaNode": "7:2349",
+      "width": 390,
+      "height": 1636,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "点监测卡或提醒进入。",
+      "actions": [
+        {
+          "label": "去预订",
+          "to": "D14"
+        },
+        {
+          "label": "价格超过 60 分钟时点去预订",
+          "to": "D15"
+        },
+        {
+          "label": "提醒条件",
+          "to": "D19"
+        },
+        {
+          "label": "暂停监测",
+          "to": "D11"
+        },
+        {
+          "label": "结束监测",
+          "to": "D18"
+        },
+        {
+          "label": "分享",
+          "to": "系统分享面板"
+        }
+      ],
+      "rules": [
+        "F-08",
+        "F-09",
+        "A-02",
+        "M-04",
+        "T-02"
+      ],
+      "pending": [
+        "R-01",
+        "R-07",
+        "R-11",
+        "R-21",
+        "R-12"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D2",
+      "name": "详情 · 加载",
+      "figmaNode": "7:2401",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "loading"
+      ],
+      "base": "D1",
+      "when": "首次进入且没有缓存。",
+      "actions": [],
+      "rules": [],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "none"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D3",
+      "name": "详情 · 历史为空",
+      "figmaNode": "7:2601",
+      "width": 390,
+      "height": 1462,
+      "tags": [
+        "empty"
+      ],
+      "base": "D1",
+      "when": "只有 1 次有效价格。",
+      "actions": [
+        {
+          "label": "去预订",
+          "to": "D14"
+        }
+      ],
+      "rules": [],
+      "pending": [
+        "R-01",
+        "R-11"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "none"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D4",
+      "name": "详情 · 数据过期",
+      "figmaNode": "7:2850",
+      "width": 390,
+      "height": 1782,
+      "tags": [
+        "stale"
+      ],
+      "base": "D1",
+      "when": "错过计划查询（F-07）。",
+      "actions": [
+        {
+          "label": "立即刷新",
+          "to": "原地刷新"
+        },
+        {
+          "label": "去预订",
+          "to": "D15"
+        }
+      ],
+      "rules": [
+        "F-07"
+      ],
+      "pending": [
+        "R-02",
+        "R-01"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "none"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D5",
+      "name": "详情 · 抓取失败",
+      "figmaNode": "7:3008",
+      "width": 390,
+      "height": 1275,
+      "tags": [
+        "error"
+      ],
+      "base": "D1",
+      "when": "连续 3 次抓取失败。",
+      "actions": [
+        {
+          "label": "现在重试",
+          "to": "原地刷新"
+        },
+        {
+          "label": "去数据源确认价格",
+          "to": "外部"
+        }
+      ],
+      "rules": [
+        "F-02",
+        "A-08"
+      ],
+      "pending": [
+        "R-02",
+        "R-01"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D6",
+      "name": "详情 · 加载失败",
+      "figmaNode": "7:3049",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "error"
+      ],
+      "base": "D1",
+      "when": "请求失败且没有缓存。",
+      "actions": [
+        {
+          "label": "重新加载",
+          "to": "D2"
+        },
+        {
+          "label": "返回列表",
+          "to": "B1"
+        }
+      ],
+      "rules": [],
+      "pending": [
+        "R-10"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "none"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D7",
+      "name": "详情 · 无网络",
+      "figmaNode": "7:3298",
+      "width": 390,
+      "height": 1736,
+      "tags": [
+        "offline"
+      ],
+      "base": "D1",
+      "when": "没有网络，显示缓存。",
+      "actions": [],
+      "rules": [],
+      "pending": [
+        "R-01"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "none"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D8",
+      "name": "详情 · 通知被拒",
+      "figmaNode": "7:3547",
+      "width": 390,
+      "height": 1764,
+      "tags": [
+        "denied"
+      ],
+      "base": "D1",
+      "when": "系统通知关闭。",
+      "actions": [
+        {
+          "label": "去系统设置开启",
+          "to": "系统设置"
+        }
+      ],
+      "rules": [
+        "A-09"
+      ],
+      "pending": [
+        "R-01"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "none"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D9",
+      "name": "详情 · 航线无报价",
+      "figmaNode": "7:3665",
+      "width": 390,
+      "height": 987,
+      "tags": [
+        "empty",
+        "edge"
+      ],
+      "base": "D1",
+      "when": "没有查到价格（F-03）。",
+      "actions": [
+        {
+          "label": "换个日期",
+          "to": "C1"
+        },
+        {
+          "label": "去其他平台查看",
+          "to": "D14"
+        }
+      ],
+      "rules": [
+        "F-03",
+        "M-02"
+      ],
+      "pending": [
+        "R-06",
+        "R-23",
+        "R-05",
+        "R-01"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "none"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D10",
+      "name": "详情 · 达到目标价",
+      "figmaNode": "7:3914",
+      "width": 390,
+      "height": 1736,
+      "tags": [
+        "default",
+        "edge"
+      ],
+      "base": "D1",
+      "when": "最近一次有效价格达到条件并已提醒。",
+      "actions": [
+        {
+          "label": "去预订",
+          "to": "D14"
+        }
+      ],
+      "rules": [
+        "A-02"
+      ],
+      "pending": [
+        "R-03",
+        "R-01"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D11",
+      "name": "详情 · 已暂停",
+      "figmaNode": "7:4161",
+      "width": 390,
+      "height": 1688,
+      "tags": [
+        "edge"
+      ],
+      "base": "D1",
+      "when": "用户暂停了监测。",
+      "actions": [
+        {
+          "label": "恢复监测",
+          "to": "D1"
+        }
+      ],
+      "rules": [
+        "M-06"
+      ],
+      "pending": [
+        "R-01"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "none"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D12",
+      "name": "详情 · 已到期",
+      "figmaNode": "7:4279",
+      "width": 390,
+      "height": 1008,
+      "tags": [
+        "edge"
+      ],
+      "base": "D1",
+      "when": "监测已结束。",
+      "actions": [
+        {
+          "label": "按此航线新建监测",
+          "to": "C1"
+        },
+        {
+          "label": "删除记录",
+          "to": "确认面板（G-06）"
+        }
+      ],
+      "rules": [
+        "M-04",
+        "M-07"
+      ],
+      "pending": [
+        "R-01"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "none"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D13",
+      "name": "详情 · 币种不一致",
+      "figmaNode": "7:4528",
+      "width": 390,
+      "height": 1736,
+      "tags": [
+        "stale",
+        "edge"
+      ],
+      "base": "D1",
+      "when": "数据源返回的币种与监测币种不同。",
+      "actions": [],
+      "rules": [
+        "F-05",
+        "T-05"
+      ],
+      "pending": [
+        "R-01"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "none"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D14",
+      "name": "跳转 · 选择去处",
+      "figmaNode": "7:4837",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "sheet"
+      ],
+      "base": "D1",
+      "when": "点去预订且价格在 60 分钟内。",
+      "actions": [
+        {
+          "label": "任一去处",
+          "to": "外部"
+        },
+        {
+          "label": "打不开",
+          "to": "D16"
+        },
+        {
+          "label": "返回 App",
+          "to": "D17"
+        }
+      ],
+      "rules": [
+        "J-01",
+        "J-02"
+      ],
+      "pending": [
+        "R-05",
+        "R-24"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D15",
+      "name": "跳转 · 价格已过期",
+      "figmaNode": "7:5098",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "stale",
+        "sheet"
+      ],
+      "base": "D1",
+      "when": "点去预订时价格超过 60 分钟。",
+      "actions": [
+        {
+          "label": "刷新价格",
+          "to": "D1"
+        },
+        {
+          "label": "仍然前往",
+          "to": "D14"
+        }
+      ],
+      "rules": [
+        "F-08"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "none"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D16",
+      "name": "跳转 · 打不开",
+      "figmaNode": "7:5358",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "error",
+        "sheet"
+      ],
+      "base": "D1",
+      "when": "链接失效或没有浏览器可用。",
+      "actions": [
+        {
+          "label": "复制航线信息",
+          "to": "Toast"
+        },
+        {
+          "label": "换一个去处",
+          "to": "D14"
+        }
+      ],
+      "rules": [
+        "J-03"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "none"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D17",
+      "name": "回来 · 订好了吗",
+      "figmaNode": "7:5632",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "sheet"
+      ],
+      "base": "D1",
+      "when": "跳转后 24 小时内回到 App，每次跳转最多问一次。",
+      "actions": [
+        {
+          "label": "订好了，结束监测",
+          "to": "B9"
+        },
+        {
+          "label": "还没有，继续监测",
+          "to": "D1"
+        },
+        {
+          "label": "不再询问",
+          "to": "D1"
+        }
+      ],
+      "rules": [
+        "J-04",
+        "J-05",
+        "M-07"
+      ],
+      "pending": [
+        "R-22"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D18",
+      "name": "结束监测 · 确认",
+      "figmaNode": "7:5892",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "sheet"
+      ],
+      "base": "D1",
+      "when": "点结束监测。",
+      "actions": [
+        {
+          "label": "结束监测",
+          "to": "B9"
+        },
+        {
+          "label": "继续监测",
+          "to": "D1"
+        }
+      ],
+      "rules": [
+        "M-07"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "none"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "D19",
+      "name": "提醒条件 · 编辑",
+      "figmaNode": "7:6172",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "sheet"
+      ],
+      "base": "D1",
+      "when": "点提醒条件。",
+      "actions": [
+        {
+          "label": "保存",
+          "to": "D1"
+        }
+      ],
+      "rules": [
+        "A-01",
+        "A-02",
+        "A-13"
+      ],
+      "pending": [
+        "R-03"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "none"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "E1",
+      "name": "提醒 · 默认",
+      "figmaNode": "9:4638",
+      "width": 390,
+      "height": 978,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "切到「提醒」页签。",
+      "actions": [
+        {
+          "label": "提醒条目",
+          "to": "E7"
+        },
+        {
+          "label": "已合并条目",
+          "to": "E8"
+        },
+        {
+          "label": "筛选",
+          "to": "筛选面板（G-07）"
+        }
+      ],
+      "rules": [
+        "A-02",
+        "A-11",
+        "T-03"
+      ],
+      "pending": [
+        "R-17",
+        "R-27",
+        "R-01"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "E2",
+      "name": "提醒 · 加载",
+      "figmaNode": "9:4709",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "loading"
+      ],
+      "base": "E1",
+      "when": "首次加载且没有缓存。",
+      "actions": [],
+      "rules": [],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "E3",
+      "name": "提醒 · 空",
+      "figmaNode": "9:4767",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "empty"
+      ],
+      "base": "E1",
+      "when": "没有任何提醒。",
+      "actions": [
+        {
+          "label": "查看监测",
+          "to": "B1"
+        }
+      ],
+      "rules": [],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "E4",
+      "name": "提醒 · 加载失败",
+      "figmaNode": "9:4825",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "error"
+      ],
+      "base": "E1",
+      "when": "请求失败且没有缓存。",
+      "actions": [
+        {
+          "label": "重新加载",
+          "to": "E2"
+        }
+      ],
+      "rules": [],
+      "pending": [
+        "R-10"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "E5",
+      "name": "提醒 · 无网络",
+      "figmaNode": "9:4920",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "offline"
+      ],
+      "base": "E1",
+      "when": "没有网络，显示缓存。",
+      "actions": [
+        {
+          "label": "提醒条目",
+          "to": "E7"
+        }
+      ],
+      "rules": [],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "E6",
+      "name": "提醒 · 通知被拒",
+      "figmaNode": "9:5019",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "denied"
+      ],
+      "base": "E1",
+      "when": "系统通知关闭。",
+      "actions": [
+        {
+          "label": "去系统设置开启",
+          "to": "系统设置"
+        }
+      ],
+      "rules": [
+        "A-09"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "E7",
+      "name": "提醒详情 · 价格已变动（过期）",
+      "figmaNode": "9:5100",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "stale"
+      ],
+      "base": null,
+      "when": "打开一条提醒。现价与提醒时不同时显示警告条；相同时不显示。",
+      "actions": [
+        {
+          "label": "去预订",
+          "to": "D14"
+        },
+        {
+          "label": "查看航线详情",
+          "to": "D1"
+        }
+      ],
+      "rules": [
+        "A-11",
+        "F-08"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "E8",
+      "name": "提醒 · 为什么没有再提醒",
+      "figmaNode": "9:5218",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "edge",
+        "sheet"
+      ],
+      "base": "E1",
+      "when": "点合并条目。",
+      "actions": [
+        {
+          "label": "知道了",
+          "to": "E1"
+        }
+      ],
+      "rules": [
+        "A-02"
+      ],
+      "pending": [
+        "R-03",
+        "R-26"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "E9",
+      "name": "系统通知 · 文案规范",
+      "figmaNode": "9:5269",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "不是 App 内屏幕，是锁屏通知的四种文案。",
+      "actions": [
+        {
+          "label": "点通知",
+          "to": "E7"
+        }
+      ],
+      "rules": [
+        "A-04",
+        "A-05",
+        "A-10"
+      ],
+      "pending": [
+        "R-01",
+        "R-07"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F1",
+      "name": "设置 · 默认",
+      "figmaNode": "9:5395",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "切到「设置」页签，未登录。",
+      "actions": [
+        {
+          "label": "登录以同步监测",
+          "to": "A4"
+        },
+        {
+          "label": "通知",
+          "to": "F7"
+        },
+        {
+          "label": "币种",
+          "to": "F10"
+        },
+        {
+          "label": "时间显示",
+          "to": "F11"
+        },
+        {
+          "label": "外观",
+          "to": "单选面板（G-05）"
+        },
+        {
+          "label": "数据来源与范围",
+          "to": "F12"
+        },
+        {
+          "label": "隐私与数据",
+          "to": "F14"
+        },
+        {
+          "label": "帮助与反馈",
+          "to": "文本页（G-08）"
+        }
+      ],
+      "rules": [
+        "U-01"
+      ],
+      "pending": [
+        "R-04",
+        "G-05",
+        "G-08"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F2",
+      "name": "设置 · 已登录",
+      "figmaNode": "9:5520",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": "F1",
+      "when": "已登录。",
+      "actions": [
+        {
+          "label": "账号行",
+          "to": "F14"
+        }
+      ],
+      "rules": [
+        "U-02"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F3",
+      "name": "设置 · 加载",
+      "figmaNode": "9:5579",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "loading"
+      ],
+      "base": "F1",
+      "when": "首次加载。",
+      "actions": [],
+      "rules": [],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F4",
+      "name": "设置 · 加载失败",
+      "figmaNode": "9:5636",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "error"
+      ],
+      "base": "F1",
+      "when": "请求失败且没有缓存。",
+      "actions": [
+        {
+          "label": "重新加载",
+          "to": "F3"
+        }
+      ],
+      "rules": [],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F5",
+      "name": "设置 · 无网络",
+      "figmaNode": "9:5772",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "offline"
+      ],
+      "base": "F1",
+      "when": "没有网络。",
+      "actions": [],
+      "rules": [],
+      "pending": [
+        "R-04"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F6",
+      "name": "设置 · 通知被拒",
+      "figmaNode": "9:5908",
+      "width": 390,
+      "height": 879,
+      "tags": [
+        "denied"
+      ],
+      "base": "F1",
+      "when": "系统通知关闭。",
+      "actions": [
+        {
+          "label": "去系统设置开启",
+          "to": "系统设置"
+        }
+      ],
+      "rules": [
+        "A-09"
+      ],
+      "pending": [
+        "R-04"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F7",
+      "name": "通知设置",
+      "figmaNode": "9:5980",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "从 F1 进入。",
+      "actions": [
+        {
+          "label": "时段",
+          "to": "系统时间选择（G-05）"
+        },
+        {
+          "label": "返回",
+          "to": "F1"
+        }
+      ],
+      "rules": [
+        "A-02",
+        "A-04"
+      ],
+      "pending": [
+        "R-03"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F8",
+      "name": "通知设置 · 权限被拒",
+      "figmaNode": "9:6063",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "denied"
+      ],
+      "base": "F7",
+      "when": "系统通知关闭。",
+      "actions": [
+        {
+          "label": "去系统设置开启",
+          "to": "系统设置"
+        }
+      ],
+      "rules": [
+        "A-09"
+      ],
+      "pending": [
+        "R-03"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F9",
+      "name": "通知设置 · 保存失败",
+      "figmaNode": "9:6141",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "error"
+      ],
+      "base": "F7",
+      "when": "保存请求失败。",
+      "actions": [
+        {
+          "label": "重试",
+          "to": "F7"
+        }
+      ],
+      "rules": [],
+      "pending": [
+        "S-04",
+        "R-03"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F10",
+      "name": "币种",
+      "figmaNode": "9:6199",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "从 F1 进入。",
+      "actions": [
+        {
+          "label": "选择一项",
+          "to": "F1"
+        }
+      ],
+      "rules": [
+        "T-05"
+      ],
+      "pending": [
+        "G-12"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F11",
+      "name": "时间显示",
+      "figmaNode": "9:6246",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "从 F1 进入。",
+      "actions": [
+        {
+          "label": "选择一项",
+          "to": "F1"
+        }
+      ],
+      "rules": [
+        "T-02",
+        "T-03"
+      ],
+      "pending": [
+        "G-12"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F12",
+      "name": "数据来源与范围",
+      "figmaNode": "9:6334",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "从 F1 进入。",
+      "actions": [
+        {
+          "label": "返回",
+          "to": "F1"
+        }
+      ],
+      "rules": [
+        "J-01"
+      ],
+      "pending": [
+        "R-05"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F13",
+      "name": "数据来源 · 状态过期",
+      "figmaNode": "9:6376",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "stale"
+      ],
+      "base": "F12",
+      "when": "最近 2 小时内有查询请求但全部失败（P-SOURCE-DOWN）。",
+      "actions": [
+        {
+          "label": "查看受影响的监测",
+          "to": "B1"
+        }
+      ],
+      "rules": [
+        "F-11"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F14",
+      "name": "隐私与数据",
+      "figmaNode": "9:6453",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": null,
+      "when": "从 F1 或 F2 进入。",
+      "actions": [
+        {
+          "label": "导出我的数据",
+          "to": "导出流程（G-03）"
+        },
+        {
+          "label": "退出登录",
+          "to": "确认面板（G-06）"
+        },
+        {
+          "label": "删除账号和全部数据",
+          "to": "F15"
+        }
+      ],
+      "rules": [
+        "U-03",
+        "U-04"
+      ],
+      "pending": [
+        "R-20",
+        "G-03"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F15",
+      "name": "删除账号 · 确认",
+      "figmaNode": "9:6595",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "sheet"
+      ],
+      "base": "F14",
+      "when": "点删除账号和全部数据。",
+      "actions": [
+        {
+          "label": "永久删除",
+          "to": "A1"
+        },
+        {
+          "label": "取消",
+          "to": "F14"
+        }
+      ],
+      "rules": [
+        "U-04"
+      ],
+      "pending": [
+        "R-19"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "F16",
+      "name": "登录后 · 合并监测",
+      "figmaNode": "9:6742",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "edge",
+        "sheet"
+      ],
+      "base": "F2",
+      "when": "登录时账号和本机都有监测。",
+      "actions": [
+        {
+          "label": "合并",
+          "to": "F2"
+        },
+        {
+          "label": "只用账号里的",
+          "to": "F2"
+        }
+      ],
+      "rules": [
+        "U-02",
+        "M-03"
+      ],
+      "pending": [
+        "R-15",
+        "G-02"
+      ],
+      "light": {
+        "scriptAudit": "passed",
+        "screenshot": "thumb"
+      },
+      "dark": {
+        "rebind": "incomplete",
+        "scriptAudit": "not-run",
+        "screenshot": "none"
+      }
+    }
+  ]
+}

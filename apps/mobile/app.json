@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "FlightCheck",
+    "slug": "flightcheck",
+    "version": "0.1.0",
+    "scheme": "flightcheck",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "local.flightcheck.dev"
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      "expo-sqlite",
+      "expo-localization",
+      "./plugins/withNavigationBarContrast.js"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

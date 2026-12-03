@@ -1,0 +1,12 @@
+<!-- @dsCard group="Foundations" height=420 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Icon</title>
+<style>
+body{margin:0;padding:24px;background:var(--surface-100);color:var(--ink-900);font-family:var(--font-sans)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:20px 12px}.cell{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink-900)}.cell span{color:var(--ink-500)}</style></head>
+<body><div id="root"></div>
+<script>
+var F=window.FlightCheck,h=React.createElement,now=Date.parse('2026-12-01T12:00:00+08:00');
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'grid'},Object.keys(F.ICONS).map(function(n){return h('div',{key:n,className:'cell'},h(F.Icon,{name:n,size:24}),h('span',{className:'caption'},n))})));
+</script></body></html>

@@ -1,0 +1,1633 @@
+{
+  "meta": {
+    "locale": "zh-CN",
+    "figma": {
+      "same": "与 Figma 一致",
+      "new": "Figma 没有，新增",
+      "R-xx / G-xx": "已按审校记录修改或新增，Figma 待同步"
+    },
+    "note": "花括号是变量。金额、百分比、航班号、时间用等宽字体。不含平台 Logo，来源用纯文字名称。"
+  },
+  "strings": {
+    "common.cancel": {
+      "text": "取消",
+      "figma": "same"
+    },
+    "common.save": {
+      "text": "保存",
+      "figma": "same"
+    },
+    "common.retry": {
+      "text": "重试",
+      "figma": "same"
+    },
+    "common.ok": {
+      "text": "知道了",
+      "figma": "same"
+    },
+    "common.close": {
+      "text": "关闭",
+      "figma": "new"
+    },
+    "common.back": {
+      "text": "返回",
+      "figma": "new"
+    },
+    "common.undo": {
+      "text": "撤销",
+      "figma": "new"
+    },
+    "common.leaveApp.a11y": {
+      "text": "离开 FlightCheck",
+      "figma": "same"
+    },
+    "common.offline.title": {
+      "text": "没有网络连接",
+      "figma": "same"
+    },
+    "common.openSettings": {
+      "text": "去系统设置开启",
+      "figma": "same"
+    },
+    "common.perAdult": {
+      "text": "每人",
+      "figma": "R-07"
+    },
+    "common.source.placeholder": {
+      "text": "示例数据源",
+      "figma": "same"
+    },
+    "time.justNow": {
+      "text": "刚刚",
+      "figma": "same"
+    },
+    "time.minutes": {
+      "text": "{n} 分钟前",
+      "figma": "same"
+    },
+    "time.hours": {
+      "text": "{n} 小时前",
+      "figma": "same"
+    },
+    "time.days": {
+      "text": "{n} 天前",
+      "figma": "same"
+    },
+    "time.a11y": {
+      "text": "{relTime}，{absTime}，{tz}",
+      "figma": "new"
+    },
+    "tab.monitors": {
+      "text": "监测",
+      "figma": "same"
+    },
+    "tab.alerts": {
+      "text": "提醒",
+      "figma": "same"
+    },
+    "tab.settings": {
+      "text": "设置",
+      "figma": "same"
+    },
+    "a1.title": {
+      "text": "记下航线，替你看着价格",
+      "figma": "same"
+    },
+    "a1.body": {
+      "text": "选好航线和日期，FlightCheck 按计划查询价格。变动达到你的条件时提醒你。",
+      "figma": "same"
+    },
+    "a1.next": {
+      "text": "下一步",
+      "figma": "same"
+    },
+    "a1.skip": {
+      "text": "跳过",
+      "figma": "same"
+    },
+    "a1.privacy": {
+      "text": "继续即表示你已阅读《隐私政策》",
+      "figma": "R-08"
+    },
+    "a2.title": {
+      "text": "价格从哪来，先说清楚",
+      "figma": "same"
+    },
+    "a2.body": {
+      "text": "我们不是全平台比价。知道边界，才好判断。",
+      "figma": "same"
+    },
+    "a2.item1.title": {
+      "text": "价格来自一个授权数据源",
+      "figma": "same"
+    },
+    "a2.item1.body": {
+      "text": "每个价格旁都写明来源和时间。",
+      "figma": "R-12"
+    },
+    "a2.item2.title": {
+      "text": "其他平台只提供跳转",
+      "figma": "same"
+    },
+    "a2.item2.body": {
+      "text": "你可以自己打开其他平台对照，我们不抓取它们的价格。",
+      "figma": "R-05"
+    },
+    "a2.item3.title": {
+      "text": "以预订页面价格为准",
+      "figma": "same"
+    },
+    "a2.item3.body": {
+      "text": "价格随时会变，提醒发出后也可能已经变动。",
+      "figma": "same"
+    },
+    "a2.next": {
+      "text": "知道了",
+      "figma": "same"
+    },
+    "a3.title": {
+      "text": "达到条件时通知你",
+      "figma": "R-09"
+    },
+    "a3.body": {
+      "text": "价格达到你的条件，或监测有需要你知道的变化时通知。{quietStart}–{quietEnd} 默认静音，可随时在设置里调整。",
+      "figma": "R-18"
+    },
+    "a3.allow": {
+      "text": "开启通知",
+      "figma": "same"
+    },
+    "a3.later": {
+      "text": "以后再说",
+      "figma": "same"
+    },
+    "a4.nav": {
+      "text": "登录",
+      "figma": "same"
+    },
+    "a4.title": {
+      "text": "用邮箱保存监测",
+      "figma": "same"
+    },
+    "a4.body": {
+      "text": "登录可选。不登录也能使用，但监测只绑定这台设备，卸载或换机后无法找回。",
+      "figma": "R-04"
+    },
+    "a4.field": {
+      "text": "邮箱地址",
+      "figma": "same"
+    },
+    "a4.send": {
+      "text": "发送验证码",
+      "figma": "same"
+    },
+    "a4.skip": {
+      "text": "先不登录",
+      "figma": "same"
+    },
+    "a4.legal": {
+      "text": "继续即表示同意《用户协议》和《隐私政策》",
+      "figma": "same"
+    },
+    "a5.error": {
+      "text": "邮箱地址不完整，例如 name@example.com",
+      "figma": "same"
+    },
+    "a6.sending": {
+      "text": "正在发送…",
+      "figma": "same"
+    },
+    "a7.banner.body": {
+      "text": "连上网络后再发送验证码。不登录也可以查看已保存的监测。",
+      "figma": "same"
+    },
+    "a8.nav": {
+      "text": "输入验证码",
+      "figma": "same"
+    },
+    "a8.title": {
+      "text": "查看你的邮箱",
+      "figma": "same"
+    },
+    "a8.body": {
+      "text": "6 位验证码已发送到 {email}，10 分钟内有效。",
+      "figma": "same"
+    },
+    "a8.resendIn": {
+      "text": "没收到？{seconds} 秒后可重新发送",
+      "figma": "same"
+    },
+    "a8.verify": {
+      "text": "验证",
+      "figma": "same"
+    },
+    "a9.error": {
+      "text": "验证码不正确或已过期，还可尝试 {remaining} 次",
+      "figma": "same"
+    },
+    "a9.exhausted": {
+      "text": "尝试次数已用完，请重新获取验证码",
+      "figma": "G-11"
+    },
+    "a9.resend": {
+      "text": "重新发送验证码",
+      "figma": "same"
+    },
+    "a9.change": {
+      "text": "换一个邮箱",
+      "figma": "same"
+    },
+    "b.nav": {
+      "text": "监测",
+      "figma": "same"
+    },
+    "b.seg.active": {
+      "text": "进行中 {n}",
+      "figma": "same"
+    },
+    "b.seg.ended": {
+      "text": "已结束 {n}",
+      "figma": "same"
+    },
+    "b.seg.active.loading": {
+      "text": "进行中",
+      "figma": "same"
+    },
+    "b.seg.ended.loading": {
+      "text": "已结束",
+      "figma": "same"
+    },
+    "b.add": {
+      "text": "新建监测",
+      "figma": "same"
+    },
+    "b.add.offline": {
+      "text": "新建监测（需要网络）",
+      "figma": "same"
+    },
+    "b.loading": {
+      "text": "正在加载监测…",
+      "figma": "same"
+    },
+    "b3.title": {
+      "text": "还没有监测",
+      "figma": "same"
+    },
+    "b3.body": {
+      "text": "记下一条航线，我们按计划查询价格，达到条件时提醒你。",
+      "figma": "same"
+    },
+    "b4.title": {
+      "text": "监测列表没有加载出来",
+      "figma": "same"
+    },
+    "b4.body": {
+      "text": "服务暂时没有响应，你的监测不会丢失。稍后再试，错误编号 {errorCode}。",
+      "figma": "R-10"
+    },
+    "b4.retry": {
+      "text": "重新加载",
+      "figma": "same"
+    },
+    "b5.banner.title": {
+      "text": "价格可能已变动",
+      "figma": "same"
+    },
+    "b5.banner.body": {
+      "text": "最近一次成功查询在{relTime}，已错过计划时间，正在重试。",
+      "figma": "R-02"
+    },
+    "b5.banner.action": {
+      "text": "立即刷新",
+      "figma": "same"
+    },
+    "b6.banner.body": {
+      "text": "显示的是{absTime}保存的价格。监测在服务器上继续运行。",
+      "figma": "same"
+    },
+    "b7.banner.title": {
+      "text": "收不到价格提醒",
+      "figma": "same"
+    },
+    "b7.banner.body": {
+      "text": "系统通知已关闭。监测仍在运行，提醒只会出现在「提醒」页。",
+      "figma": "same"
+    },
+    "refresh.none": {
+      "text": "没有更新的价格",
+      "figma": "new"
+    },
+    "refresh.tooSoon": {
+      "text": "刚刷新过，{minutes} 分钟后可再次刷新",
+      "figma": "new"
+    },
+    "card.meta": {
+      "text": "{date} · {cabin} · {pax}",
+      "figma": "same"
+    },
+    "card.time.live": {
+      "text": "{relTime}抓取",
+      "figma": "same"
+    },
+    "card.time.cached": {
+      "text": "{relTime}有人查到",
+      "figma": "R-12"
+    },
+    "card.time.stale": {
+      "text": "{relTime} · 可能已变动",
+      "figma": "same"
+    },
+    "card.time.error": {
+      "text": "上次成功 {relTime}",
+      "figma": "same"
+    },
+    "card.time.noresult": {
+      "text": "{relTime}查询",
+      "figma": "same"
+    },
+    "card.time.paused": {
+      "text": "暂停于 {absTime}",
+      "figma": "same"
+    },
+    "card.time.expired": {
+      "text": "{date} 00:00 到期",
+      "figma": "R-01"
+    },
+    "card.time.ended": {
+      "text": "{date} 由你结束",
+      "figma": "same"
+    },
+    "card.status.noresult": {
+      "text": "暂无报价",
+      "figma": "same"
+    },
+    "card.status.error": {
+      "text": "抓取失败",
+      "figma": "same"
+    },
+    "card.status.paused": {
+      "text": "已暂停",
+      "figma": "same"
+    },
+    "card.status.expired": {
+      "text": "已到期",
+      "figma": "same"
+    },
+    "card.status.booked": {
+      "text": "已预订",
+      "figma": "same"
+    },
+    "card.status.ended": {
+      "text": "已结束",
+      "figma": "new"
+    },
+    "card.note.target": {
+      "text": "降到 {target} 时提醒 · 还差 {gap}",
+      "figma": "same"
+    },
+    "card.note.reached": {
+      "text": "已达到目标价 {target}",
+      "figma": "R-29"
+    },
+    "card.note.drop": {
+      "text": "跌幅达 {pct} 时提醒",
+      "figma": "same"
+    },
+    "card.note.any": {
+      "text": "有任何变动时提醒",
+      "figma": "same"
+    },
+    "card.note.stale": {
+      "text": "过期价格不触发提醒",
+      "figma": "same"
+    },
+    "card.note.noresult": {
+      "text": "有报价后会通知你",
+      "figma": "same"
+    },
+    "card.note.error": {
+      "text": "连续失败 {n} 次 · {minutes} 分钟后自动重试",
+      "figma": "same"
+    },
+    "card.note.paused": {
+      "text": "暂停期间不抓价也不提醒",
+      "figma": "same"
+    },
+    "card.note.endedLow": {
+      "text": "监测期间最低 {price}（{date}）",
+      "figma": "same"
+    },
+    "card.note.booked": {
+      "text": "记录的预订价 {price}",
+      "figma": "same"
+    },
+    "trend.down": {
+      "text": "下跌",
+      "figma": "same"
+    },
+    "trend.up": {
+      "text": "上涨",
+      "figma": "same"
+    },
+    "trend.flat": {
+      "text": "持平",
+      "figma": "same"
+    },
+    "trend.new": {
+      "text": "首次抓取",
+      "figma": "same"
+    },
+    "c.nav": {
+      "text": "新建监测",
+      "figma": "same"
+    },
+    "c.trip.oneway": {
+      "text": "单程",
+      "figma": "same"
+    },
+    "c.trip.round": {
+      "text": "往返",
+      "figma": "same"
+    },
+    "c.from": {
+      "text": "出发地",
+      "figma": "same"
+    },
+    "c.to": {
+      "text": "目的地",
+      "figma": "same"
+    },
+    "c.swap": {
+      "text": "互换出发地和目的地",
+      "figma": "same"
+    },
+    "c.date": {
+      "text": "出发日期",
+      "figma": "same"
+    },
+    "c.cabin": {
+      "text": "舱位",
+      "figma": "same"
+    },
+    "c.pax": {
+      "text": "乘客",
+      "figma": "same"
+    },
+    "c.pax.value": {
+      "text": "{n} 位成人",
+      "figma": "same"
+    },
+    "c.when": {
+      "text": "什么时候提醒",
+      "figma": "same"
+    },
+    "c.cond.target": {
+      "text": "目标价",
+      "figma": "same"
+    },
+    "c.cond.drop": {
+      "text": "跌幅",
+      "figma": "same"
+    },
+    "c.cond.any": {
+      "text": "任何变动",
+      "figma": "same"
+    },
+    "c.target.label": {
+      "text": "目标价（每位成人，含税）",
+      "figma": "same"
+    },
+    "c.realert": {
+      "text": "降到这个数或更低时提醒。之后价格回升再降到会再次提醒，同一条件 24 小时内最多一次；比上次提醒再低 3% 时随时提醒。",
+      "figma": "R-03"
+    },
+    "c.expiry.title": {
+      "text": "{date} 00:00 自动到期",
+      "figma": "R-01"
+    },
+    "c.expiry.body": {
+      "text": "出发当天开始时停止监测，按出发地{city}时间计算。",
+      "figma": "R-01"
+    },
+    "c.submit": {
+      "text": "开始监测",
+      "figma": "same"
+    },
+    "c.draft.restored": {
+      "text": "已带出上次没有完成的内容",
+      "figma": "G-09"
+    },
+    "c.draft.clear": {
+      "text": "清空",
+      "figma": "G-09"
+    },
+    "c2.nav.from": {
+      "text": "选择出发地",
+      "figma": "new"
+    },
+    "c2.nav.to": {
+      "text": "选择目的地",
+      "figma": "same"
+    },
+    "c2.field": {
+      "text": "搜索城市或机场",
+      "figma": "same"
+    },
+    "c2.allAirports": {
+      "text": "{city}（全部机场）",
+      "figma": "same"
+    },
+    "c2.row.sub": {
+      "text": "{code} · {country} · {utcOffset}",
+      "figma": "same"
+    },
+    "c3.loading": {
+      "text": "正在搜索…",
+      "figma": "same"
+    },
+    "c4.title": {
+      "text": "没有找到「{query}」",
+      "figma": "same"
+    },
+    "c4.body": {
+      "text": "检查拼写，或输入三字代码，例如 NRT。",
+      "figma": "same"
+    },
+    "c5.banner.body": {
+      "text": "只能从最近用过的机场里选。",
+      "figma": "same"
+    },
+    "c5.recent": {
+      "text": "最近使用",
+      "figma": "same"
+    },
+    "c6.title": {
+      "text": "搜索没有成功",
+      "figma": "same"
+    },
+    "c6.body": {
+      "text": "机场数据暂时取不到，错误编号 {errorCode}。",
+      "figma": "same"
+    },
+    "c7.nav": {
+      "text": "出发日期",
+      "figma": "same"
+    },
+    "c7.note": {
+      "text": "日期按出发地{city}当地时间。最早可选明天，最远可选 {days} 天后（以数据源为准）。",
+      "figma": "same"
+    },
+    "c7.confirm": {
+      "text": "确定 {date}",
+      "figma": "same"
+    },
+    "c8.sameAirport": {
+      "text": "出发地和目的地不能相同",
+      "figma": "same"
+    },
+    "c8.target": {
+      "text": "目标价需要大于 0",
+      "figma": "same"
+    },
+    "c9.title": {
+      "text": "已有相同的监测",
+      "figma": "same"
+    },
+    "c9.body": {
+      "text": "航线、日期、舱位和乘客都相同。再建一个会收到重复提醒，所以只保留一个。",
+      "figma": "same"
+    },
+    "c9.update": {
+      "text": "改为 {target} 时提醒",
+      "figma": "same"
+    },
+    "c9.view": {
+      "text": "查看已有监测",
+      "figma": "same"
+    },
+    "c10.title": {
+      "text": "正在查询第一次价格",
+      "figma": "same"
+    },
+    "c10.body": {
+      "text": "{route} · {date}。离开也会继续，查到后可以在列表里看到。",
+      "figma": "R-25"
+    },
+    "c10.leave": {
+      "text": "先去监测列表",
+      "figma": "same"
+    },
+    "c10.failed": {
+      "text": "第一次没有查到价格，会自动重试",
+      "figma": "G-17"
+    },
+    "c11.title": {
+      "text": "这条航线暂时没有报价",
+      "figma": "same"
+    },
+    "c11.body": {
+      "text": "{source}暂时没有查到 {date} {route} 的价格。可以继续监测，出现报价时通知你。",
+      "figma": "R-06"
+    },
+    "c11.keep": {
+      "text": "继续监测",
+      "figma": "same"
+    },
+    "c11.change": {
+      "text": "换个日期或机场",
+      "figma": "same"
+    },
+    "c12.title": {
+      "text": "已达到 {limit} 个监测上限",
+      "figma": "same"
+    },
+    "c12.body": {
+      "text": "结束一个不再需要的监测，再来新建。你填写的内容已保存，下次点「新建监测」会自动带出。",
+      "figma": "R-13"
+    },
+    "c12.manage": {
+      "text": "管理监测",
+      "figma": "same"
+    },
+    "c12.later": {
+      "text": "稍后再说",
+      "figma": "same"
+    },
+    "c13.banner.body": {
+      "text": "内容已存为草稿，下次点「新建监测」会自动带出。连上网络后需要你点「开始监测」才会创建。",
+      "figma": "R-13"
+    },
+    "c13.submit": {
+      "text": "开始监测（需要网络）",
+      "figma": "same"
+    },
+    "c14.title": {
+      "text": "没有创建成功",
+      "figma": "same"
+    },
+    "c14.body": {
+      "text": "服务没有接受这次提交，没有产生重复监测。内容仍保留，请再试一次。错误编号 {errorCode}。",
+      "figma": "R-16"
+    },
+    "c14.timeout.title": {
+      "text": "没有确认创建结果",
+      "figma": "R-16"
+    },
+    "c14.timeout.body": {
+      "text": "网络超时。重试不会产生重复监测。",
+      "figma": "R-16"
+    },
+    "c15.nav": {
+      "text": "监测已开始",
+      "figma": "same"
+    },
+    "c15.title": {
+      "text": "已开始监测",
+      "figma": "same"
+    },
+    "c15.body": {
+      "text": "第一次价格已记录。之后约每 {interval} 查询一次，实际间隔受数据源限制。",
+      "figma": "same"
+    },
+    "c15.reached": {
+      "text": "现在就已达到你的条件，可以直接去预订。之后按规则再提醒。",
+      "figma": "R-29"
+    },
+    "c15.view": {
+      "text": "查看监测",
+      "figma": "same"
+    },
+    "c15.again": {
+      "text": "再建一个",
+      "figma": "same"
+    },
+    "c16.banner.title": {
+      "text": "现在收不到价格提醒",
+      "figma": "same"
+    },
+    "c16.banner.body": {
+      "text": "系统通知已关闭。开启后，价格达到条件时才能通知你。",
+      "figma": "R-09"
+    },
+    "d.cmp.prev": {
+      "text": "相对上次抓取（{absTime}，{price}）",
+      "figma": "same"
+    },
+    "d.time": {
+      "text": "{relTime} · {absTime} {tz}",
+      "figma": "same"
+    },
+    "d.hist.title": {
+      "text": "价格历史",
+      "figma": "same"
+    },
+    "d.hist.unit": {
+      "text": "{currency} · 每位成人",
+      "figma": "same"
+    },
+    "d.hist.7": {
+      "text": "7 天",
+      "figma": "same"
+    },
+    "d.hist.30": {
+      "text": "30 天",
+      "figma": "same"
+    },
+    "d.hist.all": {
+      "text": "全部",
+      "figma": "same"
+    },
+    "d.stat.low30": {
+      "text": "30 日最低",
+      "figma": "same"
+    },
+    "d.stat.mid30": {
+      "text": "30 日中位",
+      "figma": "same"
+    },
+    "d.stat.high30": {
+      "text": "30 日最高",
+      "figma": "same"
+    },
+    "d.stat.low": {
+      "text": "监测以来最低",
+      "figma": "R-11"
+    },
+    "d.stat.mid": {
+      "text": "监测以来中位",
+      "figma": "R-11"
+    },
+    "d.stat.high": {
+      "text": "监测以来最高",
+      "figma": "R-11"
+    },
+    "d.hist.gap": {
+      "text": "断开处表示没有成功抓取，不补插数值。",
+      "figma": "same"
+    },
+    "d.hist.one": {
+      "text": "目前只有 1 次记录。再抓取一次就能画出走势。",
+      "figma": "same"
+    },
+    "d.hist.none": {
+      "text": "还没有价格记录。出现报价时会通知你一次。",
+      "figma": "same"
+    },
+    "d.offers": {
+      "text": "当前可售航班",
+      "figma": "same"
+    },
+    "d.offers.tz": {
+      "text": "起降时间为当地时间，{toCity}时间比{fromCity}快 {hours} 小时。",
+      "figma": "R-21"
+    },
+    "d.offers.tz.same": {
+      "text": "起降时间为当地时间，两地没有时差。",
+      "figma": "new"
+    },
+    "d.offers.tz.slow": {
+      "text": "起降时间为当地时间，{toCity}时间比{fromCity}慢 {hours} 小时。",
+      "figma": "R-21"
+    },
+    "d.offers.low": {
+      "text": "低于 30 日中位",
+      "figma": "same"
+    },
+    "d.direct": {
+      "text": "直飞",
+      "figma": "same"
+    },
+    "d.stops": {
+      "text": "{n} 次经停",
+      "figma": "same"
+    },
+    "d.manage": {
+      "text": "监测设置",
+      "figma": "same"
+    },
+    "d.manage.cond": {
+      "text": "提醒条件",
+      "figma": "same"
+    },
+    "d.manage.expiry": {
+      "text": "自动到期",
+      "figma": "same"
+    },
+    "d.manage.expiry.sub": {
+      "text": "出发当天开始时，{city}时间",
+      "figma": "R-01"
+    },
+    "d.manage.pause": {
+      "text": "暂停监测",
+      "figma": "same"
+    },
+    "d.manage.resume": {
+      "text": "恢复监测",
+      "figma": "same"
+    },
+    "d.manage.end": {
+      "text": "结束监测",
+      "figma": "same"
+    },
+    "d.book": {
+      "text": "去预订",
+      "figma": "same"
+    },
+    "d.book.offline": {
+      "text": "去预订（需要网络）",
+      "figma": "same"
+    },
+    "d.book.source": {
+      "text": "去数据源确认价格",
+      "figma": "same"
+    },
+    "d.book.others": {
+      "text": "去其他平台查看",
+      "figma": "same"
+    },
+    "d.book.copy": {
+      "text": "复制航线信息",
+      "figma": "same"
+    },
+    "d4.banner.body": {
+      "text": "最近一次成功查询在{relTime}。过期价格不触发提醒，预订前请先刷新。",
+      "figma": "R-02"
+    },
+    "d5.banner.title": {
+      "text": "连续 {n} 次没有抓到价格",
+      "figma": "same"
+    },
+    "d5.banner.body": {
+      "text": "数据源没有响应，{minutes} 分钟后自动重试。连续 24 小时没有成功会通知你。",
+      "figma": "same"
+    },
+    "d5.banner.action": {
+      "text": "现在重试",
+      "figma": "same"
+    },
+    "d5.cmp": {
+      "text": "显示的是上次成功抓取的价格",
+      "figma": "same"
+    },
+    "d6.title": {
+      "text": "详情没有加载出来",
+      "figma": "same"
+    },
+    "d6.body": {
+      "text": "服务暂时没有响应，你的监测不会丢失。错误编号 {errorCode}。",
+      "figma": "R-10"
+    },
+    "d6.back": {
+      "text": "返回列表",
+      "figma": "same"
+    },
+    "d7.banner.body": {
+      "text": "显示的是{absTime}保存的内容，暂停、结束等操作需要网络。",
+      "figma": "same"
+    },
+    "d8.banner.body": {
+      "text": "系统通知已关闭，达到条件时只会记录在「提醒」页。",
+      "figma": "same"
+    },
+    "d9.cmp": {
+      "text": "{date} 暂时没有查到价格，仍会继续查询",
+      "figma": "R-06"
+    },
+    "d9.change": {
+      "text": "换个日期",
+      "figma": "same"
+    },
+    "d9.change.ask": {
+      "text": "新监测已建好，要结束原来 {date} 的监测吗？",
+      "figma": "R-23"
+    },
+    "d10.banner.title": {
+      "text": "已达到目标价 {target}",
+      "figma": "same"
+    },
+    "d10.banner.body": {
+      "text": "{absTime} 已提醒一次。价格回升再降到会再次提醒，24 小时内最多一次；再低 3% 时随时提醒。",
+      "figma": "R-03"
+    },
+    "d11.banner.title": {
+      "text": "监测已暂停",
+      "figma": "same"
+    },
+    "d11.banner.body": {
+      "text": "暂停期间不抓价也不提醒，到期时间不变。",
+      "figma": "same"
+    },
+    "d12.banner.title": {
+      "text": "监测已到期",
+      "figma": "same"
+    },
+    "d12.banner.body": {
+      "text": "{date} 00:00 自动结束（出发当天开始时）。不会再抓价和提醒。",
+      "figma": "R-01"
+    },
+    "d12.banner.ended": {
+      "text": "监测已结束",
+      "figma": "new"
+    },
+    "d12.summary": {
+      "text": "监测 {days} 天，抓取 {n} 次，发出提醒 {m} 次。",
+      "figma": "same"
+    },
+    "d12.again": {
+      "text": "按此航线新建监测",
+      "figma": "same"
+    },
+    "d12.delete": {
+      "text": "删除记录",
+      "figma": "same"
+    },
+    "d13.banner.title": {
+      "text": "本次报价币种不同，未参与比较",
+      "figma": "same"
+    },
+    "d13.banner.body": {
+      "text": "数据源返回 {other}，监测币种是 {currency}。不换算、不提醒，等待 {currency} 报价。",
+      "figma": "same"
+    },
+    "d14.title": {
+      "text": "离开 FlightCheck 去预订",
+      "figma": "same"
+    },
+    "d14.body": {
+      "text": "预订在对方页面完成，FlightCheck 不收款。对方价格可能与 {price} 不同。",
+      "figma": "same"
+    },
+    "d14.body.cached": {
+      "text": "{price} 是{relTime}有人查到的价格，以对方页面为准。预订在对方页面完成，FlightCheck 不收款。",
+      "figma": "R-12"
+    },
+    "d14.source.sub": {
+      "text": "打开这个航班的预订页 · {relTime}",
+      "figma": "R-24"
+    },
+    "d14.others": {
+      "text": "打开其他平台自行查看（不含价格）",
+      "figma": "R-05"
+    },
+    "d15.title": {
+      "text": "这个价格是 {relTime}的",
+      "figma": "same"
+    },
+    "d15.body": {
+      "text": "先刷新再去预订更准确。也可以直接前往，以对方页面为准。",
+      "figma": "same"
+    },
+    "d15.refresh": {
+      "text": "刷新价格",
+      "figma": "same"
+    },
+    "d15.go": {
+      "text": "仍然前往",
+      "figma": "same"
+    },
+    "d16.title": {
+      "text": "没能打开预订页面",
+      "figma": "same"
+    },
+    "d16.body": {
+      "text": "链接已失效或没有可用的浏览器。可以复制航线信息自行搜索。",
+      "figma": "same"
+    },
+    "d16.other": {
+      "text": "换一个去处",
+      "figma": "same"
+    },
+    "d17.title": {
+      "text": "订好了吗？",
+      "figma": "same"
+    },
+    "d17.body": {
+      "text": "订好后结束监测，不再收到这条航线的提醒。我们不会读取你的订单。",
+      "figma": "same"
+    },
+    "d17.field": {
+      "text": "实付价格（选填）",
+      "figma": "same"
+    },
+    "d17.help": {
+      "text": "只用于你自己的记录",
+      "figma": "same"
+    },
+    "d17.yes": {
+      "text": "订好了，结束监测",
+      "figma": "same"
+    },
+    "d17.no": {
+      "text": "还没有，继续监测",
+      "figma": "same"
+    },
+    "d17.never": {
+      "text": "不再询问",
+      "figma": "same"
+    },
+    "d18.title": {
+      "text": "结束这个监测？",
+      "figma": "same"
+    },
+    "d18.body": {
+      "text": "不再抓价和提醒，价格历史保留在「已结束」里，可随时删除。",
+      "figma": "same"
+    },
+    "d19.title": {
+      "text": "提醒条件",
+      "figma": "same"
+    },
+    "d19.drop.label": {
+      "text": "相对监测起始价下跌",
+      "figma": "same"
+    },
+    "d19.drop.help": {
+      "text": "起始价 {base}，降到 {price} 或更低时提醒。1% 以内视为持平。",
+      "figma": "same"
+    },
+    "d19.merge.title": {
+      "text": "重复提醒会合并",
+      "figma": "same"
+    },
+    "d19.merge.body": {
+      "text": "价格回升再降到会再次提醒，同一条件 24 小时内最多一次；比上次提醒再低 3% 时随时提醒。",
+      "figma": "R-03"
+    },
+    "e.nav": {
+      "text": "提醒",
+      "figma": "same"
+    },
+    "e.today": {
+      "text": "今天",
+      "figma": "same"
+    },
+    "e.yesterday": {
+      "text": "昨天",
+      "figma": "same"
+    },
+    "e.unread": {
+      "text": "未读",
+      "figma": "same"
+    },
+    "e.type.target": {
+      "text": "达到目标价",
+      "figma": "same"
+    },
+    "e.type.drop": {
+      "text": "跌幅达到 {pct}",
+      "figma": "same"
+    },
+    "e.type.any": {
+      "text": "价格有变动",
+      "figma": "new"
+    },
+    "e.type.available": {
+      "text": "航线出现报价",
+      "figma": "same"
+    },
+    "e.type.expiring": {
+      "text": "监测将在 {date} 00:00 到期",
+      "figma": "R-01"
+    },
+    "e.type.outage": {
+      "text": "已 24 小时没有抓到价格",
+      "figma": "same"
+    },
+    "e.time": {
+      "text": "{absTime} · {tz}",
+      "figma": "R-17"
+    },
+    "e.time.quiet": {
+      "text": "{absTime} · 静音时段后送达",
+      "figma": "same"
+    },
+    "e.quiet.expired": {
+      "text": "静音期间曾达到 {price}，现已回升",
+      "figma": "R-14"
+    },
+    "e.merged": {
+      "text": "已合并 {n} 次相近变动",
+      "figma": "same"
+    },
+    "e.merged.sub": {
+      "text": "{route} · 最近 24 小时，价格未再创新低",
+      "figma": "same"
+    },
+    "e.loading": {
+      "text": "正在加载提醒…",
+      "figma": "same"
+    },
+    "e3.title": {
+      "text": "还没有提醒",
+      "figma": "same"
+    },
+    "e3.body": {
+      "text": "价格达到你的条件时，会出现在这里，也会发送系统通知。",
+      "figma": "same"
+    },
+    "e3.action": {
+      "text": "查看监测",
+      "figma": "same"
+    },
+    "e4.title": {
+      "text": "提醒没有加载出来",
+      "figma": "same"
+    },
+    "e4.body": {
+      "text": "服务暂时没有响应，已有的提醒不会丢失。错误编号 {errorCode}。",
+      "figma": "R-10"
+    },
+    "e5.banner.body": {
+      "text": "显示的是{absTime}前的提醒，可能有新的还没收到。",
+      "figma": "same"
+    },
+    "e6.banner.title": {
+      "text": "系统通知已关闭",
+      "figma": "same"
+    },
+    "e6.banner.body": {
+      "text": "提醒只会出现在这一页，不会弹出。",
+      "figma": "same"
+    },
+    "e7.nav": {
+      "text": "提醒详情",
+      "figma": "same"
+    },
+    "e7.banner.title": {
+      "text": "提醒后价格又变了",
+      "figma": "same"
+    },
+    "e7.banner.above": {
+      "text": "提醒时 {old}，现在 {now}，已高于目标价。",
+      "figma": "same"
+    },
+    "e7.banner.below": {
+      "text": "提醒时 {old}，现在 {now}，仍满足你的条件。",
+      "figma": "new"
+    },
+    "e7.banner.other": {
+      "text": "提醒时 {old}，现在 {now}，已不满足你的条件。",
+      "figma": "new"
+    },
+    "e7.banner.neutral": {
+      "text": "提醒时 {old}，现在 {now}。",
+      "figma": "new"
+    },
+    "e7.now": {
+      "text": "现在的价格",
+      "figma": "same"
+    },
+    "e7.detail": {
+      "text": "查看航线详情",
+      "figma": "same"
+    },
+    "e8.title": {
+      "text": "为什么没有再提醒",
+      "figma": "same"
+    },
+    "e8.body": {
+      "text": "{absTime} 已提醒过一次。之后的变动没有满足再次提醒的条件：",
+      "figma": "same"
+    },
+    "e8.reason.flat": {
+      "text": "比上次提醒{dir} {pct}，视为持平",
+      "figma": "same"
+    },
+    "e8.reason.notLow": {
+      "text": "只低 {pct}，未达到再低 3% 的要求",
+      "figma": "same"
+    },
+    "e8.reason.cooldown": {
+      "text": "距上次提醒不足 24 小时",
+      "figma": "R-03"
+    },
+    "e8.rule": {
+      "text": "再次提醒的条件：价格回升再降到（24 小时内最多一次），或比上次提醒再低 3%。",
+      "figma": "R-03"
+    },
+    "push.target.title": {
+      "text": "{fromCity} → {toCity} 降到 {price}",
+      "figma": "same"
+    },
+    "push.target.body": {
+      "text": "{date} 出发，每人含税，低于目标价 {target}。{absTime} 的价格，来源：{source}",
+      "figma": "R-07"
+    },
+    "push.drop.body": {
+      "text": "{date} 出发，每人含税，比起始价低 {pct}。{absTime} 的价格，来源：{source}",
+      "figma": "new"
+    },
+    "push.any.body": {
+      "text": "{date} 出发，每人含税，比上次提醒{dir} {pct}。{absTime} 的价格，来源：{source}",
+      "figma": "new"
+    },
+    "push.available.title": {
+      "text": "{fromCity} → {toCity} 有报价了",
+      "figma": "same"
+    },
+    "push.available.body": {
+      "text": "{date} 出发，每人 {price} 起。来源：{source}",
+      "figma": "R-07"
+    },
+    "push.expiring.title": {
+      "text": "{fromCity} → {toCity} 将在 {date} 00:00 停止监测",
+      "figma": "R-01"
+    },
+    "push.expiring.body": {
+      "text": "出发当天开始时自动到期。",
+      "figma": "R-01"
+    },
+    "push.outage.title": {
+      "text": "{fromCity} → {toCity} 已 24 小时没有抓到价格",
+      "figma": "same"
+    },
+    "push.outage.body": {
+      "text": "监测还在继续，点开查看。",
+      "figma": "same"
+    },
+    "push.merged.title": {
+      "text": "静音期间有 {n} 条监测达到条件",
+      "figma": "new"
+    },
+    "f.nav": {
+      "text": "设置",
+      "figma": "same"
+    },
+    "f.login": {
+      "text": "登录以同步监测",
+      "figma": "same"
+    },
+    "f.login.sub": {
+      "text": "未登录，监测只绑定这台设备",
+      "figma": "R-04"
+    },
+    "f.synced": {
+      "text": "已同步 · {relTime}",
+      "figma": "same"
+    },
+    "f.notify": {
+      "text": "通知",
+      "figma": "same"
+    },
+    "f.notify.on": {
+      "text": "已开启",
+      "figma": "same"
+    },
+    "f.notify.off": {
+      "text": "系统已关闭",
+      "figma": "same"
+    },
+    "f.currency": {
+      "text": "币种",
+      "figma": "same"
+    },
+    "f.time": {
+      "text": "时间显示",
+      "figma": "same"
+    },
+    "f.theme": {
+      "text": "外观",
+      "figma": "same"
+    },
+    "f.follow": {
+      "text": "跟随系统",
+      "figma": "same"
+    },
+    "f.source": {
+      "text": "数据来源与范围",
+      "figma": "same"
+    },
+    "f.privacy": {
+      "text": "隐私与数据",
+      "figma": "same"
+    },
+    "f.help": {
+      "text": "帮助与反馈",
+      "figma": "same"
+    },
+    "f.version": {
+      "text": "版本 {version}",
+      "figma": "same"
+    },
+    "f.loading": {
+      "text": "正在加载设置…",
+      "figma": "same"
+    },
+    "f4.title": {
+      "text": "设置没有加载出来",
+      "figma": "same"
+    },
+    "f4.body": {
+      "text": "服务暂时没有响应，已保存的设置不受影响。错误编号 {errorCode}。",
+      "figma": "same"
+    },
+    "f5.banner.body": {
+      "text": "可以查看，修改需要网络。外观设置仍可更改。",
+      "figma": "same"
+    },
+    "f6.banner.body": {
+      "text": "系统通知已关闭，需要在系统设置里开启。",
+      "figma": "same"
+    },
+    "f7.types": {
+      "text": "提醒类型",
+      "figma": "same"
+    },
+    "f7.cond": {
+      "text": "价格达到条件",
+      "figma": "same"
+    },
+    "f7.cond.sub": {
+      "text": "目标价、跌幅或任何变动",
+      "figma": "same"
+    },
+    "f7.available": {
+      "text": "航线出现报价",
+      "figma": "same"
+    },
+    "f7.available.sub": {
+      "text": "之前没有报价的航线",
+      "figma": "same"
+    },
+    "f7.expiring": {
+      "text": "监测即将到期",
+      "figma": "same"
+    },
+    "f7.expiring.sub": {
+      "text": "到期前 24 小时",
+      "figma": "same"
+    },
+    "f7.outage": {
+      "text": "连续抓取失败",
+      "figma": "same"
+    },
+    "f7.outage.sub": {
+      "text": "24 小时没有抓到价格",
+      "figma": "same"
+    },
+    "f7.quiet": {
+      "text": "静音时段",
+      "figma": "same"
+    },
+    "f7.quiet.toggle": {
+      "text": "夜间静音",
+      "figma": "same"
+    },
+    "f7.quiet.sub": {
+      "text": "按手机时区，推迟到结束时合并送达",
+      "figma": "same"
+    },
+    "f7.quiet.range": {
+      "text": "时段",
+      "figma": "same"
+    },
+    "f7.rule": {
+      "text": "价格回升再降到会再次提醒，同一条件 24 小时内最多一次；比上次提醒再低 3% 时随时提醒。",
+      "figma": "R-03"
+    },
+    "f8.banner.body": {
+      "text": "下面的选项会保留，开启系统通知后才生效。",
+      "figma": "same"
+    },
+    "f9.toast": {
+      "text": "没有保存成功",
+      "figma": "same"
+    },
+    "f10.banner.title": {
+      "text": "只影响新建的监测",
+      "figma": "same"
+    },
+    "f10.banner.body": {
+      "text": "已有监测保持原币种，避免价格历史混用汇率。",
+      "figma": "same"
+    },
+    "f10.note": {
+      "text": "能否按所选币种报价以数据源为准。返回币种不同时不换算、不提醒。",
+      "figma": "same"
+    },
+    "f11.phone": {
+      "text": "跟随手机",
+      "figma": "same"
+    },
+    "f11.origin": {
+      "text": "固定为出发地时间",
+      "figma": "same"
+    },
+    "f11.origin.sub": {
+      "text": "每条航线不同",
+      "figma": "same"
+    },
+    "f11.utc": {
+      "text": "固定为 UTC",
+      "figma": "same"
+    },
+    "f11.utc.sub": {
+      "text": "协调世界时",
+      "figma": "same"
+    },
+    "f11.banner.title": {
+      "text": "航班时间始终是当地时间",
+      "figma": "same"
+    },
+    "f11.banner.body": {
+      "text": "起飞用出发地、到达用目的地的当地时间。这里只影响抓取和提醒时间。",
+      "figma": "same"
+    },
+    "f12.from": {
+      "text": "价格来源",
+      "figma": "same"
+    },
+    "f12.row.sub": {
+      "text": "最近成功 {relTime} · 约每 {interval} 查询一次",
+      "figma": "same"
+    },
+    "f12.ok": {
+      "text": "正常",
+      "figma": "same"
+    },
+    "f12.bad": {
+      "text": "响应异常",
+      "figma": "same"
+    },
+    "f12.links": {
+      "text": "只提供跳转，不抓取价格",
+      "figma": "same"
+    },
+    "f12.disclaimer": {
+      "text": "FlightCheck 不是全平台比价，也不代表上述平台。价格为每位成人含税总价，可能不含行李等费用，以预订页面为准。",
+      "figma": "same"
+    },
+    "f13.banner.title": {
+      "text": "数据源已 {relDuration} 没有更新",
+      "figma": "same"
+    },
+    "f13.banner.body": {
+      "text": "期间不会发出价格提醒，恢复后自动继续。",
+      "figma": "same"
+    },
+    "f13.banner.action": {
+      "text": "查看受影响的监测",
+      "figma": "same"
+    },
+    "f14.collect": {
+      "text": "我们收集什么",
+      "figma": "same"
+    },
+    "f14.collect.sub": {
+      "text": "航线、日期、提醒条件、推送令牌、邮箱（登录时）",
+      "figma": "same"
+    },
+    "f14.export": {
+      "text": "导出我的数据",
+      "figma": "same"
+    },
+    "f14.policy": {
+      "text": "隐私政策",
+      "figma": "same"
+    },
+    "f14.terms": {
+      "text": "用户协议",
+      "figma": "same"
+    },
+    "f14.logout": {
+      "text": "退出登录",
+      "figma": "same"
+    },
+    "f14.delete": {
+      "text": "删除账号和全部数据",
+      "figma": "same"
+    },
+    "f14.delete.note": {
+      "text": "不登录也可以删除这台设备对应的全部数据。",
+      "figma": "R-20"
+    },
+    "f15.title": {
+      "text": "删除账号和全部数据？",
+      "figma": "same"
+    },
+    "f15.body": {
+      "text": "{n} 个监测和提醒记录会立即停用，并在 30 天内从服务器清除。此操作不能撤销。",
+      "figma": "R-19"
+    },
+    "f15.confirm": {
+      "text": "永久删除",
+      "figma": "same"
+    },
+    "f16.title": {
+      "text": "合并这台设备的 {n} 个监测？",
+      "figma": "same"
+    },
+    "f16.body": {
+      "text": "账号里已有 {m} 个，合并后共 {total} 个：其中 {dup} 个重复，只保留一个并使用较新的条件。",
+      "figma": "same"
+    },
+    "f16.over": {
+      "text": "合并后会超过 {limit} 个上限，请选择要保留的监测",
+      "figma": "G-02"
+    },
+    "f16.merge": {
+      "text": "合并",
+      "figma": "same"
+    },
+    "f16.keepAccount": {
+      "text": "只用账号里的",
+      "figma": "same"
+    },
+    "card.a11y.route": {
+      "text": "{from} 到 {to}",
+      "figma": "new"
+    },
+    "card.a11y.price": {
+      "text": "每人 {price}",
+      "figma": "new"
+    },
+    "card.a11y.source": {
+      "text": "来源 {source}",
+      "figma": "new"
+    },
+    "tab.a11y.unread": {
+      "text": "{label}，{n} 条未读",
+      "figma": "new"
+    },
+    "f.theme.light": {
+      "text": "浅色",
+      "figma": "new"
+    },
+    "f.theme.dark": {
+      "text": "深色",
+      "figma": "new"
+    },
+    "privacy.nav": {
+      "text": "隐私说明",
+      "figma": "new"
+    },
+    "privacy.draft.title": {
+      "text": "这是草稿",
+      "figma": "new"
+    },
+    "privacy.draft.body": {
+      "text": "正式的隐私政策会在上架前定稿并由律师确认。",
+      "figma": "new"
+    },
+    "privacy.intro": {
+      "text": "FlightCheck 只收集完成监测和提醒所需要的数据。",
+      "figma": "new"
+    },
+    "privacy.account.title": {
+      "text": "匿名账号标识",
+      "figma": "new"
+    },
+    "privacy.account.body": {
+      "text": "用来识别监测属于哪台设备。不外传。",
+      "figma": "new"
+    },
+    "privacy.email.title": {
+      "text": "邮箱（仅登录时）",
+      "figma": "new"
+    },
+    "privacy.email.body": {
+      "text": "用来发送验证码。给邮件服务商。",
+      "figma": "new"
+    },
+    "privacy.push.title": {
+      "text": "推送令牌",
+      "figma": "new"
+    },
+    "privacy.push.body": {
+      "text": "用来发送通知。给推送服务、Apple、Google。",
+      "figma": "new"
+    },
+    "privacy.monitor.title": {
+      "text": "航线、日期、提醒条件、选填的实付价",
+      "figma": "new"
+    },
+    "privacy.monitor.body": {
+      "text": "用来监测价格。数据源只收到航线、日期、舱位、人数和币种。",
+      "figma": "new"
+    },
+    "privacy.device.title": {
+      "text": "时区、语言、平台、App 版本",
+      "figma": "new"
+    },
+    "privacy.device.body": {
+      "text": "用来计算静音时段、显示时间和排查问题。不外传。",
+      "figma": "new"
+    },
+    "privacy.not.title": {
+      "text": "不收集",
+      "figma": "new"
+    },
+    "privacy.not.body": {
+      "text": "位置、通讯录、广告标识、订单。",
+      "figma": "new"
+    },
+    "privacy.rights.title": {
+      "text": "你可以",
+      "figma": "new"
+    },
+    "privacy.rights.body": {
+      "text": "随时导出或删除全部数据，不登录也可以。",
+      "figma": "new"
+    }
+  }
+}

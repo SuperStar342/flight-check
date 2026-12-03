@@ -1,0 +1,358 @@
+{
+  "method": "WCAG 2.x 相对亮度",
+  "pairs": [
+    {
+      "fg": "ink-900",
+      "bg": "surface-100",
+      "need": 4.5,
+      "use": "正文、标题",
+      "light": 16.78,
+      "dark": 17.32
+    },
+    {
+      "fg": "ink-700",
+      "bg": "surface-100",
+      "need": 4.5,
+      "use": "次要文字",
+      "light": 9.73,
+      "dark": 12.69
+    },
+    {
+      "fg": "ink-500",
+      "bg": "surface-100",
+      "need": 4.5,
+      "use": "辅助文字、时间",
+      "light": 5.65,
+      "dark": 7.57
+    },
+    {
+      "fg": "ink-900",
+      "bg": "surface-200",
+      "need": 4.5,
+      "use": "正文、标题",
+      "light": 17.85,
+      "dark": 16.07
+    },
+    {
+      "fg": "ink-700",
+      "bg": "surface-200",
+      "need": 4.5,
+      "use": "次要文字",
+      "light": 10.35,
+      "dark": 11.78
+    },
+    {
+      "fg": "ink-500",
+      "bg": "surface-200",
+      "need": 4.5,
+      "use": "辅助文字、时间",
+      "light": 6.01,
+      "dark": 7.03
+    },
+    {
+      "fg": "ink-900",
+      "bg": "surface-300",
+      "need": 4.5,
+      "use": "正文、标题",
+      "light": 15.88,
+      "dark": 14.48
+    },
+    {
+      "fg": "ink-700",
+      "bg": "surface-300",
+      "need": 4.5,
+      "use": "次要文字",
+      "light": 9.21,
+      "dark": 10.61
+    },
+    {
+      "fg": "ink-500",
+      "bg": "surface-300",
+      "need": 4.5,
+      "use": "辅助文字、时间",
+      "light": 5.35,
+      "dark": 6.33
+    },
+    {
+      "fg": "brand-primary",
+      "bg": "surface-100",
+      "need": 4.5,
+      "use": "文字按钮",
+      "light": 6.23,
+      "dark": 5.62
+    },
+    {
+      "fg": "brand-primary",
+      "bg": "surface-200",
+      "need": 4.5,
+      "use": "文字按钮、选中项、走势线",
+      "light": 6.63,
+      "dark": 5.21
+    },
+    {
+      "fg": "brand-primary",
+      "bg": "brand-tint",
+      "need": 4.5,
+      "use": "选中胶囊、信息提示标题",
+      "light": 5.66,
+      "dark": 4.69
+    },
+    {
+      "fg": "ink-900",
+      "bg": "brand-tint",
+      "need": 4.5,
+      "use": "未读提醒正文",
+      "light": 15.24,
+      "dark": 14.47
+    },
+    {
+      "fg": "ink-700",
+      "bg": "brand-tint",
+      "need": 4.5,
+      "use": "未读提醒说明",
+      "light": 8.84,
+      "dark": 10.6
+    },
+    {
+      "fg": "ink-500",
+      "bg": "brand-tint",
+      "need": 4.5,
+      "use": "未读提醒时间",
+      "light": 5.13,
+      "dark": 6.33
+    },
+    {
+      "fg": "ink-inverse",
+      "bg": "brand-primary",
+      "need": 4.5,
+      "use": "主按钮、未读标、角标",
+      "light": 6.63,
+      "dark": 5.62
+    },
+    {
+      "fg": "ink-inverse",
+      "bg": "brand-primary-hover",
+      "need": 4.5,
+      "use": "主按钮按下",
+      "light": 8.13,
+      "dark": 7.16
+    },
+    {
+      "fg": "ink-inverse",
+      "bg": "danger",
+      "need": 4.5,
+      "use": "破坏性主按钮",
+      "light": 6.54,
+      "dark": 8.19
+    },
+    {
+      "fg": "danger",
+      "bg": "surface-100",
+      "need": 4.5,
+      "use": "错误文字",
+      "light": 6.14,
+      "dark": 8.19
+    },
+    {
+      "fg": "danger",
+      "bg": "surface-200",
+      "need": 4.5,
+      "use": "破坏性按钮、错误提示条",
+      "light": 6.54,
+      "dark": 7.6
+    },
+    {
+      "fg": "signal-down",
+      "bg": "signal-down-tint",
+      "need": 4.5,
+      "use": "涨跌徽标",
+      "light": 5.41,
+      "dark": 5.61
+    },
+    {
+      "fg": "signal-down",
+      "bg": "surface-200",
+      "need": 4.5,
+      "use": "涨跌文字在卡片上",
+      "light": 6.14,
+      "dark": 7.77
+    },
+    {
+      "fg": "signal-up",
+      "bg": "signal-up-tint",
+      "need": 4.5,
+      "use": "涨跌徽标",
+      "light": 4.98,
+      "dark": 6.36
+    },
+    {
+      "fg": "signal-up",
+      "bg": "surface-200",
+      "need": 4.5,
+      "use": "涨跌文字在卡片上",
+      "light": 5.92,
+      "dark": 7.24
+    },
+    {
+      "fg": "signal-flat",
+      "bg": "signal-flat-tint",
+      "need": 4.5,
+      "use": "涨跌徽标",
+      "light": 5.35,
+      "dark": 5.64
+    },
+    {
+      "fg": "signal-flat",
+      "bg": "surface-200",
+      "need": 4.5,
+      "use": "涨跌文字在卡片上",
+      "light": 6.01,
+      "dark": 7.03
+    },
+    {
+      "fg": "warn",
+      "bg": "warn-tint",
+      "need": 4.5,
+      "use": "过期与抓取警告标题",
+      "light": 5.81,
+      "dark": 7.34
+    },
+    {
+      "fg": "warn",
+      "bg": "surface-200",
+      "need": 4.5,
+      "use": "卡片内过期时间",
+      "light": 6.4,
+      "dark": 9.41
+    },
+    {
+      "fg": "warn",
+      "bg": "surface-100",
+      "need": 4.5,
+      "use": "页面上的过期文字",
+      "light": 6.02,
+      "dark": 10.14
+    },
+    {
+      "fg": "ink-700",
+      "bg": "warn-tint",
+      "need": 4.5,
+      "use": "警告说明",
+      "light": 9.4,
+      "dark": 9.19
+    },
+    {
+      "fg": "ink-500",
+      "bg": "surface-300",
+      "need": 4.5,
+      "use": "禁用按钮文字",
+      "light": 5.35,
+      "dark": 6.33
+    },
+    {
+      "fg": "surface-200",
+      "bg": "ink-900",
+      "need": 4.5,
+      "use": "短提示条（Toast）",
+      "light": 17.85,
+      "dark": 16.07
+    },
+    {
+      "fg": "border-control",
+      "bg": "surface-100",
+      "need": 3.0,
+      "use": "控件描边",
+      "light": 3.56,
+      "dark": 4.36
+    },
+    {
+      "fg": "border-control",
+      "bg": "surface-200",
+      "need": 3.0,
+      "use": "控件描边、航迹线、关闭的开关",
+      "light": 3.79,
+      "dark": 4.05
+    },
+    {
+      "fg": "border-control",
+      "bg": "surface-300",
+      "need": 3.0,
+      "use": "关闭的开关旋钮",
+      "light": 3.37,
+      "dark": 3.64
+    },
+    {
+      "fg": "focus-ring",
+      "bg": "surface-100",
+      "need": 3.0,
+      "use": "焦点环",
+      "light": 6.23,
+      "dark": 7.16
+    },
+    {
+      "fg": "focus-ring",
+      "bg": "surface-200",
+      "need": 3.0,
+      "use": "焦点环",
+      "light": 6.63,
+      "dark": 6.64
+    },
+    {
+      "fg": "focus-ring",
+      "bg": "surface-300",
+      "need": 3.0,
+      "use": "焦点环",
+      "light": 5.9,
+      "dark": 5.98
+    },
+    {
+      "fg": "ink-inverse",
+      "bg": "brand-primary",
+      "need": 3.0,
+      "use": "打开的开关旋钮",
+      "light": 6.63,
+      "dark": 5.62
+    },
+    {
+      "fg": "brand-primary",
+      "bg": "surface-200",
+      "need": 3.0,
+      "use": "走势线",
+      "light": 6.63,
+      "dark": 5.21
+    },
+    {
+      "fg": "ink-500",
+      "bg": "surface-200",
+      "need": 3.0,
+      "use": "目标线、次要图标",
+      "light": 6.01,
+      "dark": 7.03
+    },
+    {
+      "fg": "ink-700",
+      "bg": "surface-300",
+      "need": 3.0,
+      "use": "空态图标",
+      "light": 9.21,
+      "dark": 10.61
+    },
+    {
+      "fg": "brand-primary",
+      "bg": "surface-100",
+      "need": 3.0,
+      "use": "页签选中图标",
+      "light": 6.23,
+      "dark": 5.62
+    },
+    {
+      "fg": "danger",
+      "bg": "surface-200",
+      "need": 3.0,
+      "use": "错误输入框描边",
+      "light": 6.54,
+      "dark": 7.6
+    }
+  ],
+  "failures": []
+}

@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/dev-server.mjs"],
+      "port": 3333
+    },
+    {
+      "name": "app-web",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/expo.mjs", "start", "--web", "--port", "8081"],
+      "port": 8081
+    },
+    {
+      "name": "app-native",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/expo.mjs", "start", "--port", "8081"],
+      "port": 8081
+    }
+  ]
+}

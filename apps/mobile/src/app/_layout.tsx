@@ -1,0 +1,60 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect, useState } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { OnboardingProvider, useOnboarding } from '@/lib/onboarding';
+import { showGallery } from '@/lib/flags';
+import { useAppFonts } from '@/theme/fonts';
+import { ThemeProvider, useTheme } from '@/theme/theme';
+
+void SplashScreen.preventAutoHideAsync();
+
+function Routes() {
+  const { name, c } = useTheme();
+  const { done } = useOnboarding();
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(c['surface-100']);
+  }, [c]);
+  return (
+    <>
+      <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c['surface-100'] } }}>
+        <Stack.Protected guard={done} redirectTo="/onboarding">
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="appearance" options={{ presentation: 'card' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!done} redirectTo="/">
+          <Stack.Screen name="onboarding/index" />
+          <Stack.Screen name="onboarding/source" />
+        </Stack.Protected>
+        <Stack.Screen name="privacy" options={{ presentation: 'modal' }} />
+        <Stack.Protected guard={showGallery}>
+          <Stack.Screen name="gallery" />
+        </Stack.Protected>
+      </Stack>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  const ready = useAppFonts();
+  const [client] = useState(() => new QueryClient());
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+  if (!ready) return null;
+  return (
+    <SafeAreaProvider>
+      <QueryClientProvider client={client}>
+        <ThemeProvider>
+          <OnboardingProvider>
+            <Routes />
+          </OnboardingProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  );
+}

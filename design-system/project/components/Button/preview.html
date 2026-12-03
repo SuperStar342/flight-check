@@ -1,0 +1,14 @@
+<!-- @dsCard group="Actions" height=170 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Button</title>
+<style>
+body{margin:0;padding:24px;background:var(--surface-100);color:var(--ink-900);font-family:var(--font-sans)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:16px}</style></head>
+<body><div id="root"></div>
+<script>
+var F=window.FlightCheck,h=React.createElement,now=Date.parse('2026-12-01T12:00:00+08:00');
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment,null,
+h('div',{className:'row'},h(F.Button,{variant:'primary',icon:'alert'},'订阅价格监控'),h(F.Button,{icon:'history'},'查看历史曲线'),h(F.Button,{variant:'ghost',icon:'settings'},'设置提醒阈值'),h(F.Button,{variant:'danger',icon:'alert-off'},'取消监控')),
+h('div',{className:'row'},h(F.Button,{variant:'primary',size:'sm'},'订阅'),h(F.Button,{variant:'primary',size:'lg',external:true},'去来源平台预订'),h(F.Button,{disabled:true},'暂无历史数据'))));
+</script></body></html>

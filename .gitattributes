@@ -1,0 +1,3 @@
+# Keep LF line endings in the working copy on every OS. The design check compares
+# generated files as exact text, so a CRLF checkout would report them as outdated.
+* text=auto eol=lf

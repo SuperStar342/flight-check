@@ -1,0 +1,28 @@
+import { z } from 'zod';
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  HOST: z.string().default('127.0.0.1'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3333),
+  DATABASE_URL: z.string().min(1),
+  DEV_ORIGINS: z.string().default('http://localhost:8081,http://127.0.0.1:8081'),
+});
+
+export interface Config {
+  readonly env: 'development' | 'test' | 'production';
+  readonly host: string;
+  readonly port: number;
+  readonly databaseUrl: string;
+  readonly devOrigins: readonly string[];
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv): Config {
+  const v = schema.parse(env);
+  return {
+    env: v.NODE_ENV,
+    host: v.HOST,
+    port: v.PORT,
+    databaseUrl: v.DATABASE_URL,
+    devOrigins: v.NODE_ENV === 'production' ? [] : v.DEV_ORIGINS.split(',').filter(Boolean),
+  };
+}

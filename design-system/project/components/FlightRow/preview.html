@@ -1,0 +1,15 @@
+<!-- @dsCard group="Price" height=300 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>FlightRow</title>
+<style>
+body{margin:0;padding:24px;background:var(--surface-100);color:var(--ink-900);font-family:var(--font-sans)}
+</style></head>
+<body><div id="root"></div>
+<script>
+var F=window.FlightCheck,h=React.createElement,now=Date.parse('2026-12-01T12:00:00+08:00');
+ReactDOM.createRoot(document.getElementById('root')).render(h(F.FlightList,null,
+h(F.FlightRow,{airline:'示例航空 A',flightNo:'XA 101',from:'PEK',to:'LHR',depart:'10:45',arrive:'14:20',duration:695,price:4280,belowMedian:true,source:'trip'}),
+h(F.FlightRow,{airline:'示例航空 B',flightNo:'XB 208',from:'PEK',to:'LHR',depart:'13:10',arrive:'19:45',duration:875,stops:1,price:4390,source:'ctrip'}),
+h(F.FlightRow,{airline:'示例航空 C',flightNo:'XC 316',from:'PEK',to:'LHR',depart:'22:30',arrive:'04:55',dayOffset:1,duration:865,stops:1,price:5120,source:'google-flights'})));
+</script></body></html>

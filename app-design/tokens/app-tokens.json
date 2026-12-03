@@ -1,0 +1,458 @@
+{
+  "meta": {
+    "name": "FlightCheck App tokens",
+    "source": "design-system/project/tokens.json (version 1)",
+    "figma": "https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL",
+    "themes": {
+      "light": "Daylight",
+      "dark": "Night flight"
+    },
+    "figmaCollections": {
+      "light": "Color · Daylight",
+      "dark": "Color · Night flight",
+      "dimension": "Dimension"
+    },
+    "origin": {
+      "design-system": "数值与 tokens.json 完全一致，改动只能在 tokens.json 里做",
+      "app-extension": "App 专用，tokens.json 里没有",
+      "app-override": "与设计系统默认值不同，原因写在 usage"
+    }
+  },
+  "color": {
+    "surface-100": {
+      "light": "#f6f8fb",
+      "dark": "#0b1220",
+      "origin": "design-system",
+      "usage": "Page background. Primary canvas for dashboards and lists."
+    },
+    "surface-200": {
+      "light": "#ffffff",
+      "dark": "#121a2b",
+      "origin": "design-system",
+      "usage": "Card background, elevated surface above surface-100."
+    },
+    "surface-300": {
+      "light": "#eef2f7",
+      "dark": "#1a2338",
+      "origin": "design-system",
+      "usage": "Inset rows, table stripes, hover background."
+    },
+    "border-subtle": {
+      "light": "#e3e8ef",
+      "dark": "#243049",
+      "origin": "design-system",
+      "usage": "Hairline dividers between rows and cards."
+    },
+    "border-strong": {
+      "light": "#c7d0dc",
+      "dark": "#38466a",
+      "origin": "design-system",
+      "usage": "Emphasised dividers. Decorative only: for control borders use border-control."
+    },
+    "ink-900": {
+      "light": "#0f172a",
+      "dark": "#f4f6fb",
+      "origin": "design-system",
+      "usage": "Primary text on surface-100 / surface-200."
+    },
+    "ink-700": {
+      "light": "#334155",
+      "dark": "#cdd5e4",
+      "origin": "design-system",
+      "usage": "Secondary text, labels, metadata."
+    },
+    "ink-500": {
+      "light": "#566479",
+      "dark": "#9aa5bd",
+      "origin": "design-system",
+      "usage": "Tertiary text, placeholders, timestamps on surface-100, surface-200 and surface-300."
+    },
+    "ink-inverse": {
+      "light": "#ffffff",
+      "dark": "#0b1220",
+      "origin": "design-system",
+      "usage": "Text on brand-primary, brand-primary-hover and danger fills."
+    },
+    "brand-primary": {
+      "light": "#1f4fd8",
+      "dark": "#5b86ff",
+      "origin": "design-system",
+      "usage": "Primary brand color. Nav active, primary button, focused link."
+    },
+    "brand-primary-hover": {
+      "light": "#1a43bd",
+      "dark": "#7a9cff",
+      "origin": "design-system",
+      "usage": "Hover state for brand-primary surfaces."
+    },
+    "brand-tint": {
+      "light": "#e6edff",
+      "dark": "#172146",
+      "origin": "design-system",
+      "usage": "Soft brand background for callouts and selected rows."
+    },
+    "accent-sunset": {
+      "light": "#f6823c",
+      "dark": "#ff9a5a",
+      "origin": "design-system",
+      "usage": "Secondary accent as a solid fill. Never text."
+    },
+    "signal-down": {
+      "light": "#0f7044",
+      "dark": "#3fc47a",
+      "origin": "design-system",
+      "usage": "Price drop, only for a real fall. Text on signal-down-tint and the surfaces, always with the word and arrow."
+    },
+    "signal-down-tint": {
+      "light": "#e3f5eb",
+      "dark": "#163a2a",
+      "origin": "design-system",
+      "usage": "Background wash under signal-down chips and sparklines."
+    },
+    "signal-up": {
+      "light": "#b93224",
+      "dark": "#ff8374",
+      "origin": "design-system",
+      "usage": "Price up, only for a real rise. Text on signal-up-tint and the surfaces, always with the word and arrow."
+    },
+    "signal-up-tint": {
+      "light": "#fbe7e4",
+      "dark": "#3b1d1a",
+      "origin": "design-system",
+      "usage": "Background wash under signal-up chips and sparklines."
+    },
+    "signal-flat": {
+      "light": "#566479",
+      "dark": "#9aa5bd",
+      "origin": "design-system",
+      "usage": "No meaningful change. Text on signal-flat-tint and the surfaces."
+    },
+    "signal-flat-tint": {
+      "light": "#eef2f7",
+      "dark": "#232c40",
+      "origin": "design-system",
+      "usage": "Background wash for unchanged price chips."
+    },
+    "warn": {
+      "light": "#9a4708",
+      "dark": "#f4b343",
+      "origin": "design-system",
+      "usage": "Stale data and fetch warnings. Text on warn-tint and the surfaces."
+    },
+    "warn-tint": {
+      "light": "#fdf3df",
+      "dark": "#3a2c12",
+      "origin": "design-system",
+      "usage": "Background for warn badges and banners."
+    },
+    "focus-ring": {
+      "light": "#1f4fd8",
+      "dark": "#7a9cff",
+      "origin": "design-system",
+      "usage": "Solid 2px keyboard focus ring, 2px offset. 3:1 on every surface."
+    },
+    "border-control": {
+      "light": "#76849a",
+      "dark": "#6b7a9c",
+      "origin": "design-system",
+      "usage": "Control borders and the flight path line. 3:1 on all three surfaces."
+    },
+    "danger": {
+      "light": "#b3261e",
+      "dark": "#ff8a7d",
+      "origin": "design-system",
+      "usage": "Destructive actions such as stopping a monitor: text and border on the surfaces, or a fill under ink-inverse. Never for price direction."
+    },
+    "scrim": {
+      "light": "rgba(15, 23, 42, 0.48)",
+      "dark": "rgba(0, 0, 0, 0.60)",
+      "origin": "app-extension",
+      "usage": "底部面板后的遮罩。tokens.json 没有这个变量，是为 App 新增的。"
+    }
+  },
+  "type": {
+    "families": {
+      "sans": {
+        "value": "\"Inter\", \"PingFang SC\", \"Microsoft YaHei\", system-ui, -apple-system, sans-serif",
+        "app": "拉丁字符用 Inter，中文回退系统字体（iOS 苹方、Android 思源黑体/Noto）",
+        "figmaStandIn": "Noto Sans SC（服务端渲染中文回退不稳定，仅 Figma 使用）"
+      },
+      "mono": {
+        "value": "\"JetBrains Mono\", \"SF Mono\", ui-monospace, Menlo, Consolas, \"PingFang SC\", \"Microsoft YaHei\", monospace",
+        "app": "JetBrains Mono，只用于金额、百分比、航班号、时间，内容限 ASCII",
+        "figmaStandIn": "JetBrains Mono Bold 代替 600 字重（Figma 无 SemiBold）"
+      }
+    },
+    "styles": {
+      "display-xl": {
+        "family": "sans",
+        "fontSize": "40px",
+        "lineHeight": "48px",
+        "fontWeight": 700,
+        "letterSpacing": "-0.02em",
+        "origin": "design-system"
+      },
+      "display-lg": {
+        "family": "sans",
+        "fontSize": "32px",
+        "lineHeight": "40px",
+        "fontWeight": 700,
+        "letterSpacing": "-0.015em",
+        "origin": "design-system"
+      },
+      "display-md": {
+        "family": "sans",
+        "fontSize": "24px",
+        "lineHeight": "32px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.01em",
+        "origin": "design-system"
+      },
+      "heading": {
+        "family": "sans",
+        "fontSize": "18px",
+        "lineHeight": "26px",
+        "fontWeight": 600,
+        "letterSpacing": "0",
+        "origin": "design-system"
+      },
+      "body": {
+        "family": "sans",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "fontWeight": 400,
+        "letterSpacing": "0",
+        "origin": "design-system"
+      },
+      "body-strong": {
+        "family": "sans",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "fontWeight": 600,
+        "letterSpacing": "0",
+        "origin": "design-system"
+      },
+      "caption": {
+        "family": "sans",
+        "fontSize": "12px",
+        "lineHeight": "18px",
+        "fontWeight": 500,
+        "letterSpacing": "0.01em",
+        "origin": "design-system"
+      },
+      "overline": {
+        "family": "sans",
+        "fontSize": "11px",
+        "lineHeight": "16px",
+        "fontWeight": 600,
+        "letterSpacing": "0.08em",
+        "origin": "design-system"
+      },
+      "price-xl": {
+        "family": "mono",
+        "fontSize": "32px",
+        "lineHeight": "36px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.01em",
+        "origin": "design-system"
+      },
+      "price-lg": {
+        "family": "mono",
+        "fontSize": "20px",
+        "lineHeight": "24px",
+        "fontWeight": 600,
+        "letterSpacing": "0",
+        "origin": "design-system"
+      },
+      "price-md": {
+        "family": "mono",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "fontWeight": 500,
+        "letterSpacing": "0",
+        "origin": "design-system"
+      },
+      "price-sm": {
+        "family": "mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": 500,
+        "letterSpacing": "0",
+        "origin": "design-system"
+      }
+    }
+  },
+  "spacing": {
+    "space-0": {
+      "value": "0px",
+      "origin": "design-system",
+      "usage": "Collapse gap. Use sparingly."
+    },
+    "space-1": {
+      "value": "2px",
+      "origin": "design-system",
+      "usage": "Hairline separations, icon-to-text in tight chips."
+    },
+    "space-2": {
+      "value": "4px",
+      "origin": "design-system",
+      "usage": "Inner chip padding, grid micro-gap."
+    },
+    "space-3": {
+      "value": "8px",
+      "origin": "design-system",
+      "usage": "Default icon-to-text, inline control spacing."
+    },
+    "space-4": {
+      "value": "12px",
+      "origin": "design-system",
+      "usage": "Card inner gap between related blocks."
+    },
+    "space-5": {
+      "value": "16px",
+      "origin": "design-system",
+      "usage": "Card padding (medium), row vertical rhythm."
+    },
+    "space-6": {
+      "value": "20px",
+      "origin": "design-system",
+      "usage": "Section internal padding."
+    },
+    "space-7": {
+      "value": "24px",
+      "origin": "design-system",
+      "usage": "Card padding (large), separation between modules."
+    },
+    "space-8": {
+      "value": "32px",
+      "origin": "design-system",
+      "usage": "Page section separation."
+    },
+    "space-9": {
+      "value": "48px",
+      "origin": "design-system",
+      "usage": "Page top/bottom gutter on desktop."
+    }
+  },
+  "radius": {
+    "radius-sm": {
+      "value": "6px",
+      "origin": "design-system",
+      "usage": "Chips, pills, small inputs."
+    },
+    "radius-md": {
+      "value": "10px",
+      "origin": "design-system",
+      "usage": "Buttons, PriceCard, FlightRow."
+    },
+    "radius-lg": {
+      "value": "16px",
+      "origin": "design-system",
+      "usage": "Module containers, modals."
+    },
+    "radius-full": {
+      "value": "999px",
+      "origin": "design-system",
+      "usage": "Avatars, circular icon buttons."
+    }
+  },
+  "shadow": {
+    "shadow-sm": {
+      "value": "0 1px 2px rgba(15, 23, 42, 0.06)",
+      "origin": "design-system",
+      "usage": "Resting card elevation."
+    },
+    "shadow-md": {
+      "value": "0 4px 12px rgba(15, 23, 42, 0.08)",
+      "origin": "design-system",
+      "usage": "Hovered card, dropdown menu."
+    },
+    "shadow-lg": {
+      "value": "0 12px 32px rgba(15, 23, 42, 0.14)",
+      "origin": "design-system",
+      "usage": "Modal, popover."
+    }
+  },
+  "size": {
+    "touch-min": {
+      "value": "44px",
+      "origin": "app-extension",
+      "usage": "任何可点区域的最小宽高（Android 换算 48dp 时取较大值）"
+    },
+    "button-lg": {
+      "value": "48px",
+      "origin": "design-system",
+      "usage": "主要操作按钮高度"
+    },
+    "button-md": {
+      "value": "44px",
+      "origin": "app-override",
+      "usage": "设计系统 md 为 40，低于 44pt 触控下限，App 内改为 44"
+    },
+    "button-sm": {
+      "value": "不使用",
+      "origin": "app-override",
+      "usage": "设计系统 sm 为 32，App 内不使用"
+    },
+    "field-height": {
+      "value": "52px",
+      "origin": "app-extension",
+      "usage": "输入框高度，不含标签和帮助文字"
+    },
+    "list-row-min": {
+      "value": "56px",
+      "origin": "app-extension",
+      "usage": "设置行、选择行、开关行最小高度"
+    },
+    "chip-visual": {
+      "value": "36px",
+      "origin": "app-extension",
+      "usage": "胶囊可见高度，点击区域仍为 44"
+    },
+    "toggle": {
+      "value": "52x32px",
+      "origin": "app-extension",
+      "usage": "开关可见尺寸，点击区域 52x44"
+    },
+    "nav-root": {
+      "value": "60px",
+      "origin": "app-extension",
+      "usage": "页签根页面导航高度"
+    },
+    "nav-sub": {
+      "value": "52px",
+      "origin": "app-extension",
+      "usage": "二级页面、弹出页导航高度"
+    },
+    "tab-item": {
+      "value": "52px",
+      "origin": "app-extension",
+      "usage": "底部页签高度，另加系统安全区"
+    },
+    "otp-cell": {
+      "value": "56px",
+      "origin": "app-extension",
+      "usage": "验证码格高度"
+    },
+    "calendar-cell": {
+      "value": "48px",
+      "origin": "app-extension",
+      "usage": "日历日期格高度，宽度为七等分"
+    },
+    "icon": {
+      "value": "16 / 20 / 24 / 32px",
+      "origin": "design-system",
+      "usage": "16 密集处，20 默认，24 导航与图例，32 空态"
+    },
+    "gutter": {
+      "value": "16px",
+      "origin": "app-extension",
+      "usage": "屏幕左右边距"
+    },
+    "design-frame": {
+      "value": "390x844px",
+      "origin": "app-extension",
+      "usage": "Figma 画板基准，开发需适配宽 320 至 430"
+    }
+  }
+}

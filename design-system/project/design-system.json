@@ -1,0 +1,332 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-01T00:00:00Z"
+  },
+  "title": "FlightCheck",
+  "namespace": "FlightCheck",
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18"
+    },
+    {
+      "name": "react-dom",
+      "version": "18"
+    }
+  ],
+  "sections": {},
+  "groups": [
+    "Logos",
+    "Icons"
+  ],
+  "assetGroups": {
+    "Logos": {
+      "name": "Logos",
+      "tile": "l",
+      "order": [],
+      "files": {}
+    },
+    "Icons": {
+      "name": "Icons",
+      "tile": "s",
+      "order": [
+        "alert-off.svg",
+        "alert.svg",
+        "arrow-right.svg",
+        "bag-carry.svg",
+        "bag-checked.svg",
+        "bag-overweight.svg",
+        "business.svg",
+        "calendar.svg",
+        "check.svg",
+        "chevron-down.svg",
+        "chevron-right.svg",
+        "clock.svg",
+        "close.svg",
+        "compare.svg",
+        "direct.svg",
+        "economy.svg",
+        "external.svg",
+        "favorite.svg",
+        "filter.svg",
+        "first.svg",
+        "history.svg",
+        "landing.svg",
+        "meal.svg",
+        "overnight.svg",
+        "plane.svg",
+        "price.svg",
+        "refresh.svg",
+        "search.svg",
+        "seat-select.svg",
+        "settings.svg",
+        "share.svg",
+        "source.svg",
+        "stopover.svg",
+        "swap.svg",
+        "takeoff.svg",
+        "trend-down.svg",
+        "trend-flat.svg",
+        "trend-up.svg",
+        "warning.svg",
+        "wifi.svg"
+      ],
+      "files": {
+        "alert-off.svg": {
+          "name": "alert-off.svg",
+          "blob": "2b4acd8dd2d3faebe270ce915a07a708",
+          "size": 278,
+          "type": "image/svg+xml"
+        },
+        "alert.svg": {
+          "name": "alert.svg",
+          "blob": "f775fad3c1a331fb338364cf75cf2c9e",
+          "size": 237,
+          "type": "image/svg+xml"
+        },
+        "arrow-right.svg": {
+          "name": "arrow-right.svg",
+          "blob": "ef377c548c569ce9e1e91eb5076f9679",
+          "size": 218,
+          "type": "image/svg+xml"
+        },
+        "bag-carry.svg": {
+          "name": "bag-carry.svg",
+          "blob": "8454ad0f5e1aa1f5498af486d7025692",
+          "size": 254,
+          "type": "image/svg+xml"
+        },
+        "bag-checked.svg": {
+          "name": "bag-checked.svg",
+          "blob": "088ead1eee519d8e667ad40db6b7ae32",
+          "size": 235,
+          "type": "image/svg+xml"
+        },
+        "bag-overweight.svg": {
+          "name": "bag-overweight.svg",
+          "blob": "06d2f34f65a3a436f1d04a09e905a59d",
+          "size": 264,
+          "type": "image/svg+xml"
+        },
+        "business.svg": {
+          "name": "business.svg",
+          "blob": "3a91ce21b02869a49b439f754fb53abc",
+          "size": 247,
+          "type": "image/svg+xml"
+        },
+        "calendar.svg": {
+          "name": "calendar.svg",
+          "blob": "233e507686e24ab108e7d8cb209e4edd",
+          "size": 237,
+          "type": "image/svg+xml"
+        },
+        "check.svg": {
+          "name": "check.svg",
+          "blob": "78f94f8b1a3cde66fb07fc9177c485fd",
+          "size": 215,
+          "type": "image/svg+xml"
+        },
+        "chevron-down.svg": {
+          "name": "chevron-down.svg",
+          "blob": "4a6d0168d90388ac9b7a0424733d7c88",
+          "size": 209,
+          "type": "image/svg+xml"
+        },
+        "chevron-right.svg": {
+          "name": "chevron-right.svg",
+          "blob": "481a28506a458ff12ac44d457ecaaf3f",
+          "size": 209,
+          "type": "image/svg+xml"
+        },
+        "clock.svg": {
+          "name": "clock.svg",
+          "blob": "b00d21a2b39b8f60592f0accb7495f5e",
+          "size": 243,
+          "type": "image/svg+xml"
+        },
+        "close.svg": {
+          "name": "close.svg",
+          "blob": "f0be1d5b7c5a48803c04d5f7afd582bd",
+          "size": 217,
+          "type": "image/svg+xml"
+        },
+        "compare.svg": {
+          "name": "compare.svg",
+          "blob": "781ffbff766933fd101615c610ce00dd",
+          "size": 238,
+          "type": "image/svg+xml"
+        },
+        "direct.svg": {
+          "name": "direct.svg",
+          "blob": "1646d8124043aa6a8407761e7231aace",
+          "size": 272,
+          "type": "image/svg+xml"
+        },
+        "economy.svg": {
+          "name": "economy.svg",
+          "blob": "43d327af9f47eecc8bbce421cfd404d1",
+          "size": 235,
+          "type": "image/svg+xml"
+        },
+        "external.svg": {
+          "name": "external.svg",
+          "blob": "684faecd6decf2732cfd0c33c2ef80ed",
+          "size": 230,
+          "type": "image/svg+xml"
+        },
+        "favorite.svg": {
+          "name": "favorite.svg",
+          "blob": "0675004ffde3721467689882ef397943",
+          "size": 271,
+          "type": "image/svg+xml"
+        },
+        "filter.svg": {
+          "name": "filter.svg",
+          "blob": "b1320f212a2d4924ff4cf3f31793b182",
+          "size": 220,
+          "type": "image/svg+xml"
+        },
+        "first.svg": {
+          "name": "first.svg",
+          "blob": "2b2bf801775316ac7cd05762786606fc",
+          "size": 293,
+          "type": "image/svg+xml"
+        },
+        "history.svg": {
+          "name": "history.svg",
+          "blob": "8d19c90023d1018da0924a58ba36cd4b",
+          "size": 224,
+          "type": "image/svg+xml"
+        },
+        "landing.svg": {
+          "name": "landing.svg",
+          "blob": "7989348df0746a01d73c6fc0c098cbdc",
+          "size": 301,
+          "type": "image/svg+xml"
+        },
+        "meal.svg": {
+          "name": "meal.svg",
+          "blob": "cd720f125fbfd55eda7620225547fdbc",
+          "size": 251,
+          "type": "image/svg+xml"
+        },
+        "overnight.svg": {
+          "name": "overnight.svg",
+          "blob": "a08e433d7f220c79b0b17eb164ff041f",
+          "size": 246,
+          "type": "image/svg+xml"
+        },
+        "plane.svg": {
+          "name": "plane.svg",
+          "blob": "ef9f977235464fef651f94047e887bb3",
+          "size": 316,
+          "type": "image/svg+xml"
+        },
+        "price.svg": {
+          "name": "price.svg",
+          "blob": "9326a49e37c62b00a06839ac1139af52",
+          "size": 229,
+          "type": "image/svg+xml"
+        },
+        "refresh.svg": {
+          "name": "refresh.svg",
+          "blob": "037824989d3bfb441e3544fd7c86a074",
+          "size": 269,
+          "type": "image/svg+xml"
+        },
+        "search.svg": {
+          "name": "search.svg",
+          "blob": "bc2595d5797a436448238e18aeebccac",
+          "size": 258,
+          "type": "image/svg+xml"
+        },
+        "seat-select.svg": {
+          "name": "seat-select.svg",
+          "blob": "875bbb1306698d63ede51c08721f2e8c",
+          "size": 247,
+          "type": "image/svg+xml"
+        },
+        "settings.svg": {
+          "name": "settings.svg",
+          "blob": "25bf1a02028a7ef7edad45abf1f03752",
+          "size": 291,
+          "type": "image/svg+xml"
+        },
+        "share.svg": {
+          "name": "share.svg",
+          "blob": "3b9d76f613507881e410c31dc835d060",
+          "size": 230,
+          "type": "image/svg+xml"
+        },
+        "source.svg": {
+          "name": "source.svg",
+          "blob": "05699407d13f46de6f99f1ec24ae6f32",
+          "size": 297,
+          "type": "image/svg+xml"
+        },
+        "stopover.svg": {
+          "name": "stopover.svg",
+          "blob": "367e5b0cb58873b608385bb40930419a",
+          "size": 313,
+          "type": "image/svg+xml"
+        },
+        "swap.svg": {
+          "name": "swap.svg",
+          "blob": "e143fbf2f274fd304ec403b265ce047a",
+          "size": 239,
+          "type": "image/svg+xml"
+        },
+        "takeoff.svg": {
+          "name": "takeoff.svg",
+          "blob": "ebfb4ef8f077ab2ac8e695908963a22e",
+          "size": 299,
+          "type": "image/svg+xml"
+        },
+        "trend-down.svg": {
+          "name": "trend-down.svg",
+          "blob": "fe51c750b31fefd8c53df18328d2eab7",
+          "size": 224,
+          "type": "image/svg+xml"
+        },
+        "trend-flat.svg": {
+          "name": "trend-flat.svg",
+          "blob": "5d5ebba0adf5ba183f2a5697ef8e8ed9",
+          "size": 218,
+          "type": "image/svg+xml"
+        },
+        "trend-up.svg": {
+          "name": "trend-up.svg",
+          "blob": "4c875b48228be412bb9440a4d31dd28a",
+          "size": 223,
+          "type": "image/svg+xml"
+        },
+        "warning.svg": {
+          "name": "warning.svg",
+          "blob": "92af701c46ee87213cf48da1760a71ab",
+          "size": 228,
+          "type": "image/svg+xml"
+        },
+        "wifi.svg": {
+          "name": "wifi.svg",
+          "blob": "e2c1be963fc73d21d6cab9dea4b3b9fb",
+          "size": 281,
+          "type": "image/svg+xml"
+        }
+      }
+    }
+  },
+  "blobs": {},
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "lastChange": {
+    "by": "Claude",
+    "at": "2026-12-01T12:03:27.493Z",
+    "via": "Claude Code",
+    "note": "Add icon set, React components and the licensed-logo slot; fix type styles and contrast"
+  }
+}
