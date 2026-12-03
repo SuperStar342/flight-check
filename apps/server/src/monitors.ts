@@ -98,6 +98,9 @@ interface MonitorRow {
   other_currency: string | null;
 }
 
+// The route stays shared after a monitor ends (F-01); an ended monitor shows only what was checked while it ran (M-07, D12).
+const UNTIL_END = `(m.ended_at is null or o.checked_at <= m.ended_at)`;
+
 const SELECT = `
   select m.id, m.status, m.end_reason, q.origin, q.destination,
          to_char(q.depart_date, 'YYYY-MM-DD') as depart_date,
@@ -110,11 +113,14 @@ const SELECT = `
     join query_keys q on q.id = m.query_key_id
     join conditions c on c.monitor_id = m.id and c.is_current
     left join lateral (select amount_minor, price_time, checked_at from observations o
-                        where o.query_key_id = q.id and o.kind = 'valid' order by price_time desc, id desc limit 1) lv on true
+                        where o.query_key_id = q.id and o.kind = 'valid' and ${UNTIL_END}
+                        order by price_time desc, id desc limit 1) lv on true
     left join lateral (select amount_minor, price_time from observations o
-                        where o.query_key_id = q.id and o.kind = 'valid' order by price_time desc, id desc offset 1 limit 1) pv on true
+                        where o.query_key_id = q.id and o.kind = 'valid' and ${UNTIL_END}
+                        order by price_time desc, id desc offset 1 limit 1) pv on true
     left join lateral (select amount_minor, currency from observations o
-                        where o.query_key_id = q.id and o.kind = 'currency' order by checked_at desc limit 1) lc on true`;
+                        where o.query_key_id = q.id and o.kind = 'currency' and ${UNTIL_END}
+                        order by checked_at desc limit 1) lc on true`;
 
 export class Monitors {
   private readonly pool: Pool;
@@ -149,22 +155,37 @@ export class Monitors {
   /** D1: the monitor, the latest flights, and its price history since it started. */
   async detail(accountId: string, id: string) {
     const row = await this.own(accountId, id);
-    const [offers, history] = await Promise.all([
-      this.pool.query<{ offers: Offer[]; checked_at: Date }>(`select offers, checked_at from offers where query_key_id = $1`, [row.query_key_id]),
+    const ended = row.ended_at;
+    const [offers, history, checks] = await Promise.all([
+      // Flights are a live list; an ended monitor has none to book (D12).
+      ended ? null : this.pool.query<{ offers: Offer[]; checked_at: Date }>(`select offers, checked_at from offers where query_key_id = $1`, [row.query_key_id]),
       this.pool.query<{ amount_minor: string; price_time: Date }>(
         `select amount_minor, price_time from observations
-          where query_key_id = $1 and kind = 'valid' and price_time >= $2
+          where query_key_id = $1 and kind = 'valid' and price_time >= $2 and ($3::timestamptz is null or checked_at <= $3)
           order by price_time limit 500`,
-        [row.query_key_id, row.created_at],
+        [row.query_key_id, row.created_at, ended],
       ),
+      ended
+        ? this.pool.query<{ n: string }>(`select count(*) as n from observations where query_key_id = $1 and checked_at >= $2 and checked_at <= $3`, [
+            row.query_key_id,
+            row.created_at,
+            ended,
+          ])
+        : null,
     ]);
     const points = history.rows.map((h) => ({ priceTime: h.price_time.toISOString(), amountMinor: Number(h.amount_minor) }));
     const amounts = points.map((p) => p.amountMinor);
-    const span = points.length ? this.now() - Date.parse(points[0]?.priceTime ?? '') : 0;
+    const span = points.length ? (ended?.getTime() ?? this.now()) - Date.parse(points[0]?.priceTime ?? '') : 0;
+    const offerRow = offers?.rows[0];
     return {
       monitor: this.view(row),
-      offers: offers.rows[0] ? { checkedAt: offers.rows[0].checked_at.toISOString(), list: [...offers.rows[0].offers].sort((a, b) => a.amountMinor - b.amountMinor) } : null,
+      offers: offerRow ? { checkedAt: offerRow.checked_at.toISOString(), list: [...offerRow.offers].sort((a, b) => a.amountMinor - b.amountMinor) } : null,
       history: points,
+      // D12: days started, every check made while it ran (failures included); alerts come with M4, so null means "not counted yet".
+      summary:
+        ended && checks
+          ? { days: Math.max(1, Math.ceil((ended.getTime() - row.created_at.getTime()) / 86_400_000)), checks: Number(checks.rows[0]?.n ?? 0), alerts: null }
+          : null,
       stats: amounts.length
         ? {
             low: Math.min(...amounts),
@@ -193,6 +214,13 @@ export class Monitors {
       if (action === 'resume') await this.pool.query(`update query_keys set next_check_at = $2 where id = $1`, [row.query_key_id, new Date(nowMs)]);
     }
     return this.view(await this.own(accountId, id));
+  }
+
+  /** MS-13: only an ended monitor's record can be deleted; its conditions go with it. Shared prices hold no user data and stay (F-01). */
+  async remove(accountId: string, id: string): Promise<void> {
+    const row = await this.own(accountId, id);
+    if (row.status !== 'ended') throw new HttpError(409, 'monitor_state');
+    await this.pool.query(`delete from monitors where id = $1 and account_id = $2 and status = 'ended'`, [id, accountId]);
   }
 
   /** F-09: manual refreshes at most every P-REFRESH-MIN; automatic ones only for prices older than P-BOOK-FRESH. */

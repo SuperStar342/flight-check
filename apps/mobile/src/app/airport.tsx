@@ -1,5 +1,6 @@
 // C2–C6 机场搜索。选中后写回草稿并返回 C1。
 import { space, t } from '@flightcheck/design';
+import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -16,6 +17,7 @@ import { ApiError, errorNumber } from '@/lib/api';
 import { draftStore } from '@/lib/draft';
 import { formatOffset } from '@/lib/format';
 import { recentAirports, rememberAirport, useAirportSearch, type Airport } from '@/lib/monitors';
+import { refetchFresh, useSkeletonLimit } from '@/lib/skeleton';
 
 function AirportRows({ airports, onPick }: { airports: readonly Airport[]; onPick: (a: Airport) => void }) {
   return (
@@ -35,6 +37,7 @@ function AirportRows({ airports, onPick }: { airports: readonly Airport[]; onPic
 
 export default function AirportSearch() {
   const router = useRouter();
+  const client = useQueryClient();
   const { field } = useLocalSearchParams<{ field?: string }>();
   const target = field === 'to' ? 'to' : 'from';
   const [text, setText] = useState('');
@@ -49,6 +52,7 @@ export default function AirportSearch() {
   };
 
   const offline = query.error instanceof ApiError && query.error.unanswered;
+  const slow = useSkeletonLimit(searchable && !query.isError && (query.isPending || !settled), text.trim());
   let body;
   if (!searchable) {
     body = recent.length ? (
@@ -59,6 +63,21 @@ export default function AirportSearch() {
         <AirportRows airports={recent} onPick={pick} />
       </View>
     ) : null;
+  } else if (slow.overdue) {
+    body = (
+      <StateBlock
+        icon="warning"
+        title={t('c6.title')}
+        body={t('c6.body', { errorCode: errorNumber('AP', null) })}
+        primary={{
+          label: t('common.retry'),
+          onPress: () => {
+            slow.restart();
+            void refetchFresh(client, ['airports'], query.refetch);
+          },
+        }}
+      />
+    );
   } else if (query.isPending || !settled) {
     body = (
       <View style={{ gap: space[3] }} role="status" aria-label={t('c3.loading')}>

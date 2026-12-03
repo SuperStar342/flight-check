@@ -43,7 +43,7 @@ export function buildApp({ config, pool, now = Date.now, logger = false, airport
     if (origin && config.devOrigins.includes(origin)) {
       reply.header('access-control-allow-origin', origin);
       reply.header('access-control-allow-headers', 'authorization, content-type, idempotency-key');
-      reply.header('access-control-allow-methods', 'GET, POST, OPTIONS');
+      reply.header('access-control-allow-methods', 'GET, POST, DELETE, OPTIONS');
       reply.header('vary', 'origin');
       if (request.method === 'OPTIONS') return reply.code(204).send();
     }
@@ -110,6 +110,12 @@ export function buildApp({ config, pool, now = Date.now, logger = false, airport
   app.get<{ Params: { id: string } }>('/v1/monitors/:id', async (request) => {
     const identity = await identify(pool, request.headers.authorization);
     return monitors.detail(identity.accountId, request.params.id);
+  });
+
+  app.delete<{ Params: { id: string } }>('/v1/monitors/:id', async (request, reply) => {
+    const identity = await identify(pool, request.headers.authorization);
+    await monitors.remove(identity.accountId, request.params.id);
+    return reply.code(204).send();
   });
 
   for (const action of ['pause', 'resume', 'end'] as const) {

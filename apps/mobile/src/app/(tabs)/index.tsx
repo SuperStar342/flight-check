@@ -1,5 +1,6 @@
 // B1 列表、B2 加载、B3 空、B4 失败、B5 过期、B8 抓取失败与暂停、B9 已结束。
 import { space, t } from '@flightcheck/design';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -16,9 +17,11 @@ import { errorNumber } from '@/lib/api';
 import { cardProps } from '@/lib/cards';
 import { relTime } from '@/lib/format';
 import { isPriceStale, useMonitors } from '@/lib/monitors';
+import { refetchFresh, useSkeletonLimit } from '@/lib/skeleton';
 
 export default function Monitors() {
   const router = useRouter();
+  const client = useQueryClient();
   const { session, query } = useMonitors();
   const [tab, setTab] = useState<'open' | 'ended'>('open');
   const now = query.dataUpdatedAt;
@@ -26,15 +29,21 @@ export default function Monitors() {
     <NavBar kind="root" title={t('b.nav')} {...(query.data?.monitors.length ? { action: { icon: 'refresh', label: t('b5.banner.action'), onPress: () => void query.refetch() } } : {})} />
   );
   const add = <Button label={t('b.add')} icon="plus" onPress={() => router.push('/create')} />;
+  const failed = session.isError || query.isError;
+  const slow = useSkeletonLimit(!failed && !query.data);
 
-  if (session.isError || query.isError) {
+  if (failed || slow.overdue) {
+    const retry = () => {
+      slow.restart();
+      void (session.isError || !session.data ? refetchFresh(client, ['session'], session.refetch) : refetchFresh(client, ['monitors'], query.refetch));
+    };
     return (
       <Screen header={header} center bottomInset={false}>
         <StateBlock
           icon="warning"
           title={t('b4.title')}
           body={t('b4.body', { errorCode: errorNumber('HM', session.error ?? query.error) })}
-          primary={{ label: t('b4.retry'), onPress: () => void (session.isError ? session.refetch() : query.refetch()) }}
+          primary={{ label: t('b4.retry'), onPress: retry }}
         />
       </Screen>
     );

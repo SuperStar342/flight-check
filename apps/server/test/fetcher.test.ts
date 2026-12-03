@@ -211,6 +211,32 @@ describe('monitor API with prices (B1, D1, MS-05 to MS-12, F-09)', () => {
     for (const a of ['pause', 'resume', 'end']) expect(await status(a)).toBe('monitor_ended');
   });
 
+  it('freezes an ended monitor at its end, sums it up, and deletes only ended records (D12, MS-13)', async () => {
+    const { f } = fetcher(scenarios.drop);
+    const auth = await account();
+    const id = await monitor(auth);
+    await monitor(await account()); // someone else keeps the route alive
+    await f.tick();
+    clock += 6 * HOUR;
+    await f.tick();
+    const del = () => app.inject({ method: 'DELETE', url: `/v1/monitors/${id}`, headers: { authorization: auth } });
+    expect((await del()).json()).toEqual({ error: { code: 'monitor_state' } });
+    clock += 2 * HOUR;
+    await post(auth, `/v1/monitors/${id}/end`);
+    clock += 4 * HOUR;
+    await f.tick(); // the route goes on for the other account
+    type Detail = { monitor: { price: { amountMinor: number } }; history: unknown[]; offers: unknown; summary: unknown };
+    const d = (await get(auth, `/v1/monitors/${id}`)).json<Detail>();
+    expect(d.monitor.price.amountMinor).toBe(238000);
+    expect(d.history).toHaveLength(2);
+    expect(d.offers).toBeNull();
+    expect(d.summary).toEqual({ days: 1, checks: 2, alerts: null });
+    expect((await del()).statusCode).toBe(204);
+    expect((await get(auth, `/v1/monitors/${id}`)).statusCode).toBe(404);
+    expect((await del()).statusCode).toBe(404);
+    expect((await db.pool.query('select count(*)::int as n from observations')).rows[0]).toEqual({ n: 3 }); // shared prices stay
+  });
+
   it('limits refreshes (F-09)', async () => {
     const { f } = fetcher(scenarios.flat);
     const auth = await account();

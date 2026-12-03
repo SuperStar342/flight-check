@@ -42,11 +42,13 @@ const detail = (m: ReturnType<typeof monitor>, history = 3) => ({
   offers: { checkedAt: iso(20 * 60_000), list: [offer(142100, leg('云岚航空', 'YUN-218', '10:45', '14:20')), offer(147400, leg('沧海航空', 'CANG-506', '13:20', '17:05')), offer(157200, leg('栖木航空', 'QIMU-73', '22:10', '06:35', 1))] },
   history: Array.from({ length: history }, (_, i) => ({ priceTime: iso((history - i) * 6 * HOUR), amountMinor: 152000 - i * 5000 })),
   stats: history ? { low: 142000, median: 147000, high: 152000, window: 'all' } : null,
+  summary: null as null | { days: number; checks: number; alerts: number | null },
 });
 
 interface Call { method: string; path: string; body: unknown }
 
-async function mockApi(page: Page, reply: (c: Call) => { status: number; json: unknown } | undefined): Promise<Call[]> {
+/** `json: undefined` answers with no body (204); `'hang'` never answers. */
+async function mockApi(page: Page, reply: (c: Call) => { status: number; json: unknown } | 'hang' | undefined): Promise<Call[]> {
   const calls: Call[] = [];
   await page.route(`${API}/**`, async (route: Route) => {
     const request = route.request();
@@ -55,7 +57,9 @@ async function mockApi(page: Page, reply: (c: Call) => { status: number; json: u
     const call = { method: request.method(), path: new URL(request.url()).pathname, body: request.postDataJSON() as unknown };
     calls.push(call);
     const r = call.path === '/v1/me' ? { status: 200, json: { accountId: 'a-1', kind: 'anonymous' } } : reply(call);
+    if (r === 'hang') return;
     if (!r) return route.abort('internetdisconnected');
+    if (r.json === undefined) return route.fulfill({ status: r.status, headers: cors });
     return route.fulfill({ status: r.status, headers: cors, json: r.json });
   });
   return calls;
@@ -188,10 +192,55 @@ test('ending asks first, then ends (D18, MS-08); refresh too soon says when (F-0
   await expect(visible(page, '监测已结束')).toBeVisible();
 });
 
+test('an ended monitor sums up, starts again from its route, and deletes after asking (D12, MS-13)', async ({ page }) => {
+  const ended = monitor({ status: 'ended', endReason: 'user', endedAt: iso(HOUR) });
+  const calls = await mockApi(page, (c) => {
+    if (c.method === 'DELETE') return { status: 204, json: undefined };
+    if (c.path === '/v1/monitors') return list();
+    return { status: 200, json: { ...detail(ended), offers: null, summary: { days: 3, checks: 12, alerts: null } } };
+  });
+  await ready(page);
+  await page.goto('/monitor/m-1');
+  await expect(visible(page, '监测 3 天，抓取 12 次。')).toBeVisible();
+  await expect(page.getByText('当前可售航班')).toHaveCount(0);
+
+  await page.getByRole('button', { name: '按此航线新建监测' }).click();
+  await expect(page).toHaveURL(/\/create$/);
+  await expect(visible(page, /PEK/)).toBeVisible();
+  await expect(visible(page, /ICN/)).toBeVisible();
+  const draft = await page.evaluate(() => JSON.parse(localStorage.getItem('monitor.draft') ?? 'null') as Record<string, unknown> | null);
+  expect(draft).toMatchObject({ departDate: '2027-01-20', condition: 'target', target: '1400', cabin: 'economy', adults: 1 });
+
+  await page.goto('/monitor/m-1');
+  await page.getByRole('button', { name: '删除记录' }).click();
+  await expect(visible(page, '删除这条记录？')).toBeVisible();
+  expect(calls.filter((c) => c.method === 'DELETE')).toEqual([]);
+  await page.getByRole('button', { name: '删除记录' }).last().click();
+  await expect(page).toHaveURL(/\/$/);
+  expect(calls.filter((c) => c.method === 'DELETE').map((c) => c.path)).toEqual(['/v1/monitors/m-1']);
+});
+
+test('a skeleton gives way to the error state after 10 seconds, and retry tries again (P-SKELETON)', async ({ page }) => {
+  await page.clock.install();
+  let answer = false;
+  const calls = await mockApi(page, (c) => (c.path === '/v1/monitors' && answer ? list(monitor()) : c.path === '/v1/monitors' ? 'hang' : { status: 200, json: detail(monitor()) }));
+  await ready(page);
+  await page.goto('/');
+  await expect(visible(page, '正在加载监测…')).toBeVisible();
+  await page.clock.fastForward(9_000);
+  await expect(visible(page, '正在加载监测…')).toBeVisible();
+  await page.clock.fastForward(1_500);
+  await expect(visible(page, '监测列表没有加载出来')).toBeVisible();
+  answer = true;
+  await page.getByRole('button', { name: '重新加载' }).click();
+  await expect(visible(page, '¥1,421')).toBeVisible();
+  expect(calls.filter((c) => c.path === '/v1/monitors').length).toBe(2);
+});
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`M3 screens pass the visual checks in ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
-    let d = detail(monitor());
+    let d: unknown = detail(monitor());
     await mockApi(page, (c) => {
       if (c.path === '/v1/monitors') return list(monitor(), monitor({ id: 'm-3', health: { state: 'failing', failures: 3, lastCheckedAt: iso(60_000), nextCheckAt: null } }));
       if (c.path.endsWith('/refresh')) return { status: 200, json: { scheduled: false } };
@@ -217,5 +266,10 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.goto('/monitor/m-1');
     await page.getByRole('button', { name: '恢复监测' }).waitFor();
     await check('D11');
+    d = { ...detail(monitor({ status: 'ended', endReason: 'expired', endedAt: iso(HOUR) })), offers: null, summary: { days: 3, checks: 12, alerts: null } };
+    await page.goto('/monitor/m-1');
+    await page.getByRole('button', { name: '删除记录' }).click();
+    await visible(page, '删除这条记录？').waitFor();
+    await check('D12');
   });
 }

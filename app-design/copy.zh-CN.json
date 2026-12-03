@@ -933,6 +933,10 @@
       "text": "监测 {days} 天，抓取 {n} 次，发出提醒 {m} 次。",
       "figma": "same"
     },
+    "d12.summary.noAlerts": {
+      "text": "监测 {days} 天，抓取 {n} 次。",
+      "figma": "new"
+    },
     "d12.again": {
       "text": "按此航线新建监测",
       "figma": "same"
@@ -940,6 +944,14 @@
     "d12.delete": {
       "text": "删除记录",
       "figma": "same"
+    },
+    "d12.delete.title": {
+      "text": "删除这条记录？",
+      "figma": "new"
+    },
+    "d12.delete.body": {
+      "text": "价格走势和提醒条件会一起删除，不能恢复。",
+      "figma": "new"
     },
     "d13.banner.title": {
       "text": "本次报价币种不同，未参与比较",

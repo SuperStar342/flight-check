@@ -1,4 +1,5 @@
-// D 组详情：D1 默认、D2 加载、D3 历史为空、D4 过期、D5 抓取失败、D6 加载失败、D9 无报价、D11 已暂停、D12 已结束、D13 币种不一致、D18 结束确认。
+// D 组详情：D1 默认、D2 加载（超过 P-SKELETON 转 D6）、D3 历史为空、D4 过期、D5 抓取失败、D6 加载失败、D9 无报价、D11 已暂停、
+// D12 已结束（汇总、再建、删除记录 MS-13）、D13 币种不一致、D18 结束确认。
 // 去预订（D14–D17）在 M4 和跳转规则一起做。
 import { radius, space, t } from '@flightcheck/design';
 import { DEFAULT_FETCH_PARAMS, formatPercent, priceDelta } from '@flightcheck/domain';
@@ -23,7 +24,9 @@ import { TrendBadge } from '@/components/TrendBadge';
 import { Txt } from '@/components/Txt';
 import { errorNumber } from '@/lib/api';
 import { absTime, cabinName, conditionNote, formatDay, price, relTime } from '@/lib/format';
-import { isPriceStale, monitorAction, refreshMonitor, useMonitor, type MonitorDetail } from '@/lib/monitors';
+import { draftStore } from '@/lib/draft';
+import { deleteMonitor, isPriceStale, monitorAction, refreshMonitor, useMonitor, type MonitorDetail } from '@/lib/monitors';
+import { refetchFresh, useSkeletonLimit } from '@/lib/skeleton';
 import { useTheme } from '@/theme/theme';
 
 const DAY = 86_400_000;
@@ -96,6 +99,7 @@ export default function MonitorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session, query } = useMonitor(id);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const autoRefreshed = useRef(false);
@@ -135,6 +139,40 @@ export default function MonitorScreen() {
     }
   };
 
+  const remove = async () => {
+    if (!token) return;
+    setBusy(true);
+    try {
+      await deleteMonitor(token, id);
+      leave();
+      client.removeQueries({ queryKey: ['monitor', id] });
+      void client.invalidateQueries({ queryKey: ['monitors'] });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // M-07: watching again is a new monitor; start C1 from this one's route and condition.
+  const again = (m: MonitorDetail['monitor']) => {
+    const keepDates = m.endReason !== 'expired';
+    draftStore.update({
+      trip: m.query.returnDate ? 'round' : 'oneway',
+      from: m.origin,
+      to: m.destination,
+      departDate: keepDates ? m.query.departDate : null,
+      returnDate: keepDates ? m.query.returnDate : null,
+      cabin: m.query.cabin,
+      adults: m.query.adults,
+      condition: m.condition.type,
+      ...(m.condition.type === 'target' ? { target: String(m.condition.targetMinor / 100) } : {}),
+      ...(m.condition.type === 'drop' ? { drop: String(m.condition.dropPercent) } : {}),
+    });
+    router.push('/create');
+  };
+
+  const failed = query.isError || session.isError;
+  const slow = useSkeletonLimit(!failed && !query.data);
+
   const header = (
     <NavBar
       kind="back"
@@ -144,14 +182,18 @@ export default function MonitorScreen() {
     />
   );
 
-  if (query.isError || session.isError) {
+  if (failed || slow.overdue) {
+    const retry = () => {
+      slow.restart();
+      void (session.isError || !session.data ? refetchFresh(client, ['session'], session.refetch) : refetchFresh(client, ['monitor', id], query.refetch));
+    };
     return (
       <Screen header={header} center>
         <StateBlock
           icon="warning"
           title={t('d6.title')}
           body={t('d6.body', { errorCode: errorNumber('DT', query.error ?? session.error) })}
-          primary={{ label: t('common.retry'), onPress: () => void query.refetch() }}
+          primary={{ label: t('common.retry'), onPress: retry }}
           secondary={{ label: t('d6.back'), onPress: () => router.replace('/') }}
         />
       </Screen>
@@ -305,6 +347,13 @@ export default function MonitorScreen() {
 
       <View style={{ gap: space[3] }}>
         <Txt variant="heading">{t('d.manage')}</Txt>
+        {detail.summary ? (
+          <Txt color="ink-700">
+            {detail.summary.alerts === null
+              ? t('d12.summary.noAlerts', { days: detail.summary.days, n: detail.summary.checks })
+              : t('d12.summary', { days: detail.summary.days, n: detail.summary.checks, m: detail.summary.alerts })}
+          </Txt>
+        ) : null}
         <Group>
           <ListRow icon="alert" title={t('d.manage.cond')} sub={conditionNote(m.condition, cur)} />
           <ListRow icon="calendar" title={t('d.manage.expiry')} value={formatDay(m.query.departDate)} sub={t('d.manage.expiry.sub', { city: m.origin.city })} />
@@ -318,6 +367,16 @@ export default function MonitorScreen() {
             <Txt color="ink-700">{t('d18.body')}</Txt>
             <Button variant="dangerFill" label={t('d.manage.end')} busy={busy} onPress={() => void act('end')} />
             <Button variant="ghost" label={t('common.cancel')} onPress={() => setConfirmEnd(false)} />
+          </View>
+        ) : null}
+        {m.status === 'ended' ? <Button icon="plus" label={t('d12.again')} onPress={() => again(m)} /> : null}
+        {m.status === 'ended' && !confirmDelete ? <Button variant="danger" label={t('d12.delete')} onPress={() => setConfirmDelete(true)} /> : null}
+        {confirmDelete ? (
+          <View style={{ gap: space[3], padding: space[4], borderRadius: radius.md, borderWidth: 1, borderColor: c.danger }}>
+            <Txt variant="body-strong">{t('d12.delete.title')}</Txt>
+            <Txt color="ink-700">{t('d12.delete.body')}</Txt>
+            <Button variant="dangerFill" label={t('d12.delete')} busy={busy} onPress={() => void remove()} />
+            <Button variant="ghost" label={t('common.cancel')} onPress={() => setConfirmDelete(false)} />
           </View>
         ) : null}
       </View>

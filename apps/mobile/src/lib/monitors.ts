@@ -39,6 +39,8 @@ export interface MonitorDetail {
   readonly offers: { readonly checkedAt: string; readonly list: readonly Offer[] } | null;
   readonly history: readonly { readonly priceTime: string; readonly amountMinor: number }[];
   readonly stats: { readonly low: number; readonly median: number; readonly high: number; readonly window: '30d' | 'all' } | null;
+  /** D12, ended monitors only. `alerts` is null until alerts exist (M4). */
+  readonly summary: { readonly days: number; readonly checks: number; readonly alerts: number | null } | null;
 }
 
 /** F-07: computed when shown, never stored. */
@@ -57,6 +59,11 @@ export function useMonitor(id: string) {
 
 export async function monitorAction(token: string, id: string, action: 'pause' | 'resume' | 'end'): Promise<Monitor> {
   return (await api<{ monitor: Monitor }>(`/v1/monitors/${encodeURIComponent(id)}/${action}`, { method: 'POST', token, body: {} })).monitor;
+}
+
+/** MS-13: deletes an ended monitor's record. */
+export async function deleteMonitor(token: string, id: string): Promise<void> {
+  await api<null>(`/v1/monitors/${encodeURIComponent(id)}`, { method: 'DELETE', token });
 }
 
 export type RefreshOutcome = { kind: 'scheduled' } | { kind: 'fresh' } | { kind: 'tooSoon'; retryAt: number };
