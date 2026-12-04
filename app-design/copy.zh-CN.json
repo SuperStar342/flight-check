@@ -605,6 +605,14 @@
       "text": "查看已有监测",
       "figma": "same"
     },
+    "c9.failed": {
+      "text": "没有改成功，已有监测的条件不变",
+      "figma": "new"
+    },
+    "c9.saving": {
+      "text": "正在改条件…",
+      "figma": "new"
+    },
     "c10.title": {
       "text": "正在查询第一次价格",
       "figma": "same"
@@ -1065,6 +1073,18 @@
       "text": "价格回升再降到会再次提醒，同一条件 24 小时内最多一次；比上次提醒再低 3% 时随时提醒。",
       "figma": "R-03"
     },
+    "d19.saved": {
+      "text": "已改为新条件，之后按新条件提醒",
+      "figma": "new"
+    },
+    "d19.noBase": {
+      "text": "还没有起始价，第一次查到价格后按它计算。",
+      "figma": "new"
+    },
+    "d19.failed": {
+      "text": "没有保存成功，原来的条件不变",
+      "figma": "new"
+    },
     "e.nav": {
       "text": "提醒",
       "figma": "same"
@@ -1105,6 +1125,14 @@
       "text": "已 24 小时没有抓到价格",
       "figma": "same"
     },
+    "e.dir.lower": {
+      "text": "低",
+      "figma": "new"
+    },
+    "e.dir.higher": {
+      "text": "高",
+      "figma": "new"
+    },
     "e.time": {
       "text": "{absTime} · {tz}",
       "figma": "R-17"
@@ -1124,6 +1152,10 @@
     "e.merged.sub": {
       "text": "{route} · 最近 24 小时，价格未再创新低",
       "figma": "same"
+    },
+    "e.merged.a11y": {
+      "text": "{n} 次没有再提醒的变动，查看原因",
+      "figma": "new"
     },
     "e.loading": {
       "text": "正在加载提醒…",
@@ -1193,6 +1225,14 @@
       "text": "查看航线详情",
       "figma": "same"
     },
+    "e7.missing": {
+      "text": "这条提醒已经不在了，可能所在的监测已删除。",
+      "figma": "new"
+    },
+    "e7.loadFailed": {
+      "text": "现在的价格没有取到，提醒时的价格仍然有效。",
+      "figma": "new"
+    },
     "e8.title": {
       "text": "为什么没有再提醒",
       "figma": "same"
@@ -1209,6 +1249,10 @@
       "text": "只低 {pct}，未达到再低 3% 的要求",
       "figma": "same"
     },
+    "e8.reason.higher": {
+      "text": "比上次提醒高 {pct}，仍满足条件，不算回升",
+      "figma": "new"
+    },
     "e8.reason.cooldown": {
       "text": "距上次提醒不足 24 小时",
       "figma": "R-03"
@@ -1216,6 +1260,10 @@
     "e8.rule": {
       "text": "再次提醒的条件：价格回升再降到（24 小时内最多一次），或比上次提醒再低 3%。",
       "figma": "R-03"
+    },
+    "e8.empty": {
+      "text": "这段时间的变动记录已经不在了。",
+      "figma": "new"
     },
     "push.target.title": {
       "text": "{fromCity} → {toCity} 降到 {price}",
@@ -1231,6 +1279,10 @@
     },
     "push.any.body": {
       "text": "{date} 出发，每人含税，比上次提醒{dir} {pct}。{absTime} 的价格，来源：{source}",
+      "figma": "new"
+    },
+    "push.any.title": {
+      "text": "{fromCity} → {toCity} 价格变为 {price}",
       "figma": "new"
     },
     "push.available.title": {
@@ -1392,6 +1444,18 @@
     "f7.quiet.range": {
       "text": "时段",
       "figma": "same"
+    },
+    "f7.quiet.start": {
+      "text": "开始",
+      "figma": "new"
+    },
+    "f7.quiet.end": {
+      "text": "结束",
+      "figma": "new"
+    },
+    "f7.quiet.same": {
+      "text": "开始和结束不能是同一时间",
+      "figma": "new"
     },
     "f7.rule": {
       "text": "价格回升再降到会再次提醒，同一条件 24 小时内最多一次；比上次提醒再低 3% 时随时提醒。",

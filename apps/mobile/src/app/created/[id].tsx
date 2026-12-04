@@ -1,8 +1,12 @@
-// C10 首次查询中 → C15 已开始（拿到第一次价格）/ C11 暂无报价。
+// C10 首次查询中 → C15 已开始（拿到第一次价格）/ C11 暂无报价；C16 成功但通知被拒。
+// C15 显示了第一次价格，就告诉服务端，已经达标的那条提醒不再推送（A-12）。
 import { space, t } from '@flightcheck/design';
 import { DEFAULT_FETCH_PARAMS } from '@flightcheck/domain';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useRef } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { NotifyBanner } from '@/components/NotifyBanner';
+import { api } from '@/lib/api';
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
 import { MonitorCard } from '@/components/MonitorCard';
@@ -21,7 +25,7 @@ export default function Created() {
   const { c } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   // C10 asks every 3 s until the first price or "no offers" is in; C15 and C11 then stay put.
-  const { query } = useMonitors({
+  const { session, query } = useMonitors({
     ms: 3_000,
     until: (list) => {
       const m = list.monitors.find((x) => x.id === id);
@@ -31,6 +35,16 @@ export default function Created() {
   const monitor = query.data?.monitors.find((m) => m.id === id);
   const route = monitor ? `${monitor.origin.city} → ${monitor.destination.city}` : '';
   const toList = () => router.replace('/');
+  const seen = useRef(false);
+  const token = session.data?.token;
+  const priced = monitor?.price !== undefined && monitor.price !== null;
+  useEffect(() => {
+    if (!priced || !token || seen.current) return;
+    seen.current = true;
+    api(`/v1/monitors/${encodeURIComponent(id)}/first-seen`, { method: 'POST', token, body: {} }).catch(() => {
+      seen.current = false;
+    });
+  }, [priced, token, id]);
 
   if (monitor?.price) {
     const cond = monitor.condition;
@@ -49,6 +63,7 @@ export default function Created() {
           <Txt variant="display-md">{t('c15.title')}</Txt>
           <Txt color="ink-700">{t('c15.body', { interval: `${DEFAULT_FETCH_PARAMS.intervalMs / 3_600_000} 小时` })}</Txt>
         </View>
+        <NotifyBanner title={t('c16.banner.title')} body={t('c16.banner.body')} />
         {reached ? <Banner kind="info" icon="alert" title={t('c15.reached')} /> : null}
         <MonitorCard {...cardProps(monitor, query.dataUpdatedAt, () => router.replace({ pathname: '/monitor/[id]', params: { id: monitor.id } }))} />
       </Screen>

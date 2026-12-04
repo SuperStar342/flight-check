@@ -8,6 +8,7 @@ import { NavBar } from '@/components/NavBar';
 import { Screen } from '@/components/Screen';
 import { StepDots } from '@/components/StepDots';
 import { Txt } from '@/components/Txt';
+import { useNotifyPermission } from '@/lib/alerts';
 import { useOnboarding } from '@/lib/onboarding';
 
 const ITEMS: { icon: IconName; key: 'item1' | 'item2' | 'item3' }[] = [
@@ -19,6 +20,9 @@ const ITEMS: { icon: IconName; key: 'item1' | 'item2' | 'item3' }[] = [
 export default function SourceNotice() {
   const router = useRouter();
   const { finish } = useOnboarding();
+  // A3 only when the system can still show its permission dialog.
+  const canAsk = useNotifyPermission().data?.canAsk === true;
+  const steps = canAsk ? 3 : 2;
   return (
     <Screen
       gap={space[7]}
@@ -29,8 +33,8 @@ export default function SourceNotice() {
       }
       footer={
         <>
-          <StepDots count={2} index={1} />
-          <Button label={t('a2.next')} onPress={finish} />
+          <StepDots count={steps} index={1} />
+          <Button label={t('a2.next')} onPress={() => (canAsk ? router.push('/onboarding/notify') : finish())} />
         </>
       }
     >

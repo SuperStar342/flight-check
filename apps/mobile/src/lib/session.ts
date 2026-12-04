@@ -9,6 +9,7 @@ import { secrets } from './secrets';
 
 const TOKEN = 'session.token';
 const INSTALLED = 'install.marker';
+const ACCOUNT = 'session.account';
 
 export interface Session {
   readonly token: string;
@@ -37,8 +38,13 @@ async function loadSession(): Promise<Session> {
   const token = await secrets.get(TOKEN);
   if (token !== null) {
     try {
-      return { token, ...(await api<Omit<Session, 'token'>>('/v1/me', { token })) };
+      const me = await api<Omit<Session, 'token'>>('/v1/me', { token });
+      prefs.set(ACCOUNT, JSON.stringify(me));
+      return { token, ...me };
     } catch (error) {
+      // 没有网络时用上次确认过的账号，离线也能显示缓存（B6、D7、E5）。
+      const known = prefs.get(ACCOUNT);
+      if (error instanceof ApiError && error.unanswered && known !== null) return { token, ...(JSON.parse(known) as Omit<Session, 'token'>) };
       // 只有服务端明确说会话已结束才换新账号；其他失败保留令牌，避免误丢监测。
       if (!(error instanceof ApiError) || error.code !== 'session_ended') throw error;
       await secrets.remove(TOKEN);
@@ -46,6 +52,7 @@ async function loadSession(): Promise<Session> {
   }
   const created = await api<Session>('/v1/sessions/anonymous', { method: 'POST', body: device() });
   await secrets.set(TOKEN, created.token);
+  prefs.set(ACCOUNT, JSON.stringify({ accountId: created.accountId, kind: created.kind }));
   return created;
 }
 

@@ -14,8 +14,8 @@ export interface AlertItemProps {
   from: string;
   to: string;
   body: string;
-  /** 提醒时的价格。 */
-  price: string;
+  /** 提醒时的价格；到期、连续失败这类提醒没有价格。 */
+  price?: string;
   /** 不显示徽标时省略。 */
   delta?: number | null;
   time: string;
@@ -37,9 +37,10 @@ export function AlertItem({ unread, icon, title, from, to, body, price, delta, t
   ];
   return (
     <Touch
-      role="button"
+      role={onPress ? 'button' : 'group'}
       aria-label={label.filter(Boolean).join('，')}
       onPress={onPress}
+      disabled={!onPress}
       pressedStyle={{ borderColor: c['border-control'] }}
       style={{
         flexDirection: 'row',
@@ -72,9 +73,11 @@ export function AlertItem({ unread, icon, title, from, to, body, price, delta, t
         </Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space[3] }}>
           {delta === undefined ? null : <TrendBadge delta={delta} />}
-          <Txt variant="price-lg" align="right" style={{ marginLeft: 'auto' }}>
-            {price}
-          </Txt>
+          {price ? (
+            <Txt variant="price-lg" align="right" style={{ marginLeft: 'auto' }}>
+              {price}
+            </Txt>
+          ) : null}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] }}>
           <Txt variant="caption" color="ink-500" style={{ flex: 1 }}>

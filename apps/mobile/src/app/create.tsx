@@ -1,6 +1,6 @@
 // C1 新建监测，以及 C8 校验错误、C9 重复、C12 已满、C13 无网络、C14 提交失败。
 import { radius, sizes, space, t } from '@flightcheck/design';
-import { CABINS, CONDITION_TYPES, DEFAULT_MONITOR_PARAMS, minorDigits, money, type ConditionInput } from '@flightcheck/domain';
+import { CABINS, CONDITION_TYPES, type ConditionInput } from '@flightcheck/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -17,9 +17,12 @@ import { Screen } from '@/components/Screen';
 import { Touch } from '@/components/Touch';
 import { Txt } from '@/components/Txt';
 import { errorNumber, type ApiError } from '@/lib/api';
+import { conditionShort, parseDrop, parseTarget as parseTargetIn, sameCondition } from '@/lib/condition';
 import { draftStore, hasContent, useDraft, type Draft } from '@/lib/draft';
 import { cabinName, formatDay } from '@/lib/format';
-import { newSubmitKey, submitMonitor, type MonitorRequest } from '@/lib/monitors';
+import { changeCondition, newSubmitKey, submitMonitor, useMonitors, type MonitorRequest } from '@/lib/monitors';
+import { cardProps } from '@/lib/cards';
+import { MonitorCard } from '@/components/MonitorCard';
 import { useSession } from '@/lib/session';
 import { useTheme } from '@/theme/theme';
 
@@ -50,14 +53,7 @@ const PROBLEM_FIELD: Record<string, [FieldName, string]> = {
   drop_invalid: ['drop', 'c8.drop'],
 };
 
-function parseTarget(text: string): number | null {
-  const s = text.trim();
-  const digits = minorDigits(CURRENCY);
-  const pattern = digits ? new RegExp(`^\\d+(\\.\\d{1,${digits}})?$`) : /^\d+$/;
-  if (!pattern.test(s)) return null;
-  const { minor } = money(Number(s), CURRENCY);
-  return minor > 0 ? minor : null;
-}
+const parseTarget = (text: string) => parseTargetIn(text, CURRENCY);
 
 /** C8: what can be checked before asking the server. */
 function check(d: Draft): Partial<Record<FieldName, string>> {
@@ -68,8 +64,7 @@ function check(d: Draft): Partial<Record<FieldName, string>> {
   if (!d.departDate) e.depart = t('c8.date');
   if (d.trip === 'round' && !d.returnDate) e.return = t('c8.return');
   if (d.condition === 'target' && parseTarget(d.target) === null) e.target = t('c8.target');
-  const drop = Number(d.drop);
-  if (d.condition === 'drop' && !(Number.isInteger(drop) && drop >= DEFAULT_MONITOR_PARAMS.dropMinPercent && drop <= DEFAULT_MONITOR_PARAMS.dropMaxPercent)) e.drop = t('c8.drop');
+  if (d.condition === 'drop' && parseDrop(d.drop) === null) e.drop = t('c8.drop');
   return e;
 }
 
@@ -132,6 +127,8 @@ export default function CreateMonitor() {
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [panel, setPanel] = useState<Panel | null>(null);
   const [busy, setBusy] = useState(false);
+  const [updating, setUpdating] = useState<'busy' | 'failed' | null>(null);
+  const monitors = useMonitors();
   const submitting = useRef(false);
 
   const set = (patch: Partial<Draft>) => {
@@ -173,7 +170,11 @@ export default function CreateMonitor() {
       draftStore.clear();
       void client.invalidateQueries({ queryKey: ['monitors'] });
       router.replace({ pathname: '/created/[id]', params: { id: outcome.monitor.id } });
-    } else if (outcome.kind === 'duplicate') setPanel({ kind: 'duplicate', monitorId: outcome.monitorId });
+    } else if (outcome.kind === 'duplicate') {
+      setUpdating(null);
+      setPanel({ kind: 'duplicate', monitorId: outcome.monitorId });
+      void client.invalidateQueries({ queryKey: ['monitors'] });
+    }
     else if (outcome.kind === 'limit') setPanel({ kind: 'limit', max: outcome.max });
     else if (outcome.kind === 'refused') setPanel({ kind: 'refused', error: outcome.error });
     else {
@@ -186,9 +187,46 @@ export default function CreateMonitor() {
     }
   }
 
+  // C9: the monitor that already exists, and the condition this form asked for.
+  const existing = panel?.kind === 'duplicate' ? monitors.query.data?.monitors.find((m) => m.id === panel.monitorId) : undefined;
+  const wanted = toRequest(draft)?.condition;
+  const openExisting = (id: string) => router.replace({ pathname: '/monitor/[id]', params: { id } });
+  async function applyNewCondition(id: string, condition: ConditionInput) {
+    const token = session.data?.token;
+    if (!token) return;
+    setUpdating('busy');
+    try {
+      await changeCondition(token, id, condition);
+      draftStore.clear();
+      void client.invalidateQueries({ queryKey: ['monitors'] });
+      void client.invalidateQueries({ queryKey: ['monitor', id] });
+      openExisting(id);
+    } catch {
+      setUpdating('failed');
+    }
+  }
+
   let banner = null;
   if (panel?.kind === 'duplicate') {
-    banner = <Banner kind="info" icon="info" title={t('c9.title')} body={t('c9.body')} actionLabel={t('c9.view')} onAction={() => router.replace('/')} />;
+    banner = (
+      <>
+        <Banner kind="info" icon="info" title={t('c9.title')} body={t('c9.body')} actionLabel={t('c9.view')} onAction={() => openExisting(panel.monitorId)} />
+        {existing ? <MonitorCard {...cardProps(existing, monitors.query.dataUpdatedAt, () => openExisting(existing.id))} /> : null}
+        {existing && wanted && !sameCondition(existing.condition, wanted) && existing.status !== 'ended' ? (
+          <Button
+            variant="secondary"
+            label={t('c9.update', { target: conditionShort(wanted, existing.query.currency) })}
+            busy={updating === 'busy'}
+            onPress={() => void applyNewCondition(existing.id, wanted)}
+          />
+        ) : null}
+        {updating === 'failed' ? (
+          <Txt variant="caption" color="danger" aria-live="polite">
+            {t('c9.failed')}
+          </Txt>
+        ) : null}
+      </>
+    );
   } else if (panel?.kind === 'limit') {
     banner = (
       <Banner kind="warn" title={t('c12.title', { limit: panel.max })} body={t('c12.body')} actionLabel={t('c12.manage')} onAction={() => router.replace('/')} />

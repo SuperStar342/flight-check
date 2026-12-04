@@ -1,5 +1,5 @@
 // 提醒列表、已读、通知设置与设备通知状态（E 组、F7、A-09、A-10、T-04）。
-import { isTimeZone, quietEndsAt } from '@flightcheck/domain';
+import { isTimeZone, quietEndsAt, type SourceDeclaration } from '@flightcheck/domain';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import type { AlertType } from './alerts.ts';
@@ -29,7 +29,13 @@ export interface AlertView {
   readonly priceMinor: number | null;
   readonly deliveredPriceMinor: number | null;
   readonly currency: string | null;
+  /** The monitor's first price, the base of drop conditions and of push text (E9). */
+  readonly startPriceMinor: number | null;
   readonly merged: number;
+  /** E1, E8: changes held back since this alert; only on the latest counted price alert of a monitor. */
+  readonly suppressed: number;
+  /** I-12: the fare source behind the price. */
+  readonly source: string;
   readonly createdAt: string;
   readonly settledAt: string | null;
   readonly readAt: string | null;
@@ -41,11 +47,13 @@ export class Inbox {
   readonly #pool: Pool;
   readonly #airports: AirportDirectory;
   readonly #now: () => number;
+  readonly #source: string;
 
-  constructor(pool: Pool, airports: AirportDirectory, now: () => number) {
+  constructor(pool: Pool, airports: AirportDirectory, now: () => number, source: SourceDeclaration | null = null) {
     this.#pool = pool;
     this.#airports = airports;
     this.#now = now;
+    this.#source = source?.name ?? '';
   }
 
   /** E1: newest first; first-check alerts still waiting for the app's confirmation stay out (A-12). */
@@ -64,7 +72,9 @@ export class Inbox {
       price_minor: string | null;
       delivered_price_minor: string | null;
       currency: string | null;
+      start_price_minor: string | null;
       merged: number;
+      suppressed: string;
       created_at: Date;
       settled_at: Date | null;
       read_at: Date | null;
@@ -73,8 +83,13 @@ export class Inbox {
       d_created_at: Date | null;
     }>(
       `select a.id, a.type, a.monitor_id, q.origin, q.destination, to_char(q.depart_date, 'YYYY-MM-DD') as depart_date,
-              c.type as ctype, c.target_minor, c.drop_percent, a.status, a.price_minor, a.delivered_price_minor, a.currency,
-              a.merged, a.created_at, a.settled_at, a.read_at, d.status as d_status, d.sent_at as d_sent_at, d.created_at as d_created_at
+              c.type as ctype, c.target_minor, c.drop_percent, a.status, a.price_minor, a.delivered_price_minor, a.currency, m.start_price_minor,
+              a.merged,
+              case when a.type = 'price' and a.status = 'done'
+                    and not exists (select 1 from alerts b where b.monitor_id = a.monitor_id and b.type = 'price' and b.status <> 'cancelled' and b.created_at > a.created_at)
+                   then (select count(*) from suppressions s where s.monitor_id = a.monitor_id and s.condition_version = a.condition_version and s.at >= a.created_at)
+                   else 0 end as suppressed,
+              a.created_at, a.settled_at, a.read_at, d.status as d_status, d.sent_at as d_sent_at, d.created_at as d_created_at
          from alerts a
          join monitors m on m.id = a.monitor_id
          join query_keys q on q.id = m.query_key_id
@@ -97,7 +112,10 @@ export class Inbox {
         priceMinor: r.price_minor === null ? null : Number(r.price_minor),
         deliveredPriceMinor: r.delivered_price_minor === null ? null : Number(r.delivered_price_minor),
         currency: r.currency,
+        startPriceMinor: r.start_price_minor === null ? null : Number(r.start_price_minor),
         merged: r.merged,
+        suppressed: Number(r.suppressed),
+        source: this.#source,
         createdAt: r.created_at.toISOString(),
         settledAt: r.settled_at?.toISOString() ?? null,
         readAt: r.read_at?.toISOString() ?? null,

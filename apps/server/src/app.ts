@@ -43,7 +43,7 @@ export function buildApp({ config, pool, now = Date.now, logger = false, airport
   const directory = airports ?? AirportDirectory.load(config.env !== 'production');
   const monitors = new Monitors(pool, directory, now, source);
   const engine = alerts ?? new Alerts({ pool, now, source });
-  const inbox = new Inbox(pool, directory, now);
+  const inbox = new Inbox(pool, directory, now, source);
 
   app.addHook('onRequest', async (request, reply) => {
     const origin = request.headers.origin;

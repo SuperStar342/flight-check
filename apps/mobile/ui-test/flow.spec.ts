@@ -23,6 +23,9 @@ async function mockApi(page: Page, reply: (call: Call, n: number) => Reply): Pro
     if (new URL(request.url()).pathname === '/v1/monitors') {
       return route.fulfill({ status: 200, headers: cors, json: { monitors: [], counts: { open: 0, ended: 0 }, max: 10 } });
     }
+    // M4 起 App 会取提醒、登记本机通知状态；同样回空，不计入调用记录。
+    if (new URL(request.url()).pathname === '/v1/alerts') return route.fulfill({ status: 200, headers: cors, json: { alerts: [], unread: 0 } });
+    if (new URL(request.url()).pathname === '/v1/devices/current') return route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-methods': '*' } });
     const call = { method: request.method(), path: new URL(request.url()).pathname, auth: request.headers().authorization, body: request.postDataJSON() as unknown };
     calls.push(call);
     const r = reply(call, calls.length);

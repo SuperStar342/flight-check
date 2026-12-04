@@ -1,4 +1,4 @@
-// B1 列表、B2 加载、B3 空、B4 失败、B5 过期、B8 抓取失败与暂停、B9 已结束。
+// B1 列表、B2 加载、B3 空、B4 失败、B5 过期、B6 无网络、B7 通知被拒、B8 抓取失败与暂停、B9 已结束。
 import { space, t } from '@flightcheck/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -15,9 +15,17 @@ import { StateBlock } from '@/components/StateBlock';
 import { Txt } from '@/components/Txt';
 import { errorNumber } from '@/lib/api';
 import { cardProps } from '@/lib/cards';
-import { relTime } from '@/lib/format';
+import { absTime, relTime } from '@/lib/format';
+import { failedEmpty, isOffline } from '@/lib/cache';
+import { useNotifyStatus } from '@/lib/alerts';
+import { openSystemSettings } from '@/lib/notify';
+import { prefs } from '@/lib/prefs';
 import { isPriceStale, useMonitors } from '@/lib/monitors';
 import { refetchFresh, useSkeletonLimit } from '@/lib/skeleton';
+
+// B7: the user can close the reminder; it comes back after 7 days.
+const B7_DISMISSED = 'b7.dismissedAt';
+const B7_AGAIN_MS = 7 * 86_400_000;
 
 export default function Monitors() {
   const router = useRouter();
@@ -28,8 +36,11 @@ export default function Monitors() {
   const header = (
     <NavBar kind="root" title={t('b.nav')} {...(query.data?.monitors.length ? { action: { icon: 'refresh', label: t('b5.banner.action'), onPress: () => void query.refetch() } } : {})} />
   );
-  const add = <Button label={t('b.add')} icon="plus" onPress={() => router.push('/create')} />;
-  const failed = session.isError || query.isError;
+  const offline = isOffline(query);
+  const add = <Button label={t(offline ? 'b.add.offline' : 'b.add')} icon="plus" disabled={offline} onPress={() => router.push('/create')} />;
+  const failed = (session.isError && !query.data) || failedEmpty(query);
+  const notify = useNotifyStatus();
+  const [hideB7, setHideB7] = useState(() => Date.now() - Number(prefs.get(B7_DISMISSED) ?? 0) < B7_AGAIN_MS);
   const slow = useSkeletonLimit(!failed && !query.data);
 
   if (failed || slow.overdue) {
@@ -75,9 +86,26 @@ export default function Monitors() {
   const shown = monitors.filter((m) => (tab === 'open' ? m.status !== 'ended' : m.status === 'ended'));
   const stale = monitors.filter((m) => m.status === 'active' && isPriceStale(m, now));
   const oldest = stale.reduce<number | null>((o, m) => Math.min(o ?? Infinity, Date.parse(m.price?.priceTime ?? '')), null);
+  const b7 =
+    notify === 'denied' && !hideB7 ? (
+      <Banner
+        kind="warn"
+        icon="alert-off"
+        title={t('b7.banner.title')}
+        body={t('b7.banner.body')}
+        actionLabel={t('common.openSettings')}
+        onAction={openSystemSettings}
+        onDismiss={() => {
+          prefs.set(B7_DISMISSED, String(Date.now()));
+          setHideB7(true);
+        }}
+      />
+    ) : null;
   return (
     <Screen header={header} footer={add} bottomInset={false}>
-      {tab === 'open' && oldest !== null ? (
+      {offline ? <Banner kind="offline" title={t('common.offline.title')} body={t('b6.banner.body', { absTime: absTime(query.dataUpdatedAt) })} /> : null}
+      {b7}
+      {tab === 'open' && oldest !== null && !offline ? (
         <Banner
           kind="warn"
           title={t('b5.banner.title')}
@@ -91,7 +119,7 @@ export default function Monitors() {
         <Chip label={t('b.seg.ended', { n: counts.ended })} selected={tab === 'ended'} onPress={() => setTab('ended')} />
       </View>
       {shown.map((m) => (
-        <MonitorCard key={m.id} {...cardProps(m, now, () => router.push({ pathname: '/monitor/[id]', params: { id: m.id } }))} />
+        <MonitorCard key={m.id} {...cardProps(m, now, () => router.push({ pathname: '/monitor/[id]', params: { id: m.id } }), offline)} />
       ))}
     </Screen>
   );

@@ -21,7 +21,8 @@ function priceNote(m: Monitor): string {
   return conditionNote(c, m.query.currency);
 }
 
-export function cardProps(m: Monitor, now: number, onPress: () => void): MonitorCardProps {
+/** `offline`: shown from the saved copy (B6), so an active price may have changed. */
+export function cardProps(m: Monitor, now: number, onPress: () => void, offline = false): MonitorCardProps {
   const cur = m.query.currency;
   const current = m.price ? price(m.price.amountMinor, cur) : null;
   const priceAge = m.price ? relTime(Date.parse(m.price.priceTime), now) : '';
@@ -78,5 +79,6 @@ export function cardProps(m: Monitor, now: number, onPress: () => void): Monitor
   }
   const delta = priceDelta({ minor: m.price.amountMinor, currency: cur }, m.price.previousMinor === null ? null : { minor: m.price.previousMinor, currency: cur });
   if (isPriceStale(m, now)) return { ...common, state: 'stale', delta, time: t('card.time.stale', { relTime: priceAge }), note: t('card.note.stale') };
+  if (offline) return { ...common, state: 'stale', delta, time: t('card.time.stale', { relTime: priceAge }), note: priceNote(m) };
   return { ...common, state: 'ok', delta, time: t(m.source.kind === 'cached' ? 'card.time.cached' : 'card.time.live', { relTime: priceAge }), note: priceNote(m) };
 }

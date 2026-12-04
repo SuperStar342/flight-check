@@ -1,10 +1,12 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
+import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AlertsBridge } from '@/components/AlertsBridge';
 import { OnboardingProvider, useOnboarding } from '@/lib/onboarding';
 import { showGallery } from '@/lib/flags';
 import { useAppFonts } from '@/theme/fonts';
@@ -30,23 +32,37 @@ function Routes() {
           <Stack.Screen name="date" options={{ presentation: 'card' }} />
           <Stack.Screen name="created/[id]" options={{ presentation: 'card', gestureEnabled: false }} />
           <Stack.Screen name="monitor/[id]" options={{ presentation: 'card' }} />
+          <Stack.Screen name="alert/[id]" options={{ presentation: 'card' }} />
+          <Stack.Screen name="notifications" options={{ presentation: 'card' }} />
         </Stack.Protected>
         <Stack.Protected guard={!done} redirectTo="/">
           <Stack.Screen name="onboarding/index" />
           <Stack.Screen name="onboarding/source" />
+          <Stack.Screen name="onboarding/notify" />
         </Stack.Protected>
         <Stack.Screen name="privacy" options={{ presentation: 'modal' }} />
         <Stack.Protected guard={showGallery}>
           <Stack.Screen name="gallery" />
         </Stack.Protected>
       </Stack>
+      {done ? <AlertsBridge /> : null}
     </>
   );
+}
+
+// React Query asks again when the app comes back to the front (alerts, permission changed in system settings).
+function useAppFocus() {
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const sub = AppState.addEventListener('change', (state) => focusManager.setFocused(state === 'active'));
+    return () => sub.remove();
+  }, []);
 }
 
 export default function RootLayout() {
   const ready = useAppFonts();
   const [client] = useState(() => new QueryClient());
+  useAppFocus();
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);

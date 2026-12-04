@@ -96,7 +96,7 @@ async function tickAt(at: number) {
   await alerts.tick();
 }
 
-type AlertRow = { type: string; status: string; priceMinor: number | null; deliveredPriceMinor: number | null; readAt: string | null; delivery: { status: string } | null; merged: number };
+type AlertRow = { type: string; status: string; priceMinor: number | null; deliveredPriceMinor: number | null; readAt: string | null; delivery: { status: string } | null; merged: number; suppressed: number };
 const list = async (auth: string) => (await inject(auth, 'GET', '/v1/alerts')).json<{ alerts: AlertRow[]; unread: number }>();
 const brief = async (auth: string) => (await list(auth)).alerts.map((a) => `${a.type}:${a.status}:${a.deliveredPriceMinor ?? a.priceMinor}:${a.delivery?.status}`);
 
@@ -112,6 +112,10 @@ describe('price alerts through the scheduler (A-02, DS-01, DS-08)', () => {
     expect(pushed).toHaveLength(2);
     const { rows } = await db.pool.query('select reason from suppressions');
     expect(rows).toEqual([{ reason: 'not_rearmed' }]);
+    // E1: only the latest counted alert carries the changes held back after it.
+    expect((await list(auth)).alerts.map((a) => a.suppressed)).toEqual([0, 0]);
+    await check(START + 4 * HOUR, 192_500);
+    expect((await list(auth)).alerts.map((a) => a.suppressed)).toEqual([1, 0]);
   });
 
   it('stops for paused and ended monitors (CS-09, I-02)', async () => {

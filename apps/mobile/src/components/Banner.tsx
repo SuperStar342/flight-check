@@ -1,4 +1,4 @@
-import { radius, sizes, space, type ColorToken, type IconName } from '@flightcheck/design';
+import { radius, sizes, space, t, type ColorToken, type IconName } from '@flightcheck/design';
 import { View } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { Icon } from './Icon';
@@ -14,6 +14,8 @@ export interface BannerProps {
   icon?: IconName;
   actionLabel?: string;
   onAction?: () => void;
+  /** 可关闭的提示条（B7）。 */
+  onDismiss?: () => void;
 }
 
 const LOOKS: Record<BannerKind, { bg: ColorToken; fg: ColorToken; action: ColorToken; icon: IconName }> = {
@@ -23,7 +25,7 @@ const LOOKS: Record<BannerKind, { bg: ColorToken; fg: ColorToken; action: ColorT
   offline: { bg: 'surface-300', fg: 'ink-700', action: 'ink-900', icon: 'wifi-off' },
 };
 
-export function Banner({ kind, title, body, icon, actionLabel, onAction }: BannerProps) {
+export function Banner({ kind, title, body, icon, actionLabel, onAction, onDismiss }: BannerProps) {
   const { c } = useTheme();
   const look = LOOKS[kind];
   return (
@@ -71,6 +73,16 @@ export function Banner({ kind, title, body, icon, actionLabel, onAction }: Banne
           </Touch>
         ) : null}
       </View>
+      {onDismiss ? (
+        <Touch
+          role="button"
+          aria-label={t('common.close')}
+          onPress={onDismiss}
+          style={{ width: sizes.touchMin, height: sizes.touchMin, marginTop: -space[3], marginRight: -space[3], alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm }}
+        >
+          <Icon name="close" size={20} color="ink-500" />
+        </Touch>
+      ) : null}
     </View>
   );
 }

@@ -1,6 +1,6 @@
 // D 组详情：D1 默认、D2 加载（超过 P-SKELETON 转 D6）、D3 历史为空、D4 过期、D5 抓取失败、D6 加载失败、D9 无报价、D11 已暂停、
 // D12 已结束（汇总、再建、删除记录 MS-13）、D13 币种不一致、D18 结束确认。
-// 去预订（D14–D17）在 M4 和跳转规则一起做。
+// D7 无网络、D8 通知被拒、D19 改提醒条件。去预订（D14–D17）在 M4-4 和跳转规则一起做。
 import { radius, space, t } from '@flightcheck/design';
 import { DEFAULT_FETCH_PARAMS, formatPercent, priceDelta } from '@flightcheck/domain';
 import { useQueryClient } from '@tanstack/react-query';
@@ -10,6 +10,8 @@ import { View } from 'react-native';
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { ConditionSheet } from '@/components/ConditionSheet';
+import { NotifyBanner } from '@/components/NotifyBanner';
 import { FlightRow } from '@/components/FlightRow';
 import { Group } from '@/components/Group';
 import { ListRow } from '@/components/ListRow';
@@ -23,6 +25,7 @@ import { StateBlock } from '@/components/StateBlock';
 import { TrendBadge } from '@/components/TrendBadge';
 import { Txt } from '@/components/Txt';
 import { errorNumber } from '@/lib/api';
+import { failedEmpty, isOffline } from '@/lib/cache';
 import { absTime, cabinName, conditionNote, formatDay, price, relTime } from '@/lib/format';
 import { draftStore } from '@/lib/draft';
 import { deleteMonitor, isPriceStale, monitorAction, refreshMonitor, useMonitor, type MonitorDetail } from '@/lib/monitors';
@@ -102,6 +105,7 @@ export default function MonitorScreen() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const autoRefreshed = useRef(false);
   const token = session.data?.token;
   const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -170,7 +174,8 @@ export default function MonitorScreen() {
     router.push('/create');
   };
 
-  const failed = query.isError || session.isError;
+  const failed = failedEmpty(query) || (session.isError && !query.data);
+  const offline = isOffline(query);
   const slow = useSkeletonLimit(!failed && !query.data);
 
   const header = (
@@ -178,7 +183,7 @@ export default function MonitorScreen() {
       kind="back"
       title={query.data ? `${query.data.monitor.origin.city} → ${query.data.monitor.destination.city}` : ''}
       onLeave={leave}
-      {...(query.data?.monitor.status === 'active' ? { action: { icon: 'refresh', label: t('b5.banner.action'), onPress: () => void refresh('manual') } } : {})}
+      {...(query.data?.monitor.status === 'active' && !offline ? { action: { icon: 'refresh', label: t('b5.banner.action'), onPress: () => void refresh('manual') } } : {})}
     />
   );
 
@@ -266,6 +271,8 @@ export default function MonitorScreen() {
 
   return (
     <Screen header={header} gap={space[5]}>
+      {offline ? <Banner kind="offline" title={t('common.offline.title')} body={t('d7.banner.body', { absTime: absTime(query.dataUpdatedAt) })} /> : null}
+      {m.status === 'active' ? <NotifyBanner title={t('d8.banner.body')} /> : null}
       {banner}
       {notice ? <Banner kind="info" title={notice} /> : null}
       <View style={{ gap: space[4], padding: space[5], borderRadius: radius.md, borderWidth: 1, borderColor: c['border-subtle'], backgroundColor: c['surface-200'] }}>
@@ -355,12 +362,17 @@ export default function MonitorScreen() {
           </Txt>
         ) : null}
         <Group>
-          <ListRow icon="alert" title={t('d.manage.cond')} sub={conditionNote(m.condition, cur)} />
+          <ListRow
+            icon="alert"
+            title={t('d.manage.cond')}
+            sub={conditionNote(m.condition, cur)}
+            {...(m.status !== 'ended' && !offline ? { onPress: () => setEditing(true) } : {})}
+          />
           <ListRow icon="calendar" title={t('d.manage.expiry')} value={formatDay(m.query.departDate)} sub={t('d.manage.expiry.sub', { city: m.origin.city })} />
         </Group>
-        {m.status === 'active' ? <Button variant="secondary" icon="pause" label={t('d.manage.pause')} busy={busy} onPress={() => void act('pause')} /> : null}
-        {m.status === 'paused' ? <Button icon="refresh" label={t('d.manage.resume')} busy={busy} onPress={() => void act('resume')} /> : null}
-        {m.status !== 'ended' && !confirmEnd ? <Button variant="danger" label={t('d.manage.end')} onPress={() => setConfirmEnd(true)} /> : null}
+        {m.status === 'active' ? <Button variant="secondary" icon="pause" label={t('d.manage.pause')} busy={busy} disabled={offline} onPress={() => void act('pause')} /> : null}
+        {m.status === 'paused' ? <Button icon="refresh" label={t('d.manage.resume')} busy={busy} disabled={offline} onPress={() => void act('resume')} /> : null}
+        {m.status !== 'ended' && !confirmEnd ? <Button variant="danger" label={t('d.manage.end')} disabled={offline} onPress={() => setConfirmEnd(true)} /> : null}
         {confirmEnd ? (
           <View style={{ gap: space[3], padding: space[4], borderRadius: radius.md, borderWidth: 1, borderColor: c.danger }}>
             <Txt variant="body-strong">{t('d18.title')}</Txt>
@@ -370,7 +382,7 @@ export default function MonitorScreen() {
           </View>
         ) : null}
         {m.status === 'ended' ? <Button icon="plus" label={t('d12.again')} onPress={() => again(m)} /> : null}
-        {m.status === 'ended' && !confirmDelete ? <Button variant="danger" label={t('d12.delete')} onPress={() => setConfirmDelete(true)} /> : null}
+        {m.status === 'ended' && !confirmDelete ? <Button variant="danger" label={t('d12.delete')} disabled={offline} onPress={() => setConfirmDelete(true)} /> : null}
         {confirmDelete ? (
           <View style={{ gap: space[3], padding: space[4], borderRadius: radius.md, borderWidth: 1, borderColor: c.danger }}>
             <Txt variant="body-strong">{t('d12.delete.title')}</Txt>
@@ -380,6 +392,17 @@ export default function MonitorScreen() {
           </View>
         ) : null}
       </View>
+      <ConditionSheet
+        monitor={m}
+        token={token}
+        visible={editing}
+        onClose={() => setEditing(false)}
+        onSaved={() => {
+          setEditing(false);
+          setNotice(t('d19.saved'));
+          reload();
+        }}
+      />
     </Screen>
   );
 }

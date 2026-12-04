@@ -2,6 +2,7 @@ import type { Cabin, ConditionInput, HealthState, Offer, RouteQuery } from '@fli
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api, ApiError } from './api';
+import { cached, forgetCache } from './cache';
 import { prefs } from './prefs';
 import { useSession } from './session';
 
@@ -32,6 +33,8 @@ export interface Monitor {
   readonly health: { readonly state: HealthState; readonly failures: number; readonly lastCheckedAt: string | null; readonly nextCheckAt: string | null };
   readonly otherCurrency: { readonly amountMinor: number; readonly currency: string } | null;
   readonly source: { readonly name: string; readonly kind: 'live' | 'cached'; readonly staleAfterMs: number };
+  /** The current condition version and the price of its last counted alert (A-13, E8). */
+  readonly alerting?: { readonly version: number; readonly metOnEdit: boolean; readonly last: { readonly priceMinor: number; readonly at: string } | null };
 }
 
 export interface MonitorDetail {
@@ -39,8 +42,10 @@ export interface MonitorDetail {
   readonly offers: { readonly checkedAt: string; readonly list: readonly Offer[] } | null;
   readonly history: readonly { readonly priceTime: string; readonly amountMinor: number }[];
   readonly stats: { readonly low: number; readonly median: number; readonly high: number; readonly window: '30d' | 'all' } | null;
-  /** D12, ended monitors only. `alerts` is null until alerts exist (M4). */
+  /** D12, ended monitors only. */
   readonly summary: { readonly days: number; readonly checks: number; readonly alerts: number | null } | null;
+  /** E8: changes held back since the last alert, newest first (at most 5). */
+  readonly suppressed?: readonly { readonly reason: 'not_rearmed' | 'cooldown'; readonly priceMinor: number; readonly at: string }[];
 }
 
 /** F-07: computed when shown, never stored. */
@@ -51,8 +56,8 @@ export function useMonitor(id: string) {
   const token = session.data?.token;
   const query = useQuery({
     queryKey: ['monitor', id, token],
-    queryFn: () => api<MonitorDetail>(`/v1/monitors/${encodeURIComponent(id)}`, { token: token ?? '' }),
-    enabled: token !== undefined,
+    ...cached(`monitor.${id}`, session.data?.accountId, () => api<MonitorDetail>(`/v1/monitors/${encodeURIComponent(id)}`, { token: token ?? '' })),
+    enabled: token !== undefined && id !== '',
   });
   return { session, query };
 }
@@ -64,6 +69,7 @@ export async function monitorAction(token: string, id: string, action: 'pause' |
 /** MS-13: deletes an ended monitor's record. */
 export async function deleteMonitor(token: string, id: string): Promise<void> {
   await api<null>(`/v1/monitors/${encodeURIComponent(id)}`, { method: 'DELETE', token });
+  forgetCache(`monitor.${id}`);
 }
 
 export type RefreshOutcome = { kind: 'scheduled' } | { kind: 'fresh' } | { kind: 'tooSoon'; retryAt: number };
@@ -95,7 +101,7 @@ export function useMonitors(poll?: { readonly ms: number; readonly until: (list:
   const token = session.data?.token;
   const query = useQuery({
     queryKey: ['monitors', token],
-    queryFn: () => api<MonitorList>('/v1/monitors', { token: token ?? '' }),
+    ...cached('monitors', session.data?.accountId, () => api<MonitorList>('/v1/monitors', { token: token ?? '' })),
     enabled: token !== undefined,
     ...(poll ? { refetchInterval: (q: { state: { data?: MonitorList } }) => (q.state.data && poll.until(q.state.data) ? false : poll.ms) } : {}),
   });
@@ -164,4 +170,9 @@ export function rememberAirport(a: Airport) {
 export function newSubmitKey(): string {
   const random = () => Math.random().toString(36).slice(2, 10);
   return `${Date.now().toString(36)}-${random()}${random()}${random()}`;
+}
+
+/** D19, C9: a new condition version (A-13). */
+export async function changeCondition(token: string, id: string, condition: ConditionInput): Promise<Monitor> {
+  return (await api<{ monitor: Monitor }>(`/v1/monitors/${encodeURIComponent(id)}/condition`, { method: 'POST', token, body: { condition } })).monitor;
 }

@@ -7,11 +7,15 @@ import { Screen } from '@/components/Screen';
 import { StepDots } from '@/components/StepDots';
 import { Touch } from '@/components/Touch';
 import { Txt } from '@/components/Txt';
+import { useNotifyPermission } from '@/lib/alerts';
 import { useOnboarding } from '@/lib/onboarding';
 
 export default function Value() {
   const router = useRouter();
   const { finish } = useOnboarding();
+  // A3 only when the system can still show its permission dialog.
+  const canAsk = useNotifyPermission().data?.canAsk === true;
+  const steps = canAsk ? 3 : 2;
   return (
     <Screen
       gap={space[8]}
@@ -22,7 +26,7 @@ export default function Value() {
       }
       footer={
         <>
-          <StepDots count={2} index={0} />
+          <StepDots count={steps} index={0} />
           <Touch
             role="link"
             aria-label={t('a1.privacy')}
