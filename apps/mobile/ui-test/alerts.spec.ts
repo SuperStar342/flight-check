@@ -336,6 +336,20 @@ test('shows each sent alert once as a notification, and merges what quiet hours 
   expect((await shown(page))[1]).toMatchObject({ title: '静音期间有 2 条监测达到条件', alertId: null });
 });
 
+test('a new alert refreshes the open detail, so it does not keep showing the old price (device walk-through)', async ({ page }) => {
+  await page.clock.install();
+  let m = monitor();
+  let list = alerts();
+  await mockApi(page, (c) => (c.path === '/v1/alerts' ? list : c.path === '/v1/monitors/m-1' ? { status: 200, json: detail(m) } : c.path === '/v1/monitors' ? monitors(m) : undefined));
+  await ready(page, 'granted');
+  await page.goto('/monitor/m-1');
+  await expect(visible(page, '¥1,450')).toBeVisible();
+  m = monitor({ price: { amountMinor: 136000, priceTime: iso(0), checkedAt: iso(0), previousMinor: 145000, previousTime: iso(10 * 60_000) } });
+  list = alerts(alert({ priceMinor: 136000, deliveredPriceMinor: 136000, delivery: { status: 'sent', sentAt: iso(0), delayed: false } }));
+  await page.clock.fastForward(61_000); // the next alerts poll
+  await expect(visible(page, '¥1,360')).toBeVisible();
+});
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`M4 screens pass the visual checks in ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });

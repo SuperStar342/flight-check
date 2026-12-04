@@ -17,8 +17,7 @@ import { errorNumber } from '@/lib/api';
 import { cardProps } from '@/lib/cards';
 import { absTime, relTime } from '@/lib/format';
 import { failedEmpty, isOffline } from '@/lib/cache';
-import { useNotifyStatus } from '@/lib/alerts';
-import { openSystemSettings } from '@/lib/notify';
+import { NotifyBanner } from '@/components/NotifyBanner';
 import { prefs } from '@/lib/prefs';
 import { isPriceStale, useMonitors } from '@/lib/monitors';
 import { refetchFresh, useSkeletonLimit } from '@/lib/skeleton';
@@ -39,7 +38,6 @@ export default function Monitors() {
   const offline = isOffline(query);
   const add = <Button label={t(offline ? 'b.add.offline' : 'b.add')} icon="plus" disabled={offline} onPress={() => router.push('/create')} />;
   const failed = (session.isError && !query.data) || failedEmpty(query);
-  const notify = useNotifyStatus();
   const [hideB7, setHideB7] = useState(() => Date.now() - Number(prefs.get(B7_DISMISSED) ?? 0) < B7_AGAIN_MS);
   const slow = useSkeletonLimit(!failed && !query.data);
 
@@ -86,21 +84,16 @@ export default function Monitors() {
   const shown = monitors.filter((m) => (tab === 'open' ? m.status !== 'ended' : m.status === 'ended'));
   const stale = monitors.filter((m) => m.status === 'active' && isPriceStale(m, now));
   const oldest = stale.reduce<number | null>((o, m) => Math.min(o ?? Infinity, Date.parse(m.price?.priceTime ?? '')), null);
-  const b7 =
-    notify === 'denied' && !hideB7 ? (
-      <Banner
-        kind="warn"
-        icon="alert-off"
-        title={t('b7.banner.title')}
-        body={t('b7.banner.body')}
-        actionLabel={t('common.openSettings')}
-        onAction={openSystemSettings}
-        onDismiss={() => {
-          prefs.set(B7_DISMISSED, String(Date.now()));
-          setHideB7(true);
-        }}
-      />
-    ) : null;
+  const b7 = hideB7 ? null : (
+    <NotifyBanner
+      title={t('b7.banner.title')}
+      body={t('b7.banner.body')}
+      onDismiss={() => {
+        prefs.set(B7_DISMISSED, String(Date.now()));
+        setHideB7(true);
+      }}
+    />
+  );
   return (
     <Screen header={header} footer={add} bottomInset={false}>
       {offline ? <Banner kind="offline" title={t('common.offline.title')} body={t('b6.banner.body', { absTime: absTime(query.dataUpdatedAt) })} /> : null}

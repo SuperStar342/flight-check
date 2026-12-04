@@ -16,7 +16,7 @@ export default function Settings() {
   const { mode } = useTheme();
   const status = useNotifyStatus();
   const theme = mode === 'system' ? t('f.follow') : t(`f.theme.${mode}`);
-  const notify = status === 'granted' ? t('f.notify.on') : status === 'denied' ? t('f.notify.off') : undefined;
+  const notify = status === 'granted' ? t('f.notify.on') : status === 'denied' || status === 'undetermined' ? t('f.notify.off') : undefined;
   return (
     <Screen header={<NavBar kind="root" title={t('f.nav')} />} gap={space[5]} bottomInset={false}>
       <NotifyBanner title={t('f6.banner.body')} />

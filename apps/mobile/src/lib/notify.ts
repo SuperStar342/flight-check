@@ -31,8 +31,10 @@ function setup(): Promise<void> {
 export async function permission(): Promise<PermissionState> {
   await setup();
   const p = await Notifications.getPermissionsAsync();
-  const status: Permission = p.granted ? 'granted' : p.status === Notifications.PermissionStatus.UNDETERMINED ? 'undetermined' : 'denied';
-  return { status, canAsk: !p.granted && p.canAskAgain };
+  // Android 13+ reports "denied" before it has ever asked; what matters is whether the dialog can still be shown.
+  const canAsk = !p.granted && p.canAskAgain;
+  const status: Permission = p.granted ? 'granted' : canAsk ? 'undetermined' : 'denied';
+  return { status, canAsk };
 }
 
 export async function askPermission(): Promise<Permission> {

@@ -1,10 +1,12 @@
 // 推送方案甲：服务端决定哪条提醒推给这台手机（投递记为已发送），App 取到后用本机通知弹出（E9）。
 // 每条只弹一次；超过 P-PUSH-TTL（6 小时）的不再弹。静音后同时放出的多条合并成一条（push.merged）。
 // 也负责把权限、静音时段和时区报给服务端，以及点通知打开提醒。
+// 新提醒意味着有新价格：顺带让列表和对应详情重新取，免得开着的页面还显示旧价。
 import { t } from '@flightcheck/design';
 import { DEFAULT_ALERT_PARAMS } from '@flightcheck/domain';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { previousPrice, pushText, useAlerts, useDeviceSync, useNotifyStatus } from '@/lib/alerts';
 import { present, useNotificationTaps } from '@/lib/notify';
 import { prefs } from '@/lib/prefs';
@@ -22,6 +24,7 @@ function shownIds(): string[] {
 
 export function AlertsBridge() {
   const router = useRouter();
+  const client = useQueryClient();
   const status = useNotifyStatus();
   const { query } = useAlerts();
   useDeviceSync();
@@ -36,6 +39,18 @@ export function AlertsBridge() {
   useNotificationTaps(open);
 
   const list = query.data?.alerts;
+  const known = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!list) return;
+    const before = known.current;
+    known.current = new Set(list.map((a) => a.id));
+    if (!before) return;
+    const changed = new Set(list.filter((a) => !before.has(a.id)).map((a) => a.monitorId));
+    if (!changed.size) return;
+    void client.invalidateQueries({ queryKey: ['monitors'] });
+    for (const id of changed) void client.invalidateQueries({ queryKey: ['monitor', id] });
+  }, [list, client]);
+
   useEffect(() => {
     if (!list || status !== 'granted') return;
     const shown = shownIds();
