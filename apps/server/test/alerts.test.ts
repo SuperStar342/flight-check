@@ -318,6 +318,17 @@ describe('editing the condition (A-13, CS-08, TC-07)', () => {
     expect((await inject(auth, 'POST', `/v1/monitors/${id}/condition`, { condition: { type: 'any' } })).json()).toEqual({ error: { code: 'monitor_ended' } });
   });
 
+  it('a target below half the start price is refused once there is a start price (P-TARGET-MIN)', async () => {
+    const auth = await device();
+    const id = await monitor(auth, { type: 'target', targetMinor: 50_000 }); // no start price yet: not checked
+    await check(START, 218_000);
+    const low = await inject(auth, 'POST', `/v1/monitors/${id}/condition`, { condition: { type: 'target', targetMinor: 108_999 } });
+    expect(low.statusCode).toBe(400);
+    expect(low.json()).toEqual({ error: { code: 'invalid_monitor', problems: ['target_too_low'] } });
+    const floor = await inject(auth, 'POST', `/v1/monitors/${id}/condition`, { condition: { type: 'target', targetMinor: 109_000 } });
+    expect(floor.json<{ monitor: { condition: unknown } }>().monitor.condition).toEqual({ type: 'target', targetMinor: 109_000 });
+  });
+
   it('an alert held under the old condition is not delivered (A-03)', async () => {
     const auth = await device();
     const id = await monitor(auth);

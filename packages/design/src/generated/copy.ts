@@ -146,6 +146,7 @@ export const copyZhCN = {
   "c7.confirm": "确定 {date}",
   "c8.sameAirport": "出发地和目的地不能相同",
   "c8.target": "目标价需要大于 0",
+  "c8.targetLow": "目标价不能低于 {price}（起始价的 50%）",
   "c9.title": "已有相同的监测",
   "c9.body": "航线、日期、舱位和乘客都相同。再建一个会收到重复提醒，所以只保留一个。",
   "c9.update": "改为 {target} 时提醒",

@@ -1,6 +1,6 @@
 // 提醒条件的输入与换算：新建（C1）和改条件（D19）共用。
 import { t } from '@flightcheck/design';
-import { DEFAULT_MONITOR_PARAMS, minorDigits, money, type ConditionInput, type ConditionType } from '@flightcheck/domain';
+import { DEFAULT_MONITOR_PARAMS, minTarget, minorDigits, money, type ConditionInput, type ConditionType } from '@flightcheck/domain';
 import { price } from './format';
 
 export function parseTarget(text: string, currency: string): number | null {
@@ -23,11 +23,25 @@ export interface ConditionForm {
   readonly drop: string;
 }
 
-/** The condition, or the field error to show (C8). */
-export function readCondition(f: ConditionForm, currency: string): { condition: ConditionInput } | { error: { field: 'target' | 'drop'; text: string } } {
+/** "Target too low" text when `condition` is a target under P-TARGET-MIN of a known start price, else null. */
+export function targetTooLow(condition: ConditionInput, startMinor: number | null, currency: string): string | null {
+  if (condition.type !== 'target' || startMinor === null) return null;
+  const floor = minTarget(startMinor);
+  return condition.targetMinor < floor ? t('c8.targetLow', { price: price(floor, currency) }) : null;
+}
+
+/** The condition, or the field error to show (C8). `startMinor` (D19) adds the P-TARGET-MIN check. */
+export function readCondition(
+  f: ConditionForm,
+  currency: string,
+  startMinor: number | null = null,
+): { condition: ConditionInput } | { error: { field: 'target' | 'drop'; text: string } } {
   if (f.type === 'target') {
     const targetMinor = parseTarget(f.target, currency);
-    return targetMinor === null ? { error: { field: 'target', text: t('c8.target') } } : { condition: { type: 'target', targetMinor } };
+    if (targetMinor === null) return { error: { field: 'target', text: t('c8.target') } };
+    const condition: ConditionInput = { type: 'target', targetMinor };
+    const low = targetTooLow(condition, startMinor, currency);
+    return low ? { error: { field: 'target', text: low } } : { condition };
   }
   if (f.type === 'drop') {
     const dropPercent = parseDrop(f.drop);

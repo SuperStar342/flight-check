@@ -9,6 +9,7 @@ import {
   localDate,
   startOfLocalDay,
   utcOffsetMinutes,
+  minTarget,
   validateCondition,
 } from '../src/index.ts';
 
@@ -76,6 +77,19 @@ describe('departure window (P-ADVANCE)', () => {
     const exp = expiresAt('2026-12-04', 'Asia/Shanghai');
     expect(exp - now).toBe(6 * HOUR);
     expect(exp - now >= DEFAULT_MONITOR_PARAMS.intervalMs).toBe(true);
+  });
+});
+
+describe('P-TARGET-MIN', () => {
+  it('allows a target down to half the start price, rounded up, and only once there is a start price', () => {
+    expect(minTarget(438700)).toBe(219350);
+    expect(minTarget(438701)).toBe(219351);
+    expect(validateCondition({ type: 'target', targetMinor: 219350 }, undefined, 438700)).toEqual([]);
+    expect(validateCondition({ type: 'target', targetMinor: 219349 }, undefined, 438700)).toEqual(['target_too_low']);
+    expect(validateCondition({ type: 'target', targetMinor: 100 }, undefined, null)).toEqual([]);
+    expect(validateCondition({ type: 'target', targetMinor: 0 }, undefined, 438700)).toEqual(['target_invalid']);
+    // Drops are bounded by P-DROP already; the start price does not change them.
+    expect(validateCondition({ type: 'drop', dropPercent: 50 }, undefined, 438700)).toEqual([]);
   });
 });
 

@@ -17,7 +17,7 @@ import { Screen } from '@/components/Screen';
 import { Touch } from '@/components/Touch';
 import { Txt } from '@/components/Txt';
 import { errorNumber, type ApiError } from '@/lib/api';
-import { conditionShort, parseDrop, parseTarget as parseTargetIn, sameCondition } from '@/lib/condition';
+import { conditionShort, parseDrop, parseTarget as parseTargetIn, sameCondition, targetTooLow } from '@/lib/condition';
 import { draftStore, hasContent, useDraft, type Draft } from '@/lib/draft';
 import { cabinName, formatDay } from '@/lib/format';
 import { changeCondition, newSubmitKey, submitMonitor, useMonitors, type MonitorRequest } from '@/lib/monitors';
@@ -190,6 +190,8 @@ export default function CreateMonitor() {
   // C9: the monitor that already exists, and the condition this form asked for.
   const existing = panel?.kind === 'duplicate' ? monitors.query.data?.monitors.find((m) => m.id === panel.monitorId) : undefined;
   const wanted = toRequest(draft)?.condition;
+  // P-TARGET-MIN: the existing monitor may already have a start price the new target falls below.
+  const wantedTooLow = existing && wanted ? targetTooLow(wanted, existing.startPriceMinor, existing.query.currency) : null;
   const openExisting = (id: string) => router.replace({ pathname: '/monitor/[id]', params: { id } });
   async function applyNewCondition(id: string, condition: ConditionInput) {
     const token = session.data?.token;
@@ -213,12 +215,18 @@ export default function CreateMonitor() {
         <Banner kind="info" icon="info" title={t('c9.title')} body={t('c9.body')} actionLabel={t('c9.view')} onAction={() => openExisting(panel.monitorId)} />
         {existing ? <MonitorCard {...cardProps(existing, monitors.query.dataUpdatedAt, () => openExisting(existing.id))} /> : null}
         {existing && wanted && !sameCondition(existing.condition, wanted) && existing.status !== 'ended' ? (
-          <Button
-            variant="secondary"
-            label={t('c9.update', { target: conditionShort(wanted, existing.query.currency) })}
-            busy={updating === 'busy'}
-            onPress={() => void applyNewCondition(existing.id, wanted)}
-          />
+          wantedTooLow ? (
+            <Txt variant="caption" color="ink-700">
+              {wantedTooLow}
+            </Txt>
+          ) : (
+            <Button
+              variant="secondary"
+              label={t('c9.update', { target: conditionShort(wanted, existing.query.currency) })}
+              busy={updating === 'busy'}
+              onPress={() => void applyNewCondition(existing.id, wanted)}
+            />
+          )
         ) : null}
         {updating === 'failed' ? (
           <Txt variant="caption" color="danger" aria-live="polite">

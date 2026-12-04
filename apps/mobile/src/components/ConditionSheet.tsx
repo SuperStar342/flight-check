@@ -41,7 +41,7 @@ function Editor({ monitor: m, token, onClose, onSaved }: ConditionSheetProps) {
   const drop = parseDrop(form.drop);
 
   async function save() {
-    const read = readCondition(form, cur);
+    const read = readCondition(form, cur, base);
     if ('error' in read) return setError(read.error);
     if (sameCondition(read.condition, m.condition)) return onClose();
     if (!token) return;

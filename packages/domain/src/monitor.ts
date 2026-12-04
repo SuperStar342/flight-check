@@ -8,6 +8,7 @@ export interface MonitorParams {
   readonly intervalMs: number; // P-INTERVAL
   readonly dropMinPercent: number; // P-DROP range
   readonly dropMaxPercent: number;
+  readonly targetMinPercent: number; // P-TARGET-MIN, of the start price
 }
 
 export const DEFAULT_MONITOR_PARAMS: MonitorParams = {
@@ -17,6 +18,7 @@ export const DEFAULT_MONITOR_PARAMS: MonitorParams = {
   intervalMs: 6 * 3_600_000,
   dropMinPercent: 1,
   dropMaxPercent: 50,
+  targetMinPercent: 50,
 };
 
 export const CONDITION_TYPES = ['target', 'drop', 'any'] as const;
@@ -28,10 +30,17 @@ export type ConditionInput =
   | { readonly type: 'drop'; readonly dropPercent: number }
   | { readonly type: 'any' };
 
-export type ConditionProblem = 'target_invalid' | 'drop_invalid';
+export type ConditionProblem = 'target_invalid' | 'target_too_low' | 'drop_invalid';
 
-export function validateCondition(c: ConditionInput, params = DEFAULT_MONITOR_PARAMS): ConditionProblem[] {
-  if (c.type === 'target') return Number.isSafeInteger(c.targetMinor) && c.targetMinor > 0 ? [] : ['target_invalid'];
+/** P-TARGET-MIN: the lowest target allowed once the monitor has a start price, rounded up to a whole minor unit. */
+export const minTarget = (startMinor: number, params = DEFAULT_MONITOR_PARAMS) => Math.ceil((startMinor * params.targetMinPercent) / 100);
+
+/** A-01. `startMinor` is the monitor's start price; without one (a new monitor) P-TARGET-MIN is not checked. */
+export function validateCondition(c: ConditionInput, params = DEFAULT_MONITOR_PARAMS, startMinor: number | null = null): ConditionProblem[] {
+  if (c.type === 'target') {
+    if (!Number.isSafeInteger(c.targetMinor) || c.targetMinor <= 0) return ['target_invalid'];
+    return startMinor !== null && c.targetMinor < minTarget(startMinor, params) ? ['target_too_low'] : [];
+  }
   if (c.type === 'drop') {
     const ok = Number.isInteger(c.dropPercent) && c.dropPercent >= params.dropMinPercent && c.dropPercent <= params.dropMaxPercent;
     return ok ? [] : ['drop_invalid'];

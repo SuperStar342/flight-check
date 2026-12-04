@@ -151,9 +151,10 @@ export function buildApp({ config, pool, now = Date.now, logger = false, airport
   app.post<{ Params: { id: string } }>('/v1/monitors/:id/condition', async (request, reply) => {
     const identity = await identify(pool, request.headers.authorization);
     const { condition } = conditionBody.parse(request.body);
-    const problems = validateCondition(condition, DEFAULT_MONITOR_PARAMS);
+    const { monitor } = await monitors.detail(identity.accountId, request.params.id); // 404 for other accounts' monitors
+    // P-TARGET-MIN is measured against the start price, once there is one.
+    const problems = validateCondition(condition, DEFAULT_MONITOR_PARAMS, monitor.startPriceMinor);
     if (problems.length) return reply.code(400).send({ error: { code: 'invalid_monitor', problems } });
-    await monitors.detail(identity.accountId, request.params.id); // 404 for other accounts' monitors
     await engine.editCondition(identity.accountId, request.params.id, condition);
     return { monitor: (await monitors.detail(identity.accountId, request.params.id)).monitor };
   });

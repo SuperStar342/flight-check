@@ -589,6 +589,10 @@
       "text": "目标价需要大于 0",
       "figma": "same"
     },
+    "c8.targetLow": {
+      "text": "目标价不能低于 {price}（起始价的 50%）",
+      "figma": "new"
+    },
     "c9.title": {
       "text": "已有相同的监测",
       "figma": "same"

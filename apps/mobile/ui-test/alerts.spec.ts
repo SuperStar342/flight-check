@@ -299,6 +299,35 @@ test('a duplicate offers to switch the existing monitor to the new condition (C9
   expect(calls.find((c) => c.path === '/v1/monitors/m-1/condition')?.body).toEqual({ condition: { type: 'any' } });
 });
 
+test('a target below half the start price is refused with the lowest allowed, in D19 and C9 (P-TARGET-MIN)', async ({ page }) => {
+  const calls = await mockApi(page, (c) => {
+    if (c.path === '/v1/monitors' && c.method === 'POST') return { status: 409, json: { error: { code: 'monitor_duplicate', monitorId: 'm-1' } } };
+    if (c.path === '/v1/monitors') return monitors(monitor());
+    if (c.path === '/v1/monitors/m-1') return { status: 200, json: detail(monitor()) };
+    if (c.path === '/v1/monitors/m-1/condition') return { status: 200, json: { monitor: monitor({ condition: { type: 'target', targetMinor: 76000 } }) } };
+    return undefined;
+  });
+  await ready(page, undefined, {
+    'monitor.draft': JSON.stringify({ trip: 'oneway', from: PEK, to: ICN, departDate: '2027-01-20', returnDate: null, cabin: 'economy', adults: 1, condition: 'target', target: '700', drop: '', submitKey: null, prefilled: true }),
+  });
+  // C9: the existing monitor started at ¥1,520, so ¥700 cannot be offered.
+  await page.goto('/create');
+  await page.getByRole('button', { name: '开始监测' }).click();
+  await expect(visible(page, '目标价不能低于 ¥760（起始价的 50%）')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^改为/ })).toHaveCount(0);
+  // D19: the same floor on save; exactly half is allowed.
+  await page.goto('/monitor/m-1');
+  await page.getByRole('button', { name: /提醒条件/ }).click();
+  await page.getByLabel('目标价（每位成人，含税）').fill('759');
+  await page.getByRole('button', { name: '保存' }).click();
+  await expect(visible(page, '目标价不能低于 ¥760（起始价的 50%）')).toBeVisible();
+  expect(calls.some((c) => c.path === '/v1/monitors/m-1/condition')).toBe(false);
+  await page.getByLabel('目标价（每位成人，含税）').fill('760');
+  await page.getByRole('button', { name: '保存' }).click();
+  await expect(visible(page, '已改为新条件，之后按新条件提醒')).toBeVisible();
+  expect(calls.find((c) => c.path === '/v1/monitors/m-1/condition')?.body).toEqual({ condition: { type: 'target', targetMinor: 76000 } });
+});
+
 test('onboarding asks for notifications after explaining them, then reports the answer (A3, A-09)', async ({ page }) => {
   const calls = await mockApi(page, (c) => (c.path === '/v1/sessions/anonymous' ? { status: 201, json: { token: TOKEN, accountId: 'a-1', kind: 'anonymous' } } : undefined));
   await page.addInitScript(() => {
