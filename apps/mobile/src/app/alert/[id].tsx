@@ -17,6 +17,7 @@ import { StateBlock } from '@/components/StateBlock';
 import { TrendBadge } from '@/components/TrendBadge';
 import { Txt } from '@/components/Txt';
 import { alertItemProps } from '@/lib/alertItems';
+import { bookButton } from '@/lib/booking';
 import { alertPrice, markRead, useAlerts, type AlertView } from '@/lib/alerts';
 import { isOffline } from '@/lib/cache';
 import { dropPrice } from '@/lib/condition';
@@ -85,7 +86,20 @@ export default function AlertDetail() {
     <Screen
       header={header}
       gap={space[5]}
-      footer={<Button variant="secondary" label={t('e7.detail')} onPress={() => router.push({ pathname: '/monitor/[id]', params: { id: alert.monitorId } })} />}
+      footer={
+        <>
+          {/* E7 → D14: booking starts on the route's detail, where the destinations and the freshness check live. */}
+          {monitor.query.data && monitor.query.data.monitor.status !== 'ended' && (alert.type === 'price' || alert.type === 'available') ? (
+            <Button
+              label={t(bookButton(monitor.query.data, isOffline(monitor.query)).label)}
+              external={bookButton(monitor.query.data, isOffline(monitor.query)).external}
+              disabled={isOffline(monitor.query)}
+              onPress={() => router.push({ pathname: '/monitor/[id]', params: { id: alert.monitorId, book: '1' } })}
+            />
+          ) : null}
+          <Button variant="secondary" label={t('e7.detail')} onPress={() => router.push({ pathname: '/monitor/[id]', params: { id: alert.monitorId } })} />
+        </>
+      }
     >
       {isOffline(monitor.query) ? <Banner kind="offline" title={t('common.offline.title')} body={t('d7.banner.body', { absTime: absTime(monitor.query.dataUpdatedAt) })} /> : null}
       {kind && then !== null && nowPrice ? (

@@ -70,7 +70,10 @@ export function audit(page: Page): Promise<AuditReport> {
     const width = document.documentElement.clientWidth;
     const amount = /(?:[A-Z]{2})?[¥$€]\d[\d,]*(?:\.\d+)?|\d+(?:\.\d+)?%/;
     const boxes: { label: string; l: number; t: number; r: number; b: number }[] = [];
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    // With a sheet open, what lies under its scrim is not readable: check the sheet only.
+    const dialogs = [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].filter(shown);
+    const root = dialogs[dialogs.length - 1] ?? document.body;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const el = node.parentElement;
       const value = node.textContent?.trim();
@@ -111,7 +114,7 @@ export function audit(page: Page): Promise<AuditReport> {
         }
       }
     }
-    for (const path of document.querySelectorAll('svg path[stroke]')) {
+    for (const path of root.querySelectorAll('svg path[stroke]')) {
       if (!shown(path.closest('svg') ?? path) || path.getAttribute('d')?.includes('H358')) continue;
       const color = parse(getComputedStyle(path).stroke);
       if (!color) continue;
@@ -120,7 +123,7 @@ export function audit(page: Page): Promise<AuditReport> {
       report.minIcon = Math.min(report.minIcon, r);
       if (r < 3) report.contrast.push(`icon ${where(path)} ${r.toFixed(2)}`);
     }
-    for (const el of document.querySelectorAll('button, a[href], input, [role="button"], [role="link"], [role="switch"], [role="radio"], [role="tab"]')) {
+    for (const el of root.querySelectorAll('button, a[href], input, [role="button"], [role="link"], [role="switch"], [role="radio"], [role="tab"]')) {
       if (!shown(el)) continue;
       report.controls++;
       const r = el.getBoundingClientRect();

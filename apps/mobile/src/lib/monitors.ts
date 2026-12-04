@@ -35,6 +35,10 @@ export interface Monitor {
   readonly source: { readonly name: string; readonly kind: 'live' | 'cached'; readonly staleAfterMs: number };
   /** The current condition version and the price of its last counted alert (A-13, E8). */
   readonly alerting?: { readonly version: number; readonly metOnEdit: boolean; readonly last: { readonly priceMinor: number; readonly at: string } | null };
+  /** J-05: the price noted when it ended as booked; only for the user. */
+  readonly bookedPriceMinor?: number | null;
+  /** J-04: false once "don't ask again" was chosen on D17. */
+  readonly askBooked?: boolean;
 }
 
 export interface MonitorDetail {
@@ -46,6 +50,8 @@ export interface MonitorDetail {
   readonly summary: { readonly days: number; readonly checks: number; readonly alerts: number | null } | null;
   /** E8: changes held back since the last alert, newest first (at most 5). */
   readonly suppressed?: readonly { readonly reason: 'not_rearmed' | 'cooldown'; readonly priceMinor: number; readonly at: string }[];
+  /** D14 second group: licensed destinations for this route (J-01); null once ended. */
+  readonly booking?: { readonly destinations: readonly { readonly id: string; readonly name: string; readonly url: string }[] } | null;
 }
 
 /** F-07: computed when shown, never stored. */

@@ -1,6 +1,6 @@
 // D 组详情：D1 默认、D2 加载（超过 P-SKELETON 转 D6）、D3 历史为空、D4 过期、D5 抓取失败、D6 加载失败、D9 无报价、D11 已暂停、
 // D12 已结束（汇总、再建、删除记录 MS-13）、D13 币种不一致、D18 结束确认。
-// D7 无网络、D8 通知被拒、D19 改提醒条件。去预订（D14–D17）在 M4-4 和跳转规则一起做。
+// D7 无网络、D8 通知被拒、D19 改提醒条件。去预订：D14 选择去处、D15 价格已过期、D16 打不开、D17 订好了吗（M4-4）。
 import { radius, space, t } from '@flightcheck/design';
 import { DEFAULT_FETCH_PARAMS, formatPercent, priceDelta } from '@flightcheck/domain';
 import { useQueryClient } from '@tanstack/react-query';
@@ -8,6 +8,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Banner } from '@/components/Banner';
+import { BookedSheet } from '@/components/BookedSheet';
+import { BookingSheet, type BookingStep } from '@/components/BookingSheet';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { ConditionSheet } from '@/components/ConditionSheet';
@@ -22,12 +24,15 @@ import { Screen } from '@/components/Screen';
 import { SkeletonCard } from '@/components/SkeletonCard';
 import { SourceTag } from '@/components/SourceTag';
 import { StateBlock } from '@/components/StateBlock';
+import { Toast } from '@/components/Toast';
 import { TrendBadge } from '@/components/TrendBadge';
 import { Txt } from '@/components/Txt';
 import { errorNumber } from '@/lib/api';
+import { bookButton, bookingChoices, needsRefreshFirst, routeText } from '@/lib/booking';
 import { failedEmpty, isOffline } from '@/lib/cache';
 import { absTime, cabinName, conditionNote, formatDay, price, relTime } from '@/lib/format';
 import { draftStore } from '@/lib/draft';
+import { copyText } from '@/lib/handoff';
 import { deleteMonitor, isPriceStale, monitorAction, refreshMonitor, useMonitor, type MonitorDetail } from '@/lib/monitors';
 import { refetchFresh, useSkeletonLimit } from '@/lib/skeleton';
 import { useTheme } from '@/theme/theme';
@@ -99,14 +104,21 @@ export default function MonitorScreen() {
   const router = useRouter();
   const client = useQueryClient();
   const { c } = useTheme();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // ask=booked: back from a hand-off (J-04, D17). book=1: "去预订" from an alert (E7 → D14).
+  const { id, ask, book } = useLocalSearchParams<{ id: string; ask?: string; book?: string }>();
   const { session, query } = useMonitor(id);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const [bookStep, setBookStep] = useState<BookingStep | null>(null);
+  // Each request from the route params is acted on once.
+  const [askDone, setAskDone] = useState(false);
+  const [bookDone, setBookDone] = useState(false);
+  const [toast, setToast] = useState<{ text: string; ok: boolean } | null>(null);
   const autoRefreshed = useRef(false);
+  const autoCopied = useRef(false);
   const token = session.data?.token;
   const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const reload = () => {
@@ -129,6 +141,39 @@ export default function MonitorScreen() {
     if (!query.data || autoRefreshed.current || query.data.monitor.status !== 'active') return;
     autoRefreshed.current = true;
     void refresh('auto');
+  });
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4_000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const copied = (ok: boolean) => setToast({ text: t(ok ? 'd.copied' : 'd.copy.failed'), ok });
+
+  // J-01, F-08: no destination at all means copying the route; a live price older than an hour asks to refresh first (D15).
+  const firstStep = (d: MonitorDetail, at: number): BookingStep | 'copy' => {
+    const { source, others } = bookingChoices(d);
+    if (!source && !others.length) return 'copy';
+    return source && needsRefreshFirst(d.monitor, at) ? 'stale' : 'choose';
+  };
+  const startBooking = (d: MonitorDetail, at: number) => {
+    const step = firstStep(d, at);
+    if (step === 'copy') void copyText(routeText(d.monitor)).then(copied);
+    else setBookStep(step);
+  };
+
+  // E7 "去预订" arrives with book=1; D17 arrives with ask=booked after a hand-off (J-04).
+  const ready = query.data && !isOffline(query) && query.data.monitor.status !== 'ended' ? query.data : null;
+  const requested = ready && book === '1' && !bookDone ? firstStep(ready, query.dataUpdatedAt) : null;
+  const askOpen = ready !== null && ask === 'booked' && !askDone && ready.monitor.askBooked !== false;
+  useEffect(() => {
+    if (requested !== 'copy' || !ready || autoCopied.current) return;
+    autoCopied.current = true;
+    void copyText(routeText(ready.monitor)).then((ok) => {
+      setBookDone(true);
+      copied(ok);
+    });
   });
 
   const act = async (action: 'pause' | 'resume' | 'end') => {
@@ -234,7 +279,11 @@ export default function MonitorScreen() {
       m.endReason === 'expired' ? (
         <Banner kind="info" title={t('d12.banner.title')} body={t('d12.banner.body', { date: formatDay(m.query.departDate) })} />
       ) : (
-        <Banner kind="info" title={t('d12.banner.ended')} />
+        <Banner
+          kind="info"
+          title={t('d12.banner.ended')}
+          {...(m.endReason === 'booked' && m.bookedPriceMinor ? { body: t('card.note.booked', { price: price(m.bookedPriceMinor, cur) }) } : {})}
+        />
       );
   } else if (m.status === 'paused') {
     banner = <Banner kind="info" icon="pause" title={t('d11.banner.title')} body={t('d11.banner.body')} />;
@@ -269,8 +318,20 @@ export default function MonitorScreen() {
     );
   }
 
+  // D1 bottom: book (D14/D15), or copy the route when there is nowhere to go (J-01); D9 offers only other platforms.
+  const bookBtn = bookButton(detail, offline);
+  const footer =
+    m.status === 'ended' ? (
+      toast ? <Toast icon={toast.ok ? 'check' : 'warning'} text={toast.text} /> : undefined
+    ) : (
+      <>
+        {toast ? <Toast icon={toast.ok ? 'check' : 'warning'} text={toast.text} /> : null}
+        <Button label={t(bookBtn.label)} external={bookBtn.external} disabled={offline} onPress={() => startBooking(detail, now)} />
+      </>
+    );
+
   return (
-    <Screen header={header} gap={space[5]}>
+    <Screen header={header} gap={space[5]} {...(footer ? { footer } : {})}>
       {offline ? <Banner kind="offline" title={t('common.offline.title')} body={t('d7.banner.body', { absTime: absTime(query.dataUpdatedAt) })} /> : null}
       {m.status === 'active' ? <NotifyBanner title={t('d8.banner.body')} /> : null}
       {banner}
@@ -392,6 +453,35 @@ export default function MonitorScreen() {
           </View>
         ) : null}
       </View>
+      <BookingSheet
+        detail={detail}
+        step={bookStep ?? (requested === 'copy' ? null : requested)}
+        now={now}
+        onClose={() => {
+          setBookStep(null);
+          setBookDone(true);
+        }}
+        onRefresh={() => {
+          setBookStep(null);
+          setBookDone(true);
+          void refresh('manual');
+        }}
+        onCopied={copied}
+      />
+      <BookedSheet
+        monitor={m}
+        token={token}
+        visible={askOpen}
+        onClose={() => {
+          setAskDone(true);
+          reload();
+        }}
+        onBooked={() => {
+          setAskDone(true);
+          reload();
+          router.replace({ pathname: '/', params: { tab: 'ended' } });
+        }}
+      />
       <ConditionSheet
         monitor={m}
         token={token}

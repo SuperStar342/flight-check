@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AlertsBridge } from '@/components/AlertsBridge';
+import { BookingReturn } from '@/components/BookingReturn';
 import { OnboardingProvider, useOnboarding } from '@/lib/onboarding';
 import { showGallery } from '@/lib/flags';
 import { useAppFonts } from '@/theme/fonts';
@@ -46,6 +47,7 @@ function Routes() {
         </Stack.Protected>
       </Stack>
       {done ? <AlertsBridge /> : null}
+      {done ? <BookingReturn /> : null}
     </>
   );
 }

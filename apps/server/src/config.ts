@@ -14,6 +14,8 @@ export interface Config {
   readonly port: number;
   readonly databaseUrl: string;
   readonly devOrigins: readonly string[];
+  /** M4-4: the mock booking page this server serves outside production; null in production. */
+  readonly devBookUrl: string | null;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
@@ -24,5 +26,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     port: v.PORT,
     databaseUrl: v.DATABASE_URL,
     devOrigins: v.NODE_ENV === 'production' ? [] : v.DEV_ORIGINS.split(',').filter(Boolean),
+    // The phone reaches this through adb reverse, the web preview directly.
+    devBookUrl: v.NODE_ENV === 'production' ? null : `http://localhost:${v.PORT}/dev/book`,
   };
 }

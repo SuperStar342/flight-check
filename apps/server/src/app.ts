@@ -5,9 +5,10 @@ import { z } from 'zod';
 import { Alerts } from './alerts.ts';
 import { AirportDirectory } from './airports.ts';
 import type { Config } from './config.ts';
+import { Destinations } from './destinations.ts';
 import { HttpError } from './errors.ts';
 import { deviceBody as deviceSettingsBody, Inbox, settingsBody } from './inbox.ts';
-import { IDEMPOTENCY_KEY, monitorBody, Monitors } from './monitors.ts';
+import { askBookedBody, bookedBody, IDEMPOTENCY_KEY, monitorBody, Monitors } from './monitors.ts';
 import { RateLimiter } from './rate-limit.ts';
 import { createAnonymous, identify } from './sessions.ts';
 
@@ -21,7 +22,20 @@ export interface AppDeps {
   readonly source?: SourceDeclaration | null;
   /** The alert engine shared with the fetcher; one is made here when absent. */
   readonly alerts?: Alerts;
+  /** D14 second group (J-01); read from data/destinations.json when absent. */
+  readonly destinations?: Destinations;
 }
+
+const DESTINATIONS_FILE = new URL('../data/destinations.json', import.meta.url);
+const DEV_BOOK_PARAMS = ['from', 'to', 'date', 'return', 'cabin', 'adults', 'flight'] as const;
+function loadDestinations(config: Config, app: FastifyInstance): Destinations {
+  const { destinations, dropped } = Destinations.fromFile(DESTINATIONS_FILE, { env: config.env, devBookUrl: config.devBookUrl });
+  // J-01: an entry without a licence record, or with a link that could carry more than the route, never shows.
+  for (const d of dropped) app.log.warn({ destination: d.id, reason: d.reason }, 'destination left out');
+  return destinations;
+}
+
+const escapeHtml = (v: string) => v.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
 const searchQuery = z.strictObject({ q: z.string().max(40) });
 const refreshBody = z.strictObject({ mode: z.enum(['manual', 'auto']) });
@@ -34,14 +48,15 @@ const deviceBody = z.strictObject({
   locale: z.string().regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/).max(35),
 });
 
-export function buildApp({ config, pool, now = Date.now, logger = false, airports, source = null, alerts }: AppDeps): FastifyInstance {
+export function buildApp({ config, pool, now = Date.now, logger = false, airports, source = null, alerts, destinations }: AppDeps): FastifyInstance {
   // 请求日志只记方法和路径（不含查询参数），不记 IP 与请求头。
   const serializers = { req: (r: { method: string; url: string }) => ({ method: r.method, url: r.url.split('?')[0] ?? '' }) };
   const app = Fastify({ logger: logger ? { serializers } : false, bodyLimit: 16 * 1024 });
   const signups = new RateLimiter(10, 60_000, now);
   // 起草的中文名没核对前不进正式环境（M2-5）。
   const directory = airports ?? AirportDirectory.load(config.env !== 'production');
-  const monitors = new Monitors(pool, directory, now, source);
+  const places = destinations ?? loadDestinations(config, app);
+  const monitors = new Monitors(pool, directory, now, source, places);
   const engine = alerts ?? new Alerts({ pool, now, source });
   const inbox = new Inbox(pool, directory, now, source);
 
@@ -149,6 +164,36 @@ export function buildApp({ config, pool, now = Date.now, logger = false, airport
     await engine.firstSeen(identity.accountId, request.params.id);
     return reply.code(204).send();
   });
+
+  // D17 (J-04, J-05, M-07).
+  app.post<{ Params: { id: string } }>('/v1/monitors/:id/booked', async (request) => {
+    const identity = await identify(pool, request.headers.authorization);
+    const { paidMinor } = bookedBody.parse(request.body);
+    return { monitor: await monitors.booked(identity.accountId, request.params.id, paidMinor) };
+  });
+
+  app.post<{ Params: { id: string } }>('/v1/monitors/:id/booking-ask', async (request) => {
+    const identity = await identify(pool, request.headers.authorization);
+    const { ask } = askBookedBody.parse(request.body);
+    return { monitor: await monitors.setAskBooked(identity.accountId, request.params.id, ask) };
+  });
+
+  // M4-4: a stand-in booking page for development, so the hand-off and D17 can be walked through. Never in production.
+  if (config.devBookUrl) {
+    app.get('/dev/book', async (request, reply) => {
+      const q = request.query as Record<string, unknown>;
+      const rows = DEV_BOOK_PARAMS.filter((k) => typeof q[k] === 'string' && q[k] !== '')
+        .map((k) => `<tr><th>${k}</th><td>${escapeHtml(String(q[k]))}</td></tr>`)
+        .join('');
+      return reply
+        .type('text/html; charset=utf-8')
+        .send(
+          `<!doctype html><html lang="zh-CN"><meta name="viewport" content="width=device-width,initial-scale=1"><title>开发用模拟预订页</title>` +
+            `<body style="font-family:sans-serif;padding:24px;line-height:1.6"><h1>开发用模拟预订页</h1><p>这不是真实平台，只用来走通「去预订」和「订好了吗」。这里不能下单。</p>` +
+            `<table>${rows}</table><p>看完后切回 FlightCheck。</p></body></html>`,
+        );
+    });
+  }
 
   app.get('/v1/alerts', async (request) => {
     const identity = await identify(pool, request.headers.authorization);

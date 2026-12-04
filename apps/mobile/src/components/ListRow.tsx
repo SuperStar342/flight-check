@@ -1,4 +1,4 @@
-import { sizes, space, type IconName } from '@flightcheck/design';
+import { sizes, space, t, type IconName } from '@flightcheck/design';
 import { View } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { Icon } from './Icon';
@@ -13,9 +13,11 @@ export interface ListRowProps {
   onPress?: () => void;
   /** 会离开 App 时的朗读补充。 */
   a11yHint?: string;
+  /** R-24：点了会离开 App，用离开标记代替箭头，朗读也说明。 */
+  external?: boolean;
 }
 
-export function ListRow({ title, sub, value, icon, onPress, a11yHint }: ListRowProps) {
+export function ListRow({ title, sub, value, icon, onPress, a11yHint, external = false }: ListRowProps) {
   const { c } = useTheme();
   const body = (
     <>
@@ -33,7 +35,7 @@ export function ListRow({ title, sub, value, icon, onPress, a11yHint }: ListRowP
           {value}
         </Txt>
       ) : null}
-      {onPress ? <Icon name="chevron-right" color="ink-500" /> : null}
+      {onPress ? <Icon name={external ? 'external' : 'chevron-right'} color="ink-500" /> : null}
     </>
   );
   const style = {
@@ -49,7 +51,7 @@ export function ListRow({ title, sub, value, icon, onPress, a11yHint }: ListRowP
   return (
     <Touch
       role="button"
-      aria-label={[title, sub, value, a11yHint].filter(Boolean).join('，')}
+      aria-label={[title, sub, value, a11yHint, external ? t('common.leaveApp.a11y') : undefined].filter(Boolean).join('，')}
       onPress={onPress}
       style={[style, { outlineOffset: -2 }]}
       pressedStyle={{ backgroundColor: c['surface-300'] }}

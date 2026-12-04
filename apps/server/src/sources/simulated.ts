@@ -13,6 +13,8 @@ export interface SimulatedOptions {
   readonly now: () => number;
   readonly kind?: 'live' | 'cached';
   readonly sleep?: (ms: number) => Promise<void>;
+  /** Development only: offers link to this mock booking page, so D14's first group can be walked through. */
+  readonly linkBase?: string;
 }
 
 // 虚构航司，航班号故意不用真实格式。
@@ -83,7 +85,9 @@ export class SimulatedSource implements FareSource {
           taxIncluded: true,
           priceTime,
           expiresAt: null,
-          deepLink: null,
+          deepLink: this.#options.linkBase
+            ? `${this.#options.linkBase}?${new URLSearchParams({ from: query.origin, to: query.destination, date: query.departDate, return: query.returnDate ?? '', cabin: query.cabin, adults: String(query.adults), flight: c.flightNumber }).toString()}`
+            : null,
         };
       }),
     };

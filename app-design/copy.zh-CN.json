@@ -857,6 +857,22 @@
       "text": "复制航线信息",
       "figma": "same"
     },
+    "d.copied": {
+      "text": "已复制航线信息",
+      "figma": "new"
+    },
+    "d.copy.text": {
+      "text": "{fromCity}（{from}）→ {toCity}（{to}），{date} 出发{back}，{cabin}，{pax}",
+      "figma": "new"
+    },
+    "d.copy.back": {
+      "text": "，{date} 返回",
+      "figma": "new"
+    },
+    "d.copy.failed": {
+      "text": "没能复制，请手动记下航线信息",
+      "figma": "new"
+    },
     "d4.banner.body": {
       "text": "最近一次成功查询在{relTime}。过期价格不触发提醒，预订前请先刷新。",
       "figma": "R-02"
@@ -1044,6 +1060,14 @@
     "d17.never": {
       "text": "不再询问",
       "figma": "same"
+    },
+    "d17.failed": {
+      "text": "没有保存成功，请重试",
+      "figma": "new"
+    },
+    "d17.invalid": {
+      "text": "请填写大于 0 的金额，或留空",
+      "figma": "new"
     },
     "d18.title": {
       "text": "结束这个监测？",

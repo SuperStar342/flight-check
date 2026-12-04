@@ -40,6 +40,7 @@ export function cardProps(m: Monitor, now: number, onPress: () => void, offline 
       ...common,
       state: 'ended',
       status: t(ENDED_STATUS[m.endReason ?? ''] ?? 'card.status.ended'),
+      ...(m.endReason === 'booked' && m.bookedPriceMinor ? { note: t('card.note.booked', { price: price(m.bookedPriceMinor, m.query.currency) }) } : {}),
       time:
         m.endReason === 'expired' || !m.endedAt
           ? t('card.time.expired', { date: formatDay(m.query.departDate) })

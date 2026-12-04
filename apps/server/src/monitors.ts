@@ -20,6 +20,7 @@ import {
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
 import type { AirportDirectory, AirportView } from './airports.ts';
+import { Destinations, type DestinationView } from './destinations.ts';
 import { HttpError } from './errors.ts';
 
 export const monitorBody = z.strictObject({
@@ -61,7 +62,14 @@ export interface MonitorView {
   readonly source: { readonly name: string; readonly kind: 'live' | 'cached'; readonly staleAfterMs: number };
   /** The current condition's last counted alert, and whether a new condition was already met when set (A-13). */
   readonly alerting: { readonly version: number; readonly metOnEdit: boolean; readonly last: { readonly priceMinor: number; readonly at: string } | null };
+  /** J-05: the price the user chose to note when ending it as booked; only shown to them. */
+  readonly bookedPriceMinor: number | null;
+  /** J-04: false once the user said "don't ask again" on D17. */
+  readonly askBooked: boolean;
 }
+
+export const bookedBody = z.strictObject({ paidMinor: z.number().int().positive().max(10_000_000_000).nullable() });
+export const askBookedBody = z.strictObject({ ask: z.boolean() });
 
 export interface Outcome {
   readonly status: number;
@@ -102,6 +110,8 @@ interface MonitorRow {
   prev_time: Date | null;
   other_minor: string | null;
   other_currency: string | null;
+  booked_price_minor: string | null;
+  ask_booked: boolean;
 }
 
 // The route stays shared after a monitor ends (F-01); an ended monitor shows only what was checked while it ran (M-07, D12).
@@ -114,7 +124,7 @@ const SELECT = `
          q.cabin, q.adults, q.currency, c.type, c.target_minor, c.drop_percent, c.version, c.met_on_edit, c.last_price_minor, c.last_at, m.expires_at, m.created_at,
          m.ended_at, m.start_price_minor, m.query_key_id, q.health, q.consecutive_failures, q.last_checked_at, q.next_check_at,
          lv.amount_minor as price_minor, lv.price_time, lv.checked_at as price_checked_at, pv.amount_minor as prev_minor, pv.price_time as prev_time,
-         lc.amount_minor as other_minor, lc.currency as other_currency
+         lc.amount_minor as other_minor, lc.currency as other_currency, m.booked_price_minor, m.ask_booked
     from monitors m
     join query_keys q on q.id = m.query_key_id
     join conditions c on c.monitor_id = m.id and c.is_current
@@ -134,18 +144,24 @@ export class Monitors {
   private readonly now: () => number;
   private readonly params: MonitorParams;
   private readonly sourceInfo: MonitorView['source'];
+  private readonly destinations: Destinations;
+  /** The source's terms allow linking to its booking pages (D14 first group). */
+  private readonly sourceLinks: boolean;
 
   constructor(
     pool: Pool,
     airports: AirportDirectory,
     now: () => number,
     source: SourceDeclaration | null,
+    destinations: Destinations = new Destinations([]),
     params: MonitorParams = DEFAULT_MONITOR_PARAMS,
   ) {
     this.pool = pool;
     this.airports = airports;
     this.now = now;
     this.params = params;
+    this.destinations = destinations;
+    this.sourceLinks = source?.allows.link ?? false;
     const kind = source?.kind ?? 'live';
     this.sourceInfo = { name: source?.name ?? '', kind, staleAfterMs: staleAfter(kind, null) };
   }
@@ -192,7 +208,14 @@ export class Monitors {
     const offerRow = offers?.rows[0];
     return {
       monitor: this.view(row),
-      offers: offerRow ? { checkedAt: offerRow.checked_at.toISOString(), list: [...offerRow.offers].sort((a, b) => a.amountMinor - b.amountMinor) } : null,
+      offers: offerRow
+        ? {
+            checkedAt: offerRow.checked_at.toISOString(),
+            list: [...offerRow.offers].map((o) => (this.sourceLinks ? o : { ...o, deepLink: null })).sort((a, b) => a.amountMinor - b.amountMinor),
+          }
+        : null,
+      // D14 second group (J-01); an ended monitor has nothing to book.
+      booking: ended ? null : { destinations: this.destinations.for(this.view(row).query) satisfies DestinationView[] },
       history: points,
       // D12: days started, every check made while it ran (failures included), alerts that counted.
       summary:
@@ -231,6 +254,24 @@ export class Monitors {
       // MS-06: resuming schedules a query at once (the scheduler skipped this key while paused).
       if (action === 'resume') await this.pool.query(`update query_keys set next_check_at = $2 where id = $1`, [row.query_key_id, new Date(nowMs)]);
     }
+    return this.view(await this.own(accountId, id));
+  }
+
+  /** D17 "booked, end it" (M-07): ends the monitor as booked, with the price the user chose to note (J-05). */
+  async booked(accountId: string, id: string, paidMinor: number | null): Promise<MonitorView> {
+    const row = await this.own(accountId, id);
+    if (row.status === 'ended') throw new HttpError(409, 'monitor_ended');
+    await this.pool.query(
+      `update monitors set status = 'ended', end_reason = 'booked', ended_at = $2, booked_price_minor = $3 where id = $1 and status <> 'ended'`,
+      [id, new Date(this.now()), paidMinor],
+    );
+    return this.view(await this.own(accountId, id));
+  }
+
+  /** D17 "don't ask again", remembered per monitor (J-04). */
+  async setAskBooked(accountId: string, id: string, ask: boolean): Promise<MonitorView> {
+    await this.own(accountId, id);
+    await this.pool.query(`update monitors set ask_booked = $2 where id = $1`, [id, ask]);
     return this.view(await this.own(accountId, id));
   }
 
@@ -303,6 +344,8 @@ export class Monitors {
         metOnEdit: r.met_on_edit,
         last: r.last_price_minor === null || r.last_at === null ? null : { priceMinor: Number(r.last_price_minor), at: r.last_at.toISOString() },
       },
+      bookedPriceMinor: r.booked_price_minor === null ? null : Number(r.booked_price_minor),
+      askBooked: r.ask_booked,
     };
   }
 

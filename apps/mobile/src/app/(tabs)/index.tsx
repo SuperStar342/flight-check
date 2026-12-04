@@ -1,7 +1,7 @@
 // B1 列表、B2 加载、B3 空、B4 失败、B5 过期、B6 无网络、B7 通知被拒、B8 抓取失败与暂停、B9 已结束。
 import { space, t } from '@flightcheck/design';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Banner } from '@/components/Banner';
@@ -30,7 +30,14 @@ export default function Monitors() {
   const router = useRouter();
   const client = useQueryClient();
   const { session, query } = useMonitors();
-  const [tab, setTab] = useState<'open' | 'ended'>('open');
+  // tab=ended: arriving from D17 after ending a monitor as booked (B9).
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<'open' | 'ended'>(params.tab === 'ended' ? 'ended' : 'open');
+  const [seenTab, setSeenTab] = useState(params.tab);
+  if (params.tab !== seenTab) {
+    setSeenTab(params.tab);
+    if (params.tab === 'ended') setTab('ended');
+  }
   const now = query.dataUpdatedAt;
   const header = (
     <NavBar kind="root" title={t('b.nav')} {...(query.data?.monitors.length ? { action: { icon: 'refresh', label: t('b5.banner.action'), onPress: () => void query.refetch() } } : {})} />
