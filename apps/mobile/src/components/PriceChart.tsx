@@ -11,7 +11,8 @@ export interface PricePoint {
 
 /**
  * Step line of valid prices (D1). Gaps longer than `gapMs` break the line instead of
- * interpolating (d.hist.gap). A dashed line marks the target when there is one.
+ * interpolating (d.hist.gap); a price with a gap on both sides is drawn as a dot, so it does not vanish.
+ * A dashed line marks the target when there is one.
  */
 export function PriceChart({ points, target, gapMs, label }: { points: readonly PricePoint[]; target: number | null; gapMs: number; label: string }) {
   const { c } = useTheme();
@@ -27,10 +28,14 @@ export function PriceChart({ points, target, gapMs, label }: { points: readonly 
   const x = (t: number) => pad + ((t - t0) / (t1 - t0 || 1)) * (width - 2 * pad);
   const y = (a: number) => pad + (1 - (a - lo) / span) * (height - 2 * pad);
   let d = '';
+  const alone: PricePoint[] = [];
   points.forEach((p, i) => {
     const prev = points[i - 1];
-    if (!prev || p.t - prev.t > gapMs) d += `M${x(p.t)},${y(p.amount)}`;
+    const next = points[i + 1];
+    const startsRun = !prev || p.t - prev.t > gapMs;
+    if (startsRun) d += `M${x(p.t)},${y(p.amount)}`;
     else d += `H${x(p.t)}V${y(p.amount)}`;
+    if (startsRun && (!next || next.t - p.t > gapMs)) alone.push(p);
   });
   const low = points.reduce<PricePoint | null>((m, p) => (m === null || p.amount < m.amount ? p : m), null);
   return (
@@ -41,6 +46,9 @@ export function PriceChart({ points, target, gapMs, label }: { points: readonly 
             <Line x1={pad} x2={width - pad} y1={y(target)} y2={y(target)} stroke={c['ink-500']} strokeWidth={1} strokeDasharray="4 4" />
           )}
           <Path d={d} stroke={c['brand-primary']} strokeWidth={2} fill="none" />
+          {alone.map((p) => (
+            <Circle key={p.t} testID="chart-alone" cx={x(p.t)} cy={y(p.amount)} r={2.5} fill={c['brand-primary']} />
+          ))}
           {low ? <Circle cx={x(low.t)} cy={y(low.amount)} r={4} fill={c['brand-primary']} /> : null}
         </Svg>
       ) : null}

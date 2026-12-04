@@ -127,6 +127,19 @@ test('detail shows price, comparison, history, stats and flights cheapest first 
   expect(calls.filter((c) => c.path.endsWith('/refresh')).map((c) => c.body)).toEqual([{ mode: 'auto' }]); // F-09 on open
 });
 
+test('a price cut off by gaps on both sides still shows, as a dot, without a line across the gap (d.hist.gap, device walk-through)', async ({ page }) => {
+  const points = [30 * HOUR, 2 * HOUR, HOUR - 30 * 60_000].map((ago, i) => ({ priceTime: iso(ago), amountMinor: 152000 - i * 5000 }));
+  await mockApi(page, (c) => (c.path.endsWith('/refresh') ? { status: 200, json: { scheduled: false } } : { status: 200, json: { ...detail(monitor()), history: points } }));
+  await ready(page);
+  await page.goto('/monitor/m-1');
+  const chart = page.getByRole('img', { name: '价格历史，3 个价格' });
+  await expect(chart).toBeVisible();
+  // 30 h → 2 h is longer than two fetch intervals (12 h): the first price stands alone and gets a dot; the other two are joined.
+  await expect(chart.locator('[data-testid="chart-alone"]')).toHaveCount(1);
+  const d = await chart.locator('path').first().getAttribute('d');
+  expect(d?.match(/M/g)).toHaveLength(2);
+});
+
 test('detail states: one record, stale, failing, no offers, other currency, paused, ended (D3–D13)', async ({ page }) => {
   let d = detail(monitor(), 1);
   await mockApi(page, (c) => (c.path.endsWith('/refresh') ? { status: 200, json: { scheduled: false } } : { status: 200, json: d }));
