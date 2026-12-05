@@ -7,6 +7,13 @@ export function relTime(thenMs: number, nowMs: number): string {
   return t(r.unit === 'minute' ? 'time.minutes' : r.unit === 'hour' ? 'time.hours' : 'time.days', { n: r.value });
 }
 
+/** "3 小时" for how long something has lasted (F13); under a minute counts as 1 minute. */
+export function relDuration(sinceMs: number, nowMs: number): string {
+  const r = relativeTime(sinceMs, nowMs);
+  if (r.unit === 'now') return t('duration.minutes', { n: 1 });
+  return t(r.unit === 'minute' ? 'duration.minutes' : r.unit === 'hour' ? 'duration.hours' : 'duration.days', { n: r.value });
+}
+
 /** "UTC+8", "UTC+5:45", "UTC-3:30" for the airport row (C2). */
 export function formatOffset(minutes: number): string {
   const sign = minutes < 0 ? '-' : '+';

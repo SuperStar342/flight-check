@@ -1,4 +1,4 @@
-// B1 列表、B2 加载、B3 空、B4 失败、B5 过期、B6 无网络、B7 通知被拒、B8 抓取失败与暂停、B9 已结束。
+// B1 列表、B2 加载、B3 空、B4 失败、B5 过期、B6 无网络、B7 通知被拒、B8 抓取失败与暂停、B9 已结束；F13 数据源整体异常（F-11）。
 import { space, t } from '@flightcheck/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -15,7 +15,7 @@ import { StateBlock } from '@/components/StateBlock';
 import { Txt } from '@/components/Txt';
 import { errorNumber } from '@/lib/api';
 import { cardProps } from '@/lib/cards';
-import { absTime, relTime } from '@/lib/format';
+import { absTime, relDuration, relTime } from '@/lib/format';
 import { failedEmpty, isOffline } from '@/lib/cache';
 import { NotifyBanner } from '@/components/NotifyBanner';
 import { prefs } from '@/lib/prefs';
@@ -80,7 +80,7 @@ export default function Monitors() {
       </Screen>
     );
   }
-  const { monitors, counts } = query.data;
+  const { monitors, counts, source } = query.data;
   if (monitors.length === 0) {
     return (
       <Screen header={header} footer={add} center bottomInset={false}>
@@ -105,7 +105,11 @@ export default function Monitors() {
     <Screen header={header} footer={add} bottomInset={false}>
       {offline ? <Banner kind="offline" title={t('common.offline.title')} body={t('b6.banner.body', { absTime: absTime(query.dataUpdatedAt) })} /> : null}
       {b7}
-      {tab === 'open' && oldest !== null && !offline ? (
+      {/* F-11: one banner for the whole source instead of B5's "missed schedule". */}
+      {source?.state === 'down' && source.since && !offline ? (
+        <Banner kind="warn" title={t('f13.banner.title', { relDuration: relDuration(Date.parse(source.since), now) })} body={t('f13.banner.body')} />
+      ) : null}
+      {tab === 'open' && oldest !== null && !offline && source?.state !== 'down' ? (
         <Banner
           kind="warn"
           title={t('b5.banner.title')}

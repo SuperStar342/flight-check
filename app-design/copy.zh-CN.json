@@ -73,6 +73,18 @@
       "text": "{n} 天前",
       "figma": "same"
     },
+    "duration.minutes": {
+      "text": "{n} 分钟",
+      "figma": "new"
+    },
+    "duration.hours": {
+      "text": "{n} 小时",
+      "figma": "new"
+    },
+    "duration.days": {
+      "text": "{n} 天",
+      "figma": "new"
+    },
     "time.a11y": {
       "text": "{relTime}，{absTime}，{tz}",
       "figma": "new"

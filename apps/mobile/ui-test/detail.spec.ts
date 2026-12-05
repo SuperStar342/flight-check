@@ -98,6 +98,29 @@ test('cards show price, trend, condition gap and each health state (B1, B5, B8)'
   await expect(visible(page, '暂停期间不抓价也不提醒')).toBeVisible();
 });
 
+test('a source outage shows the F13 banner on the home screen instead of the stale-price warning (F-11)', async ({ page }) => {
+  const stale = monitor({ id: 'm-2', price: { amountMinor: 142100, priceTime: iso(10 * HOUR), checkedAt: iso(10 * HOUR), previousMinor: null, previousTime: null } });
+  let source: unknown = { state: 'down', since: iso(3 * HOUR) };
+  await mockApi(page, () => {
+    const r = list(monitor(), stale);
+    return { ...r, json: { ...r.json, source } };
+  });
+  await ready(page);
+  await page.goto('/');
+  await expect(visible(page, '数据源已 3 小时 没有更新')).toBeVisible();
+  await expect(visible(page, '期间不会发出价格提醒，恢复后自动继续。')).toBeVisible();
+  await expect(page.getByText('价格可能已变动').filter({ visible: true })).toHaveCount(0);
+  const r = await audit(page);
+  for (const key of ['overflow', 'clipped', 'overlap', 'small', 'contrast', 'notMono', 'unnamed'] as const) {
+    expect.soft(r[key], `F13 ${key}`).toEqual([]);
+  }
+
+  source = { state: 'ok', since: null };
+  await page.reload();
+  await expect(visible(page, '价格可能已变动')).toBeVisible();
+  await expect(page.getByText(/数据源已/).filter({ visible: true })).toHaveCount(0);
+});
+
 test('the first query leads to C15 with a price, or C11 without', async ({ page }) => {
   let m = monitor({ price: null, health: { state: 'pending', failures: 0, lastCheckedAt: null, nextCheckAt: null } });
   await mockApi(page, () => list(m));

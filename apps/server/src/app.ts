@@ -11,6 +11,7 @@ import { deviceBody as deviceSettingsBody, Inbox, settingsBody } from './inbox.t
 import { askBookedBody, bookedBody, IDEMPOTENCY_KEY, monitorBody, Monitors } from './monitors.ts';
 import { RateLimiter } from './rate-limit.ts';
 import { createAnonymous, identify } from './sessions.ts';
+import { SourceStatus } from './source-status.ts';
 
 export interface AppDeps {
   readonly config: Config;
@@ -24,6 +25,8 @@ export interface AppDeps {
   readonly alerts?: Alerts;
   /** D14 second group (J-01); read from data/destinations.json when absent. */
   readonly destinations?: Destinations;
+  /** F-11; one reading the same database is made here when absent. */
+  readonly sourceStatus?: SourceStatus;
 }
 
 const DESTINATIONS_FILE = new URL('../data/destinations.json', import.meta.url);
@@ -48,7 +51,7 @@ const deviceBody = z.strictObject({
   locale: z.string().regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/).max(35),
 });
 
-export function buildApp({ config, pool, now = Date.now, logger = false, airports, source = null, alerts, destinations }: AppDeps): FastifyInstance {
+export function buildApp({ config, pool, now = Date.now, logger = false, airports, source = null, alerts, destinations, sourceStatus }: AppDeps): FastifyInstance {
   // 请求日志只记方法和路径（不含查询参数），不记 IP 与请求头。
   const serializers = { req: (r: { method: string; url: string }) => ({ method: r.method, url: r.url.split('?')[0] ?? '' }) };
   const app = Fastify({ logger: logger ? { serializers } : false, bodyLimit: 16 * 1024 });
@@ -59,6 +62,7 @@ export function buildApp({ config, pool, now = Date.now, logger = false, airport
   const monitors = new Monitors(pool, directory, now, source, places);
   const engine = alerts ?? new Alerts({ pool, now, source });
   const inbox = new Inbox(pool, directory, now, source);
+  const status = sourceStatus ?? (source ? new SourceStatus(pool, now, source.id) : null);
 
   app.addHook('onRequest', async (request, reply) => {
     const origin = request.headers.origin;
@@ -118,7 +122,8 @@ export function buildApp({ config, pool, now = Date.now, logger = false, airport
 
   app.get('/v1/monitors', async (request) => {
     const identity = await identify(pool, request.headers.authorization);
-    return monitors.list(identity.accountId);
+    // F-11: the home screen shows F13 while the source is down.
+    return { ...(await monitors.list(identity.accountId)), source: status ? await status.current() : { state: 'ok', since: null } };
   });
 
   app.post('/v1/monitors', async (request, reply) => {

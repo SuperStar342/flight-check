@@ -7,6 +7,7 @@ import { buildApp } from '../src/app.ts';
 import { loadConfig } from '../src/config.ts';
 import { Fetcher } from '../src/fetcher.ts';
 import { migrate } from '../src/migrate.ts';
+import { SourceStatus } from '../src/source-status.ts';
 import { SimulatedSource, type Step } from '../src/sources/simulated.ts';
 import { createTestDatabase, type TestDatabase } from './database.ts';
 
@@ -22,6 +23,9 @@ let app: FastifyInstance;
 let clock = START;
 const now = () => clock;
 let step: Step = { kind: 'price', amountMinor: 210_000 };
+/** Per destination, overriding `step`. */
+let byDestination: Record<string, Step> = {};
+let status: SourceStatus;
 let pushed: PushMessage[] = [];
 let outcomes: PushOutcome[] = [];
 let alerts: Alerts;
@@ -35,9 +39,11 @@ afterAll(() => db.drop());
 beforeEach(async () => {
   clock = START;
   step = { kind: 'price', amountMinor: 210_000 };
+  byDestination = {};
   pushed = [];
   outcomes = [];
-  const source = new SimulatedSource({ script: () => step, now });
+  const source = new SimulatedSource({ script: (q) => byDestination[q.destination] ?? step, now });
+  status = new SourceStatus(db.pool, now, source.declaration.id);
   const push: PushProvider = {
     send: async (messages) => {
       const local = await new LocalPush((m) => pushed.push(m)).send(messages);
@@ -46,8 +52,8 @@ beforeEach(async () => {
   };
   alerts = new Alerts({ pool: db.pool, now, source: source.declaration, push });
   fetcher = new Fetcher({ pool: db.pool, source, now, random: () => 0.5, alerts });
-  app = buildApp({ config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: db.url }), pool: db.pool, now, airports, source: source.declaration, alerts });
-  await db.pool.query('truncate accounts, query_keys cascade');
+  app = buildApp({ config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: db.url }), pool: db.pool, now, airports, source: source.declaration, alerts, sourceStatus: status });
+  await db.pool.query('truncate accounts, query_keys, source_outages cascade');
 });
 
 const inject = (auth: string, method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: object) =>
@@ -88,6 +94,7 @@ async function check(at: number, price: number | Step) {
   step = typeof price === 'number' ? { kind: 'price', amountMinor: price } : price;
   await db.pool.query('update query_keys set next_check_at = $1', [new Date(at)]);
   await fetcher.tick();
+  await status.tick(); // as in main.ts: F-11 before alerts
   await alerts.tick();
 }
 
@@ -287,6 +294,37 @@ describe('other alert types (A-07, A-08, P-EXPIRY-NOTICE)', () => {
     await check(START + 31 * HOUR, 210_000);
     await check(START + 56 * HOUR, { kind: 'error' });
     expect((await brief(auth)).filter((a) => a.startsWith('outage'))).toHaveLength(2);
+  });
+
+  it('holds single outage alerts while the whole source is down, and for P-OUTAGE after it recovers (F-11)', async () => {
+    const auth = await device();
+    const a = await monitor(auth);
+    const b = await monitor(auth, undefined, { destination: 'ICN' });
+    await check(START, 210_000);
+    await check(START + 12 * HOUR, { kind: 'error' });
+    const sourceOf = async () => (await inject(auth, 'GET', '/v1/monitors')).json<{ source: unknown }>().source;
+    expect(await sourceOf()).toEqual({ state: 'ok', since: null }); // 2 requests: under the threshold
+    await check(START + 12 * HOUR + 30 * MIN, { kind: 'error' });
+    expect(await sourceOf()).toEqual({ state: 'down', since: new Date(START + 12 * HOUR).toISOString() });
+    await check(START + 24 * HOUR + MIN, { kind: 'error' });
+    await check(START + 30 * HOUR, { kind: 'error' });
+    expect(await brief(auth)).toEqual([]); // no "24 h without a price" for each monitor
+    byDestination = { ICN: { kind: 'error' } };
+    await check(START + 31 * HOUR, 210_000); // NRT answers again: the source is back
+    expect(await sourceOf()).toEqual({ state: 'ok', since: null });
+    await check(START + 50 * HOUR, 210_000);
+    expect(await brief(auth)).toEqual([]); // ICN still failing, but within 24 h of the recovery
+    await check(START + 56 * HOUR, 210_000);
+    const outages = (await list(auth)).alerts.filter((x) => x.type === 'outage') as (AlertRow & { monitorId: string })[];
+    expect(outages.map((x) => x.monitorId)).toEqual([b]);
+    expect(outages.map((x) => x.monitorId)).not.toContain(a);
+  });
+
+  it('does not call one broken route a source outage (P-SOURCE-DOWN needs 2 routes)', async () => {
+    const auth = await device();
+    await monitor(auth);
+    for (let i = 0; i < 4; i += 1) await check(START + i * 20 * MIN, { kind: 'error' });
+    expect((await inject(auth, 'GET', '/v1/monitors')).json<{ source: unknown }>().source).toEqual({ state: 'ok', since: null });
   });
 
   it('warns 24 h before expiry, once', async () => {

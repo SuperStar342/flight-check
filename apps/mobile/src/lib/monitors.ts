@@ -94,6 +94,8 @@ export interface MonitorList {
   readonly monitors: readonly Monitor[];
   readonly counts: { readonly open: number; readonly ended: number };
   readonly max: number;
+  /** F-11: down while every recent request to the source failed. */
+  readonly source: { readonly state: 'ok' | 'down'; readonly since: string | null };
 }
 
 export interface MonitorRequest extends RouteQuery {

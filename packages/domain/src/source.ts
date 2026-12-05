@@ -69,3 +69,29 @@ export function licenceProblems(d: SourceDeclaration): LicenceProblem[] {
   for (const k of ['schedule', 'storeHistory', 'display', 'notify'] as const) if (!d.allows[k]) problems.push(k);
   return problems;
 }
+
+/** P-SOURCE-DOWN (F-11). */
+export interface SourceHealthParams {
+  readonly windowMs: number;
+  readonly minRequests: number;
+  readonly minKeys: number;
+}
+
+export const DEFAULT_SOURCE_HEALTH: SourceHealthParams = { windowMs: 2 * 3_600_000, minRequests: 3, minKeys: 2 };
+
+/** The requests made in the last P-SOURCE-DOWN window. Only request errors count as failures. */
+export interface SourceWindow {
+  readonly requests: number;
+  readonly failures: number;
+  readonly keys: number;
+}
+
+/**
+ * F-11: every request in the window failed, with enough of them across enough routes, means the
+ * source is down; any request that did not fail means it is up; anything else keeps the old verdict.
+ */
+export function sourceVerdict(w: SourceWindow, p = DEFAULT_SOURCE_HEALTH): 'down' | 'up' | 'unchanged' {
+  if (w.requests === 0) return 'unchanged';
+  if (w.failures < w.requests) return 'up';
+  return w.requests >= p.minRequests && w.keys >= p.minKeys ? 'down' : 'unchanged';
+}

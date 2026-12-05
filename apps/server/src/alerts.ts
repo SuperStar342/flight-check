@@ -93,6 +93,13 @@ async function saveState(client: PoolClient, monitorId: string, version: number,
   ]);
 }
 
+/**
+ * A-08 with F-11: no single "no price for 24 h" alert while the source as a whole is down, or within
+ * P-OUTAGE after it recovered ($2 is now − P-OUTAGE).
+ */
+const OUTAGE_DUE = `not m.outage_alerted and coalesce(q.last_valid_at, m.created_at) <= $2 and m.created_at <= $2
+  and not exists (select 1 from source_outages s where s.ended_at is null or s.ended_at > $2)`;
+
 const NOTIFY_COLUMN: Record<AlertType, string> = { price: 'notify_price', available: 'notify_available', expiring: 'notify_expiring', outage: 'notify_outage' };
 const RETRY_BACKOFF_MS = [60_000, 5 * 60_000, 15 * 60_000];
 
@@ -258,12 +265,12 @@ export class Alerts {
     await this.#transaction(async (client) => {
       const { rows } = await client.query<{ id: string; account_id: string; version: number; kind: 'outage' | 'expiring' }>(
         `select m.id, m.account_id, c.version,
-                case when not m.outage_alerted and coalesce(q.last_valid_at, m.created_at) <= $2 and m.created_at <= $2 then 'outage' else 'expiring' end as kind
+                case when ${OUTAGE_DUE} then 'outage' else 'expiring' end as kind
            from monitors m
            join query_keys q on q.id = m.query_key_id
            join conditions c on c.monitor_id = m.id and c.is_current
           where m.status = 'active' and m.expires_at > $1
-            and ((not m.outage_alerted and coalesce(q.last_valid_at, m.created_at) <= $2 and m.created_at <= $2)
+            and ((${OUTAGE_DUE})
               or (not m.expiring_alerted and m.expires_at <= $3))
           for update of m skip locked`,
         [new Date(now), new Date(now - this.#params.outageMs), new Date(now + 24 * 3_600_000)],
@@ -351,7 +358,11 @@ export class Alerts {
         } else outcome = 'cancelled';
       }
     } else if (a.type === 'available') outcome = m.health === 'ok' && m.latest_time !== null && now - m.latest_time.getTime() <= this.#staleAfterMs ? 'done' : 'cancelled';
-    else if (a.type === 'outage') outcome = (m.last_valid_at ?? m.created_at).getTime() <= now - this.#params.outageMs ? 'done' : 'cancelled';
+    else if (a.type === 'outage') {
+      const since = now - this.#params.outageMs;
+      const sourceDown = (await client.query(`select 1 from source_outages where ended_at is null or ended_at > $1 limit 1`, [new Date(since)])).rowCount;
+      outcome = (m.last_valid_at ?? m.created_at).getTime() <= since && !sourceDown ? 'done' : 'cancelled';
+    }
     else outcome = 'done'; // expiring: still active and not yet expired
 
     // A-14: a cancelled price alert that nobody opened does not count; one that was opened does.
