@@ -1,4 +1,5 @@
 // C7 选择日期：按出发地当地日历，最早明天，最远 P-ADVANCE（M-04、T-06）。
+// C7a 选返程时把出发到返程画成一段区间（G-01）。
 import { radius, sizes, space, t } from '@flightcheck/design';
 import { DEFAULT_MONITOR_PARAMS, departWindow } from '@flightcheck/domain';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -44,6 +45,9 @@ export default function DatePicker() {
   const [picked, setPicked] = useState<string | null>(initial && initial >= earliest && initial <= window.latest ? initial : null);
   const [month, setMonth] = useState((picked ?? earliest).slice(0, 7));
   const leave = () => (router.canGoBack() ? router.back() : router.replace('/create'));
+  // C7a: the departure is already chosen, so the picker shows departure to return as one range.
+  const depart = isReturn ? draft.departDate : null;
+  const range = depart && picked ? { from: depart, to: picked } : null;
 
   const confirm = () => {
     if (!picked) return;
@@ -70,10 +74,18 @@ export default function DatePicker() {
   return (
     <Screen
       header={<NavBar kind="back" title={t(isReturn ? 'c7.nav.return' : 'c7.nav')} onLeave={leave} />}
-      footer={<Button label={picked ? t('c7.confirm', { date: formatDay(picked) }) : t('c.pick')} disabled={!picked} onPress={confirm} />}
+      footer={
+        <Button
+          label={range ? t('c7a.confirm', { date: formatDay(range.from), returnDate: formatDay(range.to) }) : picked ? t('c7.confirm', { date: formatDay(picked) }) : t('c.pick')}
+          disabled={!picked}
+          onPress={confirm}
+        />
+      }
     >
-      <Txt variant="caption" color="ink-700">
-        {t('c7.note', { city: draft.from?.city ?? tz, days: DEFAULT_MONITOR_PARAMS.advanceMaxDays })}
+      <Txt variant="caption" color="ink-700" aria-live="polite">
+        {range
+          ? t('c7a.range', { date: formatDay(range.from), returnDate: formatDay(range.to) })
+          : t('c7.note', { city: draft.from?.city ?? tz, days: DEFAULT_MONITOR_PARAMS.advanceMaxDays })}
       </Txt>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         {nav(t('c7.prev'), 'chevron-left', canPrev, -1)}
@@ -97,6 +109,8 @@ export default function DatePicker() {
                 if (!date) return <View key={`e${i}`} style={{ flex: 1 }} />;
                 const enabled = date >= earliest && date <= window.latest;
                 const selected = date === picked;
+                const end = selected || date === depart; // both ends of the range are filled
+                const inside = range !== null && date > range.from && date < range.to;
                 return (
                   <Touch
                     key={date}
@@ -112,10 +126,10 @@ export default function DatePicker() {
                       alignItems: 'center',
                       justifyContent: 'center',
                       borderRadius: radius.md,
-                      backgroundColor: selected ? c['brand-primary'] : undefined,
+                      backgroundColor: end ? c['brand-primary'] : inside ? c['brand-tint'] : undefined,
                     }}
                   >
-                    <Txt color={selected ? 'ink-inverse' : enabled ? 'ink-900' : 'ink-500'}>
+                    <Txt color={end ? 'ink-inverse' : inside ? 'brand-primary' : enabled ? 'ink-900' : 'ink-500'}>
                       {Number(date.slice(8))}
                     </Txt>
                   </Touch>

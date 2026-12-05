@@ -489,6 +489,14 @@
       "text": "{n} 位成人",
       "figma": "same"
     },
+    "c1b.title": {
+      "text": "舱位和乘客",
+      "figma": "same"
+    },
+    "c1b.confirm": {
+      "text": "确定",
+      "figma": "same"
+    },
     "c.when": {
       "text": "什么时候提醒",
       "figma": "same"
@@ -591,6 +599,14 @@
     },
     "c7.confirm": {
       "text": "确定 {date}",
+      "figma": "same"
+    },
+    "c7a.range": {
+      "text": "出发 {date} · 返程 {returnDate}。返程日期不能早于出发日期。",
+      "figma": "same"
+    },
+    "c7a.confirm": {
+      "text": "确定 {date} – {returnDate}",
       "figma": "same"
     },
     "c8.sameAirport": {
@@ -1815,7 +1831,7 @@
     },
     "c7.nav.return": {
       "text": "返程日期",
-      "figma": "new"
+      "figma": "same"
     },
     "c7.prev": {
       "text": "上个月",

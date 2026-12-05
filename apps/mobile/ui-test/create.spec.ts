@@ -190,13 +190,68 @@ test('retries with the same key after no answer, and with a new key after editin
   expect(keys).toHaveLength(2);
   expect(keys[1]).toBe(keys[0]);
 
+  await page.getByRole('button', { name: /^舱位，/ }).click();
   await page.getByRole('radio', { name: '公务舱' }).click();
+  await page.getByRole('button', { name: '确定', exact: true }).click();
   mode = 'ok';
   await page.getByRole('button', { name: '开始监测' }).click();
   await expect(page.getByText('正在查询第一次价格')).toBeVisible();
   const last = submits(calls).at(-1);
   expect(last?.key).not.toBe(keys[0]);
   expect((last?.body as { cabin: string }).cabin).toBe('business');
+});
+
+test('picks cabin and passengers in a sheet; closing it keeps the old values (C1b, G-04)', async ({ page }) => {
+  const calls = await mockApi(page, (c) => (c.method === 'POST' ? { status: 201, json: { monitor: monitor() } } : list([])));
+  await ready(page, filled);
+  await page.goto('/create');
+  await expect(page.getByRole('radio', { name: '公务舱' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '舱位，经济舱' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '乘客，1 位成人' })).toBeVisible();
+
+  await page.getByRole('button', { name: '乘客，1 位成人' }).click();
+  const sheet = page.getByRole('dialog', { name: '舱位和乘客' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('button', { name: '乘客 -1' })).toBeDisabled();
+  await sheet.getByRole('radio', { name: '头等舱' }).click();
+  await sheet.getByRole('button', { name: '乘客 +1' }).click();
+  await expect(sheet.getByText('2 位成人')).toBeVisible();
+  await page.mouse.click(195, 80); // the scrim above the sheet
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole('button', { name: '舱位，经济舱' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '乘客，1 位成人' })).toBeVisible();
+
+  await page.getByRole('button', { name: '舱位，经济舱' }).click();
+  await expect(sheet.getByRole('radio', { name: '经济舱', exact: true })).toHaveAttribute('aria-checked', 'true');
+  await sheet.getByRole('radio', { name: '公务舱' }).click();
+  for (let i = 0; i < 2; i++) await sheet.getByRole('button', { name: '乘客 +1' }).click();
+  await sheet.getByRole('button', { name: '确定', exact: true }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole('button', { name: '舱位，公务舱' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '乘客，3 位成人' })).toBeVisible();
+
+  await page.getByRole('button', { name: '开始监测' }).click();
+  await expect(page.getByText('正在查询第一次价格')).toBeVisible();
+  expect(submits(calls).at(-1)?.body).toMatchObject({ cabin: 'business', adults: 3 });
+});
+
+test('shows departure to return as one range when picking the return date (C7a, G-01)', async ({ page }) => {
+  await mockApi(page, () => list([]));
+  await ready(page, { ...filled, trip: 'round' });
+  await page.goto('/create');
+  await page.getByRole('button', { name: '返程日期，请选择' }).click();
+  await expect(page.getByRole('heading', { name: '返程日期' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '1月19日周二' })).toBeDisabled();
+  await page.getByRole('button', { name: '1月27日周三' }).click();
+  await expect(page.getByText('出发 1月20日周三 · 返程 1月27日周三。返程日期不能早于出发日期。')).toBeVisible();
+  const bg = (name: string) => page.getByRole('button', { name, exact: true }).evaluate((el) => getComputedStyle(el).backgroundColor);
+  const [depart, inside, back, after] = await Promise.all(['1月20日周三', '1月23日周六', '1月27日周三', '1月28日周四'].map(bg));
+  expect(depart).toBe(back);
+  expect(inside).not.toBe(depart);
+  expect(inside).not.toBe('rgba(0, 0, 0, 0)');
+  expect(after).toBe('rgba(0, 0, 0, 0)');
+  await page.getByRole('button', { name: '确定 1月20日周三 – 1月27日周三' }).click();
+  await expect(page.getByRole('button', { name: '返程日期，1月27日周三' })).toBeVisible();
 });
 
 test('lists ended monitors separately (B9)', async ({ page }) => {
@@ -229,6 +284,9 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.goto('/create');
     await page.getByText('已带出上次没有完成的内容').waitFor();
     await check('C1');
+    await page.getByRole('button', { name: /^乘客，/ }).click();
+    await page.getByRole('dialog', { name: '舱位和乘客' }).waitFor();
+    await check('C1b');
     await page.getByRole('button', { name: '开始监测' }).waitFor();
     await page.goto('/airport?field=to');
     await page.getByLabel('搜索城市或机场').fill('东京');
@@ -237,5 +295,12 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.goto('/date?field=depart');
     await page.getByRole('button', { name: '下个月' }).waitFor();
     await check('C7');
+    await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('monitor.draft') ?? '{}') as Record<string, unknown>;
+      localStorage.setItem('monitor.draft', JSON.stringify({ ...d, trip: 'round', returnDate: '2027-01-27' }));
+    });
+    await page.goto('/date?field=return');
+    await page.getByRole('button', { name: '确定 1月20日周三 – 1月27日周三' }).waitFor();
+    await check('C7a');
   });
 }

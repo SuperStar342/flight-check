@@ -1,6 +1,6 @@
-// C1 新建监测，以及 C8 校验错误、C9 重复、C12 已满、C13 无网络、C14 提交失败。
+// C1 新建监测（舱位和乘客在 C1b 面板里选），以及 C8 校验错误、C9 重复、C12 已满、C13 无网络、C14 提交失败。
 import { radius, sizes, space, t } from '@flightcheck/design';
-import { CABINS, CONDITION_TYPES, type ConditionInput } from '@flightcheck/domain';
+import { CABINS, CONDITION_TYPES, type Cabin, type ConditionInput } from '@flightcheck/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -14,6 +14,7 @@ import { Icon } from '@/components/Icon';
 import { ListRow } from '@/components/ListRow';
 import { NavBar } from '@/components/NavBar';
 import { Screen } from '@/components/Screen';
+import { Sheet } from '@/components/Sheet';
 import { Touch } from '@/components/Touch';
 import { Txt } from '@/components/Txt';
 import { errorNumber, type ApiError } from '@/lib/api';
@@ -117,6 +118,45 @@ function Stepper({ value, onChange }: { value: number; onChange: (n: number) => 
   );
 }
 
+interface CabinPaxProps {
+  visible: boolean;
+  cabin: Cabin;
+  adults: number;
+  onClose: () => void;
+  onConfirm: (patch: { cabin: Cabin; adults: number }) => void;
+}
+
+/** C1b: cabin and passengers. 确定 applies both; closing the sheet keeps the old values. */
+function CabinPaxSheet(props: CabinPaxProps) {
+  // Re-mounting on open starts from the draft's current values.
+  return props.visible ? <CabinPaxEditor {...props} /> : null;
+}
+
+function CabinPaxEditor({ cabin: initialCabin, adults: initialAdults, onClose, onConfirm }: CabinPaxProps) {
+  const [cabin, setCabin] = useState(initialCabin);
+  const [adults, setAdults] = useState(initialAdults);
+  return (
+    <Sheet visible title={t('c1b.title')} onClose={onClose} footer={<Button label={t('c1b.confirm')} onPress={() => onConfirm({ cabin, adults })} />}>
+      <View style={{ gap: space[3] }}>
+        <Txt variant="caption" color="ink-700">
+          {t('c.cabin')}
+        </Txt>
+        <View role="radiogroup" aria-label={t('c.cabin')} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[3] }}>
+          {CABINS.map((c) => (
+            <Chip key={c} label={cabinName(c)} selected={cabin === c} onPress={() => setCabin(c)} />
+          ))}
+        </View>
+      </View>
+      <View style={{ gap: space[3] }}>
+        <Txt variant="caption" color="ink-700">
+          {t('c.pax')}
+        </Txt>
+        <Stepper value={adults} onChange={setAdults} />
+      </View>
+    </Sheet>
+  );
+}
+
 export default function CreateMonitor() {
   const router = useRouter();
   const client = useQueryClient();
@@ -128,6 +168,7 @@ export default function CreateMonitor() {
   const [panel, setPanel] = useState<Panel | null>(null);
   const [busy, setBusy] = useState(false);
   const [updating, setUpdating] = useState<'busy' | 'failed' | null>(null);
+  const [paxOpen, setPaxOpen] = useState(false);
   const monitors = useMonitors();
   const submitting = useRef(false);
 
@@ -306,25 +347,11 @@ export default function CreateMonitor() {
               onPress={() => router.push({ pathname: '/date', params: { field: 'return' } })}
             />
           ) : null}
+          <ListRow icon="economy" title={t('c.cabin')} value={cabinName(draft.cabin)} onPress={() => setPaxOpen(true)} />
+          <ListRow icon="user" title={t('c.pax')} value={t('c.pax.value', { n: draft.adults })} onPress={() => setPaxOpen(true)} />
         </Group>
         <FieldError text={shownErrors.depart} />
         <FieldError text={shownErrors.return} />
-      </View>
-      <View style={{ gap: space[3] }}>
-        <Txt variant="caption" color="ink-700">
-          {t('c.cabin')}
-        </Txt>
-        <View role="radiogroup" aria-label={t('c.cabin')} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[3] }}>
-          {CABINS.map((cabin) => (
-            <Chip key={cabin} label={cabinName(cabin)} selected={draft.cabin === cabin} onPress={() => set({ cabin })} />
-          ))}
-        </View>
-      </View>
-      <View style={{ gap: space[3] }}>
-        <Txt variant="caption" color="ink-700">
-          {t('c.pax')}
-        </Txt>
-        <Stepper value={draft.adults} onChange={(adults) => set({ adults })} />
       </View>
       <View style={{ gap: space[3] }}>
         <Txt variant="caption" color="ink-700">
@@ -373,6 +400,17 @@ export default function CreateMonitor() {
           body={t('c.expiry.body', { city: draft.from.city })}
         />
       ) : null}
+      <CabinPaxSheet
+        visible={paxOpen}
+        cabin={draft.cabin}
+        adults={draft.adults}
+        onClose={() => setPaxOpen(false)}
+        onConfirm={(next) => {
+          // 没改就不动草稿：改动会换掉提交键（M-09），也会收起 C9–C14 的提示。
+          if (next.cabin !== draft.cabin || next.adults !== draft.adults) set(next);
+          setPaxOpen(false);
+        }}
+      />
     </Screen>
   );
 }
