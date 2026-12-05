@@ -22,7 +22,7 @@
 | ListRow | 3:269 | 无 | 图标、副标题、值、箭头可隐藏 |
 | Banner | 3:242 | 无 | Kind：info / warn / danger / offline；说明、操作可隐藏 |
 | TrendBadge | 3:197 | TrendBadge | Dir：down / up / flat / new；百分比 |
-| SourceTag | 3:201 | SourceTag | 名称（纯文字，图标待删，见 S-02） |
+| SourceTag | 3:201 | SourceTag | 名称（纯文字） |
 | MonitorCard | 4:299 | PriceCard | State：ok / stale / noresult / error / paused / ended |
 | FlightRow | 4:330 | FlightRow（窄屏堆叠） | 航司、航班号、起降、时长、经停、跨日、价格、低于中位 |
 | AlertItem | 4:378 | 无 | State：unread / read |
@@ -41,8 +41,8 @@
 ### MonitorCard
 - 必备内容，缺一不可：航线、日期与舱位人数、价格、变动、价格时间、来源。
 - 整卡可点进详情，卡内不放按钮。
-- 圆角用 radius-md（Figma 现为 16，见 S-01）。
-- 多人监测时价格旁标「每人」（R-07）。
+- 圆角用 radius-md（2026-12-05 起 Figma 已绑定）。
+- 价格旁标「每人」（R-07，Figma 组件已加）。
 - 价格时间：实时型「x 前抓取」，缓存型「x 前有人查到」（R-12）。朗读标签里附绝对时间和时区。
 - 朗读顺序：航线 → 日期 → 价格 → 变动 → 时间与来源 → 备注。朗读价格时说「每人 2180 元」，不逐位读。
 
@@ -75,7 +75,7 @@
 
 ### Toast
 - 4 秒后消失；带操作时 8 秒。
-- 操作的点击区取整条高度，宽不小于 44（S-04）。
+- 操作的点击区取整条高度，宽不小于 44（S-04，Figma 组件已改为 44×48 的点击区）。
 - 出现时用读屏通知朗读，不抢焦点。
 
 ### 底部面板（由 Banner、ListRow、Button 组合）

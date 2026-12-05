@@ -2,7 +2,7 @@
   "meta": {
     "figma": "https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL",
     "page": "02 屏幕 · 浅色",
-    "count": 78,
+    "count": 82,
     "seen": {
       "full": "看过可读截图，之后未改",
       "changed": "看过可读截图，之后又改过",
@@ -19,6 +19,12 @@
       "denied": "通知被拒",
       "edge": "边界",
       "sheet": "底部面板"
+    },
+    "darkPage": "03 屏幕 · 深色（同名，节点编号不同）",
+    "scriptAudit": {
+      "passed": "对比度、溢出、触控区脚本都通过",
+      "contrast-passed": "只跑了文字对比度，通过",
+      "not-run": "没有跑"
     }
   },
   "screens": [
@@ -46,16 +52,14 @@
       "rules": [
         "U-05"
       ],
-      "pending": [
-        "R-08"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -83,16 +87,14 @@
       "rules": [
         "J-01"
       ],
-      "pending": [
-        "R-05"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
-        "screenshot": "full"
+        "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -122,17 +124,14 @@
         "A-09",
         "A-04"
       ],
-      "pending": [
-        "R-09",
-        "R-18"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -165,16 +164,14 @@
         "U-01",
         "U-02"
       ],
-      "pending": [
-        "R-04"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
-        "screenshot": "full"
+        "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -196,16 +193,14 @@
         }
       ],
       "rules": [],
-      "pending": [
-        "R-04"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
-        "screenshot": "full"
+        "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -231,16 +226,14 @@
         }
       ],
       "rules": [],
-      "pending": [
-        "R-04"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
-        "screenshot": "full"
+        "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -262,16 +255,14 @@
         }
       ],
       "rules": [],
-      "pending": [
-        "R-04"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
-        "screenshot": "full"
+        "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -305,8 +296,8 @@
         "screenshot": "full"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -341,8 +332,8 @@
         "screenshot": "full"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -389,10 +380,7 @@
         "F-09"
       ],
       "pending": [
-        "R-07",
-        "R-12",
-        "S-01",
-        "S-02"
+        "R-12"
       ],
       "light": {
         "scriptAudit": "passed",
@@ -400,8 +388,8 @@
       },
       "dark": {
         "rebind": "done",
-        "scriptAudit": "not-run",
-        "screenshot": "viewed"
+        "scriptAudit": "contrast-passed",
+        "screenshot": "changed"
       }
     },
     {
@@ -422,16 +410,14 @@
         }
       ],
       "rules": [],
-      "pending": [
-        "S-01"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -459,8 +445,8 @@
         "screenshot": "full"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -482,16 +468,14 @@
         }
       ],
       "rules": [],
-      "pending": [
-        "R-10"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
-        "screenshot": "full"
+        "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -519,16 +503,14 @@
       "rules": [
         "F-07"
       ],
-      "pending": [
-        "R-02"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -556,8 +538,8 @@
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -587,8 +569,8 @@
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -618,16 +600,14 @@
         "F-02",
         "M-06"
       ],
-      "pending": [
-        "R-02"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -657,16 +637,14 @@
         "M-04",
         "M-07"
       ],
-      "pending": [
-        "R-01"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -692,7 +670,7 @@
         },
         {
           "label": "舱位 / 乘客",
-          "to": "选择面板（G-04）"
+          "to": "C1b"
         },
         {
           "label": "开始监测",
@@ -711,20 +689,78 @@
         "A-01",
         "A-02"
       ],
-      "pending": [
-        "R-01",
-        "R-03",
-        "G-04",
-        "G-09"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
+      }
+    },
+    {
+      "id": "C1a",
+      "name": "新建 · 带出草稿",
+      "figmaNode": "26:5841",
+      "width": 390,
+      "height": 1038,
+      "tags": [
+        "default",
+        "edge"
+      ],
+      "base": "C1",
+      "when": "点「新建监测」时本机有没完成的草稿。",
+      "actions": [
+        {
+          "label": "清空",
+          "to": "C1"
+        }
+      ],
+      "rules": [
+        "M-08"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "not-run",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
+        "screenshot": "thumb"
+      }
+    },
+    {
+      "id": "C1b",
+      "name": "新建 · 舱位与乘客",
+      "figmaNode": "26:5894",
+      "width": 390,
+      "height": 930,
+      "tags": [
+        "sheet"
+      ],
+      "base": "C1",
+      "when": "在 C1 点舱位或乘客。",
+      "actions": [
+        {
+          "label": "确定",
+          "to": "C1"
+        }
+      ],
+      "rules": [
+        "M-01"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "not-run",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
+        "screenshot": "changed"
       }
     },
     {
@@ -751,8 +787,8 @@
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -775,8 +811,8 @@
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -799,8 +835,8 @@
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -828,8 +864,8 @@
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -857,8 +893,8 @@
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -872,7 +908,7 @@
         "default"
       ],
       "base": null,
-      "when": "选择出发日期。往返的区间选择未画（G-01）。",
+      "when": "选择出发日期。往返时选返程见 C7a。",
       "actions": [
         {
           "label": "确定",
@@ -883,16 +919,46 @@
         "M-04",
         "T-06"
       ],
-      "pending": [
-        "G-01"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
+        "screenshot": "none"
+      }
+    },
+    {
+      "id": "C7a",
+      "name": "选择日期 · 往返",
+      "figmaNode": "26:5974",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "default"
+      ],
+      "base": "C7",
+      "when": "往返时选返程日期，已选的出发日期是区间起点。",
+      "actions": [
+        {
+          "label": "确定",
+          "to": "C1"
+        }
+      ],
+      "rules": [
+        "M-04",
+        "T-06"
+      ],
+      "pending": [],
+      "light": {
         "scriptAudit": "not-run",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -916,17 +982,14 @@
       "rules": [
         "M-01"
       ],
-      "pending": [
-        "R-01",
-        "R-03"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -961,8 +1024,8 @@
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -994,16 +1057,14 @@
       "rules": [
         "F-01"
       ],
-      "pending": [
-        "R-25"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1033,17 +1094,14 @@
         "F-03",
         "A-07"
       ],
-      "pending": [
-        "R-06",
-        "R-28"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1072,16 +1130,14 @@
         "M-03",
         "M-08"
       ],
-      "pending": [
-        "R-13"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1100,18 +1156,14 @@
       "rules": [
         "M-08"
       ],
-      "pending": [
-        "R-01",
-        "R-03",
-        "R-13"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1136,17 +1188,15 @@
         "M-09"
       ],
       "pending": [
-        "R-16",
-        "R-01",
-        "R-03"
+        "R-16"
       ],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1183,8 +1233,8 @@
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1212,16 +1262,14 @@
       "rules": [
         "A-09"
       ],
-      "pending": [
-        "R-09"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1270,10 +1318,7 @@
         "T-02"
       ],
       "pending": [
-        "R-01",
-        "R-07",
         "R-11",
-        "R-21",
         "R-12"
       ],
       "light": {
@@ -1281,9 +1326,9 @@
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
-        "screenshot": "none"
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
+        "screenshot": "thumb"
       }
     },
     {
@@ -1305,9 +1350,9 @@
         "screenshot": "none"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
-        "screenshot": "none"
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
+        "screenshot": "changed"
       }
     },
     {
@@ -1329,7 +1374,6 @@
       ],
       "rules": [],
       "pending": [
-        "R-01",
         "R-11"
       ],
       "light": {
@@ -1337,8 +1381,8 @@
         "screenshot": "none"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1366,17 +1410,14 @@
       "rules": [
         "F-07"
       ],
-      "pending": [
-        "R-02",
-        "R-01"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "none"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1405,17 +1446,14 @@
         "F-02",
         "A-08"
       ],
-      "pending": [
-        "R-02",
-        "R-01"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1441,16 +1479,14 @@
         }
       ],
       "rules": [],
-      "pending": [
-        "R-10"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "none"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1467,16 +1503,14 @@
       "when": "没有网络，显示缓存。",
       "actions": [],
       "rules": [],
-      "pending": [
-        "R-01"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "none"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1500,16 +1534,14 @@
       "rules": [
         "A-09"
       ],
-      "pending": [
-        "R-01"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "none"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1540,18 +1572,15 @@
         "M-02"
       ],
       "pending": [
-        "R-06",
-        "R-23",
-        "R-05",
-        "R-01"
+        "R-23"
       ],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "none"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1576,17 +1605,14 @@
       "rules": [
         "A-02"
       ],
-      "pending": [
-        "R-03",
-        "R-01"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1610,16 +1636,14 @@
       "rules": [
         "M-06"
       ],
-      "pending": [
-        "R-01"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "none"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1648,16 +1672,14 @@
         "M-04",
         "M-07"
       ],
-      "pending": [
-        "R-01"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "none"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1678,16 +1700,14 @@
         "F-05",
         "T-05"
       ],
-      "pending": [
-        "R-01"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "none"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1720,17 +1740,14 @@
         "J-01",
         "J-02"
       ],
-      "pending": [
-        "R-05",
-        "R-24"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1765,8 +1782,8 @@
         "screenshot": "none"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1801,8 +1818,8 @@
         "screenshot": "none"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1836,16 +1853,14 @@
         "J-05",
         "M-07"
       ],
-      "pending": [
-        "R-22"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1879,8 +1894,8 @@
         "screenshot": "none"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1906,16 +1921,14 @@
         "A-02",
         "A-13"
       ],
-      "pending": [
-        "R-03"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "none"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1949,18 +1962,14 @@
         "A-11",
         "T-03"
       ],
-      "pending": [
-        "R-17",
-        "R-27",
-        "R-01"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -1983,8 +1992,8 @@
         "screenshot": "full"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2012,8 +2021,8 @@
         "screenshot": "full"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2035,16 +2044,14 @@
         }
       ],
       "rules": [],
-      "pending": [
-        "R-10"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
-        "screenshot": "full"
+        "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2072,8 +2079,8 @@
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2103,8 +2110,8 @@
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2139,8 +2146,8 @@
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2165,17 +2172,14 @@
       "rules": [
         "A-02"
       ],
-      "pending": [
-        "R-03",
-        "R-26"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2201,17 +2205,14 @@
         "A-05",
         "A-10"
       ],
-      "pending": [
-        "R-01",
-        "R-07"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2264,7 +2265,6 @@
         "U-01"
       ],
       "pending": [
-        "R-04",
         "G-05",
         "G-08"
       ],
@@ -2273,8 +2273,8 @@
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2304,8 +2304,8 @@
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2328,8 +2328,8 @@
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2357,8 +2357,8 @@
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2375,16 +2375,14 @@
       "when": "没有网络。",
       "actions": [],
       "rules": [],
-      "pending": [
-        "R-04"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2408,16 +2406,14 @@
       "rules": [
         "A-09"
       ],
-      "pending": [
-        "R-04"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2446,16 +2442,14 @@
         "A-02",
         "A-04"
       ],
-      "pending": [
-        "R-03"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "changed"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2479,16 +2473,14 @@
       "rules": [
         "A-09"
       ],
-      "pending": [
-        "R-03"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2510,17 +2502,14 @@
         }
       ],
       "rules": [],
-      "pending": [
-        "S-04",
-        "R-03"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2552,8 +2541,8 @@
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2586,8 +2575,8 @@
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2611,16 +2600,14 @@
       "rules": [
         "J-01"
       ],
-      "pending": [
-        "R-05"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "full"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2650,8 +2637,8 @@
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2685,7 +2672,6 @@
         "U-04"
       ],
       "pending": [
-        "R-20",
         "G-03"
       ],
       "light": {
@@ -2693,8 +2679,8 @@
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2722,16 +2708,14 @@
       "rules": [
         "U-04"
       ],
-      "pending": [
-        "R-19"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
       }
     },
@@ -2761,18 +2745,52 @@
         "U-02",
         "M-03"
       ],
-      "pending": [
-        "R-15",
-        "G-02"
-      ],
+      "pending": [],
       "light": {
         "scriptAudit": "passed",
         "screenshot": "thumb"
       },
       "dark": {
-        "rebind": "incomplete",
-        "scriptAudit": "not-run",
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
         "screenshot": "none"
+      }
+    },
+    {
+      "id": "F16a",
+      "name": "登录后 · 合并超过上限",
+      "figmaNode": "26:6101",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "edge",
+        "sheet"
+      ],
+      "base": "F16",
+      "when": "登录合并后会超过 10 个上限。",
+      "actions": [
+        {
+          "label": "保留选中的并合并",
+          "to": "F2"
+        },
+        {
+          "label": "只用账号里的",
+          "to": "F2"
+        }
+      ],
+      "rules": [
+        "U-02",
+        "M-03"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "not-run",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "done",
+        "scriptAudit": "contrast-passed",
+        "screenshot": "full"
       }
     }
   ]

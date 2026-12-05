@@ -51,7 +51,7 @@
     },
     "common.perAdult": {
       "text": "每人",
-      "figma": "R-07"
+      "figma": "same"
     },
     "common.source.placeholder": {
       "text": "示例数据源",
@@ -119,7 +119,7 @@
     },
     "a1.privacy": {
       "text": "继续即表示你已阅读《隐私政策》",
-      "figma": "R-08"
+      "figma": "same"
     },
     "a2.title": {
       "text": "价格从哪来，先说清楚",
@@ -135,7 +135,7 @@
     },
     "a2.item1.body": {
       "text": "每个价格旁都写明来源和时间。",
-      "figma": "R-12"
+      "figma": "same"
     },
     "a2.item2.title": {
       "text": "其他平台只提供跳转",
@@ -143,7 +143,7 @@
     },
     "a2.item2.body": {
       "text": "你可以自己打开其他平台对照，我们不抓取它们的价格。",
-      "figma": "R-05"
+      "figma": "same"
     },
     "a2.item3.title": {
       "text": "以预订页面价格为准",
@@ -159,11 +159,11 @@
     },
     "a3.title": {
       "text": "达到条件时通知你",
-      "figma": "R-09"
+      "figma": "same"
     },
     "a3.body": {
       "text": "价格达到你的条件，或监测有需要你知道的变化时通知。{quietStart}–{quietEnd} 默认静音，可随时在设置里调整。",
-      "figma": "R-18"
+      "figma": "same"
     },
     "a3.allow": {
       "text": "开启通知",
@@ -183,7 +183,7 @@
     },
     "a4.body": {
       "text": "登录可选。不登录也能使用，但监测只绑定这台设备，卸载或换机后无法找回。",
-      "figma": "R-04"
+      "figma": "same"
     },
     "a4.field": {
       "text": "邮箱地址",
@@ -295,7 +295,7 @@
     },
     "b4.body": {
       "text": "服务暂时没有响应，你的监测不会丢失。稍后再试，错误编号 {errorCode}。",
-      "figma": "R-10"
+      "figma": "same"
     },
     "b4.retry": {
       "text": "重新加载",
@@ -307,7 +307,7 @@
     },
     "b5.banner.body": {
       "text": "最近一次成功查询在{relTime}，已错过计划时间，正在重试。",
-      "figma": "R-02"
+      "figma": "same"
     },
     "b5.banner.action": {
       "text": "立即刷新",
@@ -363,7 +363,7 @@
     },
     "card.time.expired": {
       "text": "{date} 00:00 到期",
-      "figma": "R-01"
+      "figma": "same"
     },
     "card.time.ended": {
       "text": "{date} 由你结束",
@@ -511,15 +511,15 @@
     },
     "c.realert": {
       "text": "降到这个数或更低时提醒。之后价格回升再降到会再次提醒，同一条件 24 小时内最多一次；比上次提醒再低 3% 时随时提醒。",
-      "figma": "R-03"
+      "figma": "same"
     },
     "c.expiry.title": {
       "text": "{date} 00:00 自动到期",
-      "figma": "R-01"
+      "figma": "same"
     },
     "c.expiry.body": {
       "text": "出发当天开始时停止监测，按出发地{city}时间计算。",
-      "figma": "R-01"
+      "figma": "same"
     },
     "c.submit": {
       "text": "开始监测",
@@ -527,11 +527,11 @@
     },
     "c.draft.restored": {
       "text": "已带出上次没有完成的内容",
-      "figma": "G-09"
+      "figma": "same"
     },
     "c.draft.clear": {
       "text": "清空",
-      "figma": "G-09"
+      "figma": "same"
     },
     "c2.nav.from": {
       "text": "选择出发地",
@@ -635,7 +635,7 @@
     },
     "c10.body": {
       "text": "{route} · {date}。离开也会继续，查到后可以在列表里看到。",
-      "figma": "R-25"
+      "figma": "same"
     },
     "c10.leave": {
       "text": "先去监测列表",
@@ -651,7 +651,7 @@
     },
     "c11.body": {
       "text": "{source}暂时没有查到 {date} {route} 的价格。可以继续监测，出现报价时通知你。",
-      "figma": "R-06"
+      "figma": "same"
     },
     "c11.keep": {
       "text": "继续监测",
@@ -667,7 +667,7 @@
     },
     "c12.body": {
       "text": "结束一个不再需要的监测，再来新建。你填写的内容已保存，下次点「新建监测」会自动带出。",
-      "figma": "R-13"
+      "figma": "same"
     },
     "c12.manage": {
       "text": "管理监测",
@@ -679,7 +679,7 @@
     },
     "c13.banner.body": {
       "text": "内容已存为草稿，下次点「新建监测」会自动带出。连上网络后需要你点「开始监测」才会创建。",
-      "figma": "R-13"
+      "figma": "same"
     },
     "c13.submit": {
       "text": "开始监测（需要网络）",
@@ -691,7 +691,7 @@
     },
     "c14.body": {
       "text": "服务没有接受这次提交，没有产生重复监测。内容仍保留，请再试一次。错误编号 {errorCode}。",
-      "figma": "R-16"
+      "figma": "same"
     },
     "c14.timeout.title": {
       "text": "没有确认创建结果",
@@ -731,7 +731,7 @@
     },
     "c16.banner.body": {
       "text": "系统通知已关闭。开启后，价格达到条件时才能通知你。",
-      "figma": "R-09"
+      "figma": "same"
     },
     "d.cmp.prev": {
       "text": "相对上次抓取（{absTime}，{price}）",
@@ -803,7 +803,7 @@
     },
     "d.offers.tz": {
       "text": "起降时间为当地时间，{toCity}时间比{fromCity}快 {hours} 小时。",
-      "figma": "R-21"
+      "figma": "same"
     },
     "d.offers.tz.same": {
       "text": "起降时间为当地时间，两地没有时差。",
@@ -839,7 +839,7 @@
     },
     "d.manage.expiry.sub": {
       "text": "出发当天开始时，{city}时间",
-      "figma": "R-01"
+      "figma": "same"
     },
     "d.manage.pause": {
       "text": "暂停监测",
@@ -891,7 +891,7 @@
     },
     "d4.banner.body": {
       "text": "最近一次成功查询在{relTime}。过期价格不触发提醒，预订前请先刷新。",
-      "figma": "R-02"
+      "figma": "same"
     },
     "d5.banner.title": {
       "text": "连续 {n} 次没有抓到价格",
@@ -915,7 +915,7 @@
     },
     "d6.body": {
       "text": "服务暂时没有响应，你的监测不会丢失。错误编号 {errorCode}。",
-      "figma": "R-10"
+      "figma": "same"
     },
     "d6.back": {
       "text": "返回列表",
@@ -931,7 +931,7 @@
     },
     "d9.cmp": {
       "text": "{date} 暂时没有查到价格，仍会继续查询",
-      "figma": "R-06"
+      "figma": "same"
     },
     "d9.change": {
       "text": "换个日期",
@@ -947,7 +947,7 @@
     },
     "d10.banner.body": {
       "text": "{absTime} 已提醒一次。价格回升再降到会再次提醒，24 小时内最多一次；再低 3% 时随时提醒。",
-      "figma": "R-03"
+      "figma": "same"
     },
     "d11.banner.title": {
       "text": "监测已暂停",
@@ -963,7 +963,7 @@
     },
     "d12.banner.body": {
       "text": "{date} 00:00 自动结束（出发当天开始时）。不会再抓价和提醒。",
-      "figma": "R-01"
+      "figma": "same"
     },
     "d12.banner.ended": {
       "text": "监测已结束",
@@ -1015,11 +1015,11 @@
     },
     "d14.source.sub": {
       "text": "打开这个航班的预订页 · {relTime}",
-      "figma": "R-24"
+      "figma": "same"
     },
     "d14.others": {
       "text": "打开其他平台自行查看（不含价格）",
-      "figma": "R-05"
+      "figma": "same"
     },
     "d15.title": {
       "text": "这个价格是 {relTime}的",
@@ -1111,7 +1111,7 @@
     },
     "d19.merge.body": {
       "text": "价格回升再降到会再次提醒，同一条件 24 小时内最多一次；比上次提醒再低 3% 时随时提醒。",
-      "figma": "R-03"
+      "figma": "same"
     },
     "d19.saved": {
       "text": "已改为新条件，之后按新条件提醒",
@@ -1159,7 +1159,7 @@
     },
     "e.type.expiring": {
       "text": "监测将在 {date} 00:00 到期",
-      "figma": "R-01"
+      "figma": "same"
     },
     "e.type.outage": {
       "text": "已 24 小时没有抓到价格",
@@ -1175,7 +1175,7 @@
     },
     "e.time": {
       "text": "{absTime} · {tz}",
-      "figma": "R-17"
+      "figma": "same"
     },
     "e.time.quiet": {
       "text": "{absTime} · 静音时段后送达",
@@ -1219,7 +1219,7 @@
     },
     "e4.body": {
       "text": "服务暂时没有响应，已有的提醒不会丢失。错误编号 {errorCode}。",
-      "figma": "R-10"
+      "figma": "same"
     },
     "e5.banner.body": {
       "text": "显示的是{absTime}前的提醒，可能有新的还没收到。",
@@ -1299,7 +1299,7 @@
     },
     "e8.rule": {
       "text": "再次提醒的条件：价格回升再降到（24 小时内最多一次），或比上次提醒再低 3%。",
-      "figma": "R-03"
+      "figma": "same"
     },
     "e8.empty": {
       "text": "这段时间的变动记录已经不在了。",
@@ -1311,7 +1311,7 @@
     },
     "push.target.body": {
       "text": "{date} 出发，每人含税，低于目标价 {target}。{absTime} 的价格，来源：{source}",
-      "figma": "R-07"
+      "figma": "same"
     },
     "push.drop.body": {
       "text": "{date} 出发，每人含税，比起始价低 {pct}。{absTime} 的价格，来源：{source}",
@@ -1331,15 +1331,15 @@
     },
     "push.available.body": {
       "text": "{date} 出发，每人 {price} 起。来源：{source}",
-      "figma": "R-07"
+      "figma": "same"
     },
     "push.expiring.title": {
       "text": "{fromCity} → {toCity} 将在 {date} 00:00 停止监测",
-      "figma": "R-01"
+      "figma": "same"
     },
     "push.expiring.body": {
       "text": "出发当天开始时自动到期。",
-      "figma": "R-01"
+      "figma": "same"
     },
     "push.outage.title": {
       "text": "{fromCity} → {toCity} 已 24 小时没有抓到价格",
@@ -1363,7 +1363,7 @@
     },
     "f.login.sub": {
       "text": "未登录，监测只绑定这台设备",
-      "figma": "R-04"
+      "figma": "same"
     },
     "f.synced": {
       "text": "已同步 · {relTime}",
@@ -1499,7 +1499,7 @@
     },
     "f7.rule": {
       "text": "价格回升再降到会再次提醒，同一条件 24 小时内最多一次；比上次提醒再低 3% 时随时提醒。",
-      "figma": "R-03"
+      "figma": "same"
     },
     "f8.banner.body": {
       "text": "下面的选项会保留，开启系统通知后才生效。",
@@ -1615,7 +1615,7 @@
     },
     "f14.delete.note": {
       "text": "不登录也可以删除这台设备对应的全部数据。",
-      "figma": "R-20"
+      "figma": "same"
     },
     "f15.title": {
       "text": "删除账号和全部数据？",
@@ -1623,7 +1623,7 @@
     },
     "f15.body": {
       "text": "{n} 个监测和提醒记录会立即停用，并在 30 天内从服务器清除。此操作不能撤销。",
-      "figma": "R-19"
+      "figma": "same"
     },
     "f15.confirm": {
       "text": "永久删除",
