@@ -438,6 +438,7 @@ export const copyZhCN = {
   "f16.over": "合并后会超过 {limit} 个上限，请选择要保留的监测",
   "f16.merge": "合并",
   "f16.keepAccount": "只用账号里的",
+  "f16.keepAccount.note": "选「只用账号里的」时，这台设备上的 {n} 个监测会结束，记录保留在「已结束」里。",
   "f16a.count": "账号里已有 {m} 个，这台设备有 {n} 个。",
   "f16a.source.account": "账号",
   "f16a.source.device": "这台设备",

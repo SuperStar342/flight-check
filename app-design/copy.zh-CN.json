@@ -1757,6 +1757,10 @@
       "text": "只用账号里的",
       "figma": "same"
     },
+    "f16.keepAccount.note": {
+      "text": "选「只用账号里的」时，这台设备上的 {n} 个监测会结束，记录保留在「已结束」里。",
+      "figma": "new"
+    },
     "f16a.count": {
       "text": "账号里已有 {m} 个，这台设备有 {n} 个。",
       "figma": "same"
