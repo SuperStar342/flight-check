@@ -114,6 +114,8 @@ Figma 节点都在第 2 页「02 屏幕 · 浅色」；同名深色屏在第 3 �
 - 显示：
   - 已到期、已预订、由你结束三种标记；价格变灰
   - 登录合并时没保留的（M-07 合并取舍）标「合并未保留」，时间行「{date} 合并时结束」（`card.status.merge`、`card.time.merge`）；Figma 没画
+  - 数据源终止的标「数据源停止」，时间行「{date} 数据源停止」（`card.status.source`、`card.time.source`）；Figma 没画
+  - 账号删除的标「账号已删除」（`card.status.accountDeleted`、`card.time.accountDeleted`）。删除后 App 回到 A1、不能撤销，正常不会看到，只作兜底，免得显示成「由你结束」
 - 操作：已结束卡 → D12；新建监测 → C1
 - 规则：M-04、M-07
 - 浅色截图复核：看过可读截图，之后又改过
