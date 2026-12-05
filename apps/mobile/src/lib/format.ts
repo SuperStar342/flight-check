@@ -1,4 +1,4 @@
-import { t } from '@flightcheck/design';
+import { absTime as sharedAbsTime, t } from '@flightcheck/design';
 import { formatMoney, relativeTime, type Cabin, type ConditionInput } from '@flightcheck/domain';
 
 export function relTime(thenMs: number, nowMs: number): string {
@@ -23,11 +23,10 @@ export function formatOffset(minutes: number): string {
   return `UTC${sign}${h}${m ? `:${String(m).padStart(2, '0')}` : ''}`;
 }
 
-const dayFormat = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC' });
 const fullFormat = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' });
 
-/** A calendar date as "1月20日周三". Dates carry no time zone, so format them in UTC. */
-export const formatDay = (date: string) => dayFormat.format(Date.parse(`${date}T00:00:00Z`));
+/** "1月20日周三"; shared with the server's push text. */
+export { formatDay } from '@flightcheck/design';
 export const formatFullDate = (date: string) => fullFormat.format(Date.parse(`${date}T00:00:00Z`));
 const monthFormat = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', timeZone: 'UTC' });
 /** "2026年12月" for a YYYY-MM month. */
@@ -37,9 +36,8 @@ export const cabinName = (cabin: Cabin) => t(`cabin.${cabin}`);
 
 export const price = (minor: number, currency: string) => formatMoney({ minor, currency });
 
-const timeFormat = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 /** Absolute time in the phone's zone, e.g. "12/3 18:05", for screen readers and detail lines (T-03). */
-export const absTime = (ms: number) => timeFormat.format(ms);
+export const absTime = (ms: number) => sharedAbsTime(ms);
 
 export function conditionNote(c: ConditionInput, currency: string): string {
   if (c.type === 'target') return t('card.note.targetOnly', { target: formatMoney({ minor: c.targetMinor, currency }) });

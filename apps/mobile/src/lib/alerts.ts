@@ -1,14 +1,14 @@
 // 提醒（E 组）、通知设置（F7）、本机设备登记与通知权限（A-09、T-04）。
-import { t } from '@flightcheck/design';
+import { pushText as sharedPushText, t } from '@flightcheck/design';
 import { DEFAULT_ALERT_PARAMS } from '@flightcheck/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getCalendars } from 'expo-localization';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { api } from './api';
 import { cached } from './cache';
-import { absTime, formatDay, price } from './format';
+import { formatDay } from './format';
 import type { Airport } from './monitors';
-import { permission, type Permission } from './notify';
+import { expoPushToken, permission, type Permission } from './notify';
 import { prefs } from './prefs';
 import { useSession } from './session';
 
@@ -71,43 +71,24 @@ export function alertTitle(a: AlertView): string {
   return t(a.condition.type === 'target' ? 'e.type.target' : 'e.type.any');
 }
 
-const pct = (a: number, b: number) => `${(Math.round((Math.abs(a - b) / b) * 1000) / 10).toString()}%`;
-
 /**
- * E9: the system notification. `previous` is the price of the alert before this one on the same
- * monitor, for "any change" (falls back to the start price).
+ * E9: the system notification, worded as the server words a push (shared in @flightcheck/design).
+ * `previous` is the price of the alert before this one on the same monitor, for "any change".
  */
 export function pushText(a: AlertView, previous: number | null): { title: string; body: string } {
-  const fromCity = a.route.origin.city;
-  const toCity = a.route.destination.city;
-  const date = formatDay(a.route.departDate);
-  const cur = a.currency ?? 'CNY';
-  const source = a.source || t('common.source.placeholder');
-  const amount = alertPrice(a);
-  if (a.type === 'expiring') return { title: t('push.expiring.title', { fromCity, toCity, date }), body: t('push.expiring.body') };
-  if (a.type === 'outage') return { title: t('push.outage.title', { fromCity, toCity }), body: t('push.outage.body') };
-  const shown = amount === null ? '--' : price(amount, cur);
-  if (a.type === 'available') return { title: t('push.available.title', { fromCity, toCity }), body: t('push.available.body', { date, price: shown, source }) };
-  const at = absTime(Date.parse(a.settledAt ?? a.createdAt));
-  if (a.condition.type === 'target') {
-    return {
-      title: t('push.target.title', { fromCity, toCity, price: shown }),
-      body: t('push.target.body', { date, target: price(a.condition.targetMinor ?? 0, cur), absTime: at, source }),
-    };
-  }
-  if (a.condition.type === 'drop') {
-    const base = a.startPriceMinor;
-    return {
-      title: t('push.target.title', { fromCity, toCity, price: shown }),
-      body: t('push.drop.body', { date, pct: amount !== null && base ? pct(amount, base) : `${a.condition.dropPercent ?? 0}%`, absTime: at, source }),
-    };
-  }
-  const base = previous ?? a.startPriceMinor;
-  const lower = amount !== null && base !== null && amount < base;
-  return {
-    title: t('push.any.title', { fromCity, toCity, price: shown }),
-    body: t('push.any.body', { date, dir: t(lower ? 'e.dir.lower' : 'e.dir.higher'), pct: amount !== null && base ? pct(amount, base) : '--', absTime: at, source }),
-  };
+  return sharedPushText({
+    type: a.type,
+    fromCity: a.route.origin.city,
+    toCity: a.route.destination.city,
+    departDate: a.route.departDate,
+    condition: a.condition,
+    currency: a.currency,
+    amountMinor: alertPrice(a),
+    startPriceMinor: a.startPriceMinor,
+    previousMinor: previous,
+    source: a.source,
+    atMs: Date.parse(a.settledAt ?? a.createdAt),
+  });
 }
 
 /** The price of the previous non-cancelled price alert on the same monitor, from a newest-first list. */
@@ -194,7 +175,7 @@ export const minuteText = (m: number) => `${String(Math.floor(m / 60)).padStart(
 const INSTALL_ID = 'install.id';
 const SYNCED = 'device.synced';
 
-/** 甲: this install is its own "push receiver"; the server marks deliveries to it as sent and the app shows them. */
+/** 甲: without a push token this install is its own "push receiver"; the server marks deliveries to it as sent and the app shows them. */
 function installId(): string {
   let id = prefs.get(INSTALL_ID);
   if (id === null) {
@@ -205,23 +186,45 @@ function installId(): string {
   return id;
 }
 
-/** Tells the server this phone's notification state, quiet hours and time zone whenever one changes. */
-export function useDeviceSync(): void {
+/** 乙: the Expo push token once notifications are allowed; undefined while it is being asked for. */
+function usePushToken(status: Permission | undefined): string | null | undefined {
+  const [pushToken, setPushToken] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (status !== 'granted') return;
+    let live = true;
+    void expoPushToken().then((t) => {
+      if (live) setPushToken(t);
+    });
+    return () => {
+      live = false;
+    };
+  }, [status]);
+  return status === 'granted' ? pushToken : null;
+}
+
+/**
+ * Tells the server this phone's notification state, push receiver, quiet hours and time zone whenever
+ * one changes, and at least once a day (a receipt may have dropped a dead token, DS-11). Returns how
+ * pushes reach this phone: 'expo' (乙), 'local' (甲: the app shows them itself), or null.
+ */
+export function useDeviceSync(): 'expo' | 'local' | null | undefined {
   const session = useSession();
   const status = useNotifyStatus();
+  const pushToken = usePushToken(status);
   const quiet = useQuiet();
   const client = useQueryClient();
   const token = session.data?.token;
   const timezone = getCalendars()[0]?.timeZone ?? 'UTC';
+  const provider = status === undefined || pushToken === undefined ? undefined : status !== 'granted' ? null : pushToken ? 'expo' : 'local';
   useEffect(() => {
-    if (!token || status === undefined) return;
+    if (!token || provider === undefined) return;
     const body = {
       notifications: status === 'granted' ? 'granted' : status === 'denied' ? 'denied' : 'unknown',
-      push: status === 'granted' ? { provider: 'local', token: installId() } : null,
+      push: provider === 'expo' ? { provider, token: pushToken } : provider === 'local' ? { provider, token: installId() } : null,
       quiet: quiet.on ? quiet.range : null,
       timezone,
     };
-    const key = JSON.stringify([token.slice(0, 8), body]);
+    const key = JSON.stringify([token.slice(0, 8), body, new Date().toDateString()]);
     if (prefs.get(SYNCED) === key) return;
     api('/v1/devices/current', { method: 'PUT', token, body })
       .then(() => {
@@ -229,5 +232,6 @@ export function useDeviceSync(): void {
         void client.invalidateQueries({ queryKey: ['alerts'] });
       })
       .catch(() => undefined); // tried again on the next change or launch
-  }, [token, status, quiet, timezone, client]);
+  }, [token, status, provider, pushToken, quiet, timezone, client]);
+  return provider;
 }

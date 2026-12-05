@@ -28,13 +28,26 @@ export interface PushMessage {
   readonly alertId: string;
   readonly monitorId: string;
   readonly type: AlertType;
+  /** When the delivery was created; a later send means it was held (quiet hours) or retried. */
+  readonly createdAt: number;
 }
 
 /** ok: accepted; retry: temporary error (DS-09); invalid: the token is dead (DS-11). */
 export type PushOutcome = 'ok' | 'retry' | 'invalid';
 
+/** An accepted push may carry a ticket whose receipt is checked later (DS-10). */
+export interface PushResult {
+  readonly outcome: PushOutcome;
+  readonly ticket?: string;
+}
+
+/** ok: handed to FCM/APNs; invalid: the token is dead (DS-11); error: any other failure. */
+export type PushReceipt = 'ok' | 'invalid' | 'error';
+
 export interface PushProvider {
-  send(messages: readonly PushMessage[]): Promise<PushOutcome[]>;
+  send(messages: readonly PushMessage[]): Promise<readonly (PushOutcome | PushResult)[]>;
+  /** DS-10: receipts for tickets from send(). A ticket with no receipt yet is left out of the map. */
+  receipts?(tickets: readonly string[]): Promise<ReadonlyMap<string, PushReceipt>>;
 }
 
 /**
@@ -102,6 +115,10 @@ const OUTAGE_DUE = `not m.outage_alerted and coalesce(q.last_valid_at, m.created
 
 const NOTIFY_COLUMN: Record<AlertType, string> = { price: 'notify_price', available: 'notify_available', expiring: 'notify_expiring', outage: 'notify_outage' };
 const RETRY_BACKOFF_MS = [60_000, 5 * 60_000, 15 * 60_000];
+/** Expo: check receipts 15 minutes after sending; they are kept for 24 hours (docs.expo.dev, sending-notifications). */
+const RECEIPT_DELAY_MS = 15 * 60_000;
+const RECEIPT_KEEP_MS = 24 * 3_600_000;
+const RECEIPT_BATCH = 1000;
 
 export interface AlertsOptions {
   readonly pool: Pool;
@@ -251,11 +268,12 @@ export class Alerts {
   }
 
   /** One notifier round: time-based alerts, held releases, then sending. */
-  async tick(limit = 100): Promise<{ created: number; settled: number; sent: number }> {
+  async tick(limit = 100): Promise<{ created: number; settled: number; sent: number; receipts: number }> {
     const created = await this.#timeAlerts();
     const settled = await this.#release(limit);
     const sent = await this.#send(limit);
-    return { created, settled, sent };
+    const receipts = await this.#receipts();
+    return { created, settled, sent, receipts };
   }
 
   /** A-08 (no valid price for P-OUTAGE) and P-EXPIRY-NOTICE, once each. */
@@ -410,14 +428,26 @@ export class Alerts {
     }
     if (!sendable.length) return 0;
     const outcomes = await this.#push.send(
-      sendable.map((r) => ({ deliveryId: r.id, provider: r.provider as 'local' | 'expo', token: r.token as string, alertId: r.alert_id, monitorId: r.monitor_id, type: r.type })),
+      sendable.map((r) => ({
+        deliveryId: r.id,
+        provider: r.provider as 'local' | 'expo',
+        token: r.token as string,
+        alertId: r.alert_id,
+        monitorId: r.monitor_id,
+        type: r.type,
+        createdAt: r.created_at.getTime(),
+      })),
     );
     let sent = 0;
     for (const [i, r] of sendable.entries()) {
-      const outcome = outcomes[i] ?? 'retry';
+      const result = outcomes[i] ?? 'retry';
+      const { outcome, ticket = null } = typeof result === 'string' ? { outcome: result } : result;
       if (outcome === 'ok') {
         sent += 1;
-        await this.#pool.query(`update deliveries set status = 'sent', sent_at = $2, release_at = null, attempts = attempts + 1 where id = $1`, [r.id, new Date(now)]);
+        await this.#pool.query(
+          `update deliveries set status = 'sent', sent_at = $2, release_at = null, attempts = attempts + 1, push_ticket = $3, pushed_token = $4 where id = $1`,
+          [r.id, new Date(now), ticket, ticket === null ? null : r.token],
+        );
       } else if (outcome === 'invalid') {
         await this.#pool.query(`update deliveries set status = 'failed', release_at = null, last_error = 'invalid_token', attempts = attempts + 1 where id = $1`, [r.id]);
         await this.#pool.query(`update devices set push_provider = null, push_token = null where id = $1`, [r.device_id]);
@@ -430,6 +460,38 @@ export class Alerts {
       }
     }
     return sent;
+  }
+
+  /** DS-10, DS-11: receipts 15 minutes after sending. A dead token stops pushes to that device until the app registers again. */
+  async #receipts(): Promise<number> {
+    const receipts = this.#push.receipts?.bind(this.#push);
+    if (!receipts) return 0;
+    const now = this.#now();
+    await this.#pool.query(
+      `update deliveries set receipt = 'missing', receipt_at = $1 where push_ticket is not null and receipt is null and sent_at <= $2`,
+      [new Date(now), new Date(now - RECEIPT_KEEP_MS)],
+    );
+    const { rows } = await this.#pool.query<{ id: string; push_ticket: string; pushed_token: string; device_id: string }>(
+      `select id, push_ticket, pushed_token, device_id from deliveries
+        where push_ticket is not null and receipt is null and sent_at <= $1
+        order by sent_at limit $2`,
+      [new Date(now - RECEIPT_DELAY_MS), RECEIPT_BATCH],
+    );
+    if (!rows.length) return 0;
+    const got = await receipts(rows.map((r) => r.push_ticket));
+    let n = 0;
+    for (const r of rows) {
+      const receipt = got.get(r.push_ticket);
+      if (!receipt) continue; // not ready yet; asked again next tick, marked missing after 24 hours
+      n += 1;
+      if (receipt === 'invalid') {
+        await this.#pool.query(`update deliveries set receipt = 'invalid', receipt_at = $2, status = 'failed', last_error = 'invalid_token' where id = $1`, [r.id, new Date(now)]);
+        await this.#pool.query(`update devices set push_provider = null, push_token = null where id = $1 and push_token = $2`, [r.device_id, r.pushed_token]);
+      } else {
+        await this.#pool.query(`update deliveries set receipt = $2, receipt_at = $3 where id = $1`, [r.id, receipt, new Date(now)]);
+      }
+    }
+    return n;
   }
 
   /** A-12: the app showed the first price on C15, so the held "already met" alert is not pushed. */

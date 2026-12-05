@@ -365,6 +365,20 @@ test('shows each sent alert once as a notification, and merges what quiet hours 
   expect((await shown(page))[1]).toMatchObject({ title: '静音期间有 2 条监测达到条件', alertId: null });
 });
 
+test('with an Expo push token the phone registers it and leaves showing alerts to the server push (乙, A-10)', async ({ page }) => {
+  const token = 'ExponentPushToken[ui-test-token-0001]';
+  const calls = await mockApi(page, (c) => (c.path === '/v1/alerts' ? alerts(alert()) : undefined));
+  await ready(page, 'granted', { 'dev.pushToken': token });
+  await page.goto('/');
+  await expect
+    .poll(() => (calls.filter((c) => c.path === '/v1/devices/current').at(-1)?.body as { push?: unknown } | undefined)?.push)
+    .toEqual({ provider: 'expo', token });
+  await expect(page.getByRole('tab', { name: '提醒，1 条未读' })).toBeVisible();
+  await page.getByRole('tab', { name: /提醒/ }).click();
+  await expect(visible(page, '达到目标价')).toBeVisible();
+  expect(await shown(page)).toEqual([]);
+});
+
 test('a new alert refreshes the open detail, so it does not keep showing the old price (device walk-through)', async ({ page }) => {
   await page.clock.install();
   let m = monitor();

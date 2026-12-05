@@ -1,4 +1,5 @@
 // 提醒列表、已读、通知设置与设备通知状态（E 组、F7、A-09、A-10、T-04）。
+import { pushText } from '@flightcheck/design';
 import { isTimeZone, quietEndsAt, type SourceDeclaration } from '@flightcheck/domain';
 import type { Pool } from 'pg';
 import { z } from 'zod';
@@ -13,8 +14,11 @@ export const settingsBody = z.strictObject({
 const minute = z.number().int().min(0).max(1439);
 export const deviceBody = z.strictObject({
   notifications: z.enum(['unknown', 'granted', 'denied']),
-  // 甲: the app registers itself as a local receiver; a real push token replaces it later (M4-5).
-  push: z.strictObject({ provider: z.enum(['local', 'expo']), token: z.string().min(8).max(200) }).nullable(),
+  // 乙: an Expo push token when the app has one; otherwise the app registers itself as a local receiver (甲).
+  push: z
+    .strictObject({ provider: z.enum(['local', 'expo']), token: z.string().min(8).max(200) })
+    .refine((p) => p.provider !== 'expo' || /^Expo(nent)?PushToken\[[^\]]+\]$/.test(p.token), { message: 'not an Expo push token' })
+    .nullable(),
   quiet: z.strictObject({ startMinute: minute, endMinute: minute }).nullable(),
   timezone: z.string().max(64).refine(isTimeZone),
 });
@@ -126,6 +130,62 @@ export class Inbox {
       }),
     );
     return { alerts, unread: alerts.filter((a) => a.readAt === null && a.status !== 'held').length };
+  }
+
+  /** E9 for a push: the same words the app uses, in the receiving device's time zone. Keyed by delivery id. */
+  async pushTexts(deliveryIds: readonly string[]): Promise<Map<string, { title: string; body: string }>> {
+    const { rows } = await this.#pool.query<{
+      delivery_id: string;
+      type: AlertType;
+      origin: string;
+      destination: string;
+      depart_date: string;
+      ctype: 'target' | 'drop' | 'any';
+      target_minor: string | null;
+      drop_percent: number | null;
+      amount_minor: string | null;
+      currency: string | null;
+      start_price_minor: string | null;
+      previous_minor: string | null;
+      at: Date;
+      timezone: string;
+    }>(
+      `select d.id as delivery_id, a.type, q.origin, q.destination, to_char(q.depart_date, 'YYYY-MM-DD') as depart_date,
+              c.type as ctype, c.target_minor, c.drop_percent, coalesce(a.delivered_price_minor, a.price_minor) as amount_minor, a.currency,
+              m.start_price_minor, coalesce(a.settled_at, a.created_at) as at, dv.timezone,
+              (select coalesce(b.delivered_price_minor, b.price_minor) from alerts b
+                where b.monitor_id = a.monitor_id and b.type = 'price' and b.status = 'done' and b.created_at < a.created_at
+                order by b.created_at desc limit 1) as previous_minor
+         from deliveries d
+         join alerts a on a.id = d.alert_id
+         join devices dv on dv.id = d.device_id
+         join monitors m on m.id = a.monitor_id
+         join query_keys q on q.id = m.query_key_id
+         join conditions c on c.monitor_id = a.monitor_id and c.version = a.condition_version
+        where d.id = any($1::uuid[])`,
+      [deliveryIds],
+    );
+    const now = this.#now();
+    const num = (v: string | null) => (v === null ? null : Number(v));
+    return new Map(
+      rows.map((r) => [
+        r.delivery_id,
+        pushText({
+          type: r.type,
+          fromCity: this.#airports.view(r.origin, now)?.city ?? r.origin,
+          toCity: this.#airports.view(r.destination, now)?.city ?? r.destination,
+          departDate: r.depart_date,
+          condition: { type: r.ctype, targetMinor: num(r.target_minor), dropPercent: r.drop_percent },
+          currency: r.currency,
+          amountMinor: num(r.amount_minor),
+          startPriceMinor: num(r.start_price_minor),
+          previousMinor: num(r.previous_minor),
+          source: this.#source,
+          atMs: r.at.getTime(),
+          timeZone: r.timezone,
+        }),
+      ]),
+    );
   }
 
   /** A-10: read state is per account, so it syncs across devices. Opening a held alert makes it count (A-14). */

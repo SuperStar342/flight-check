@@ -32,3 +32,10 @@ export async function present(n: { readonly title: string; readonly body: string
 }
 
 export function useNotificationTaps(_open: (alertId: string | null) => void): void {}
+
+/** UI tests stand in a token with dev.pushToken; without it the preview is a local receiver (甲). */
+export async function expoPushToken(): Promise<string | null> {
+  return window.localStorage.getItem('dev.pushToken');
+}
+
+export function useForegroundPushes(_refresh: () => void): void {}

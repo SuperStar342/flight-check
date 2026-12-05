@@ -2,10 +2,11 @@ import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AirportDirectory } from '../src/airports.ts';
-import { Alerts, LocalPush, type PushMessage, type PushOutcome, type PushProvider } from '../src/alerts.ts';
+import { Alerts, LocalPush, type PushMessage, type PushOutcome, type PushProvider, type PushReceipt } from '../src/alerts.ts';
 import { buildApp } from '../src/app.ts';
 import { loadConfig } from '../src/config.ts';
 import { Fetcher } from '../src/fetcher.ts';
+import { Inbox } from '../src/inbox.ts';
 import { migrate } from '../src/migrate.ts';
 import { SourceStatus } from '../src/source-status.ts';
 import { SimulatedSource, type Step } from '../src/sources/simulated.ts';
@@ -28,6 +29,9 @@ let byDestination: Record<string, Step> = {};
 let status: SourceStatus;
 let pushed: PushMessage[] = [];
 let outcomes: PushOutcome[] = [];
+/** 乙: receipts the fake Expo service has ready, by ticket. */
+let receiptFor = new Map<string, PushReceipt>();
+let inbox: Inbox;
 let alerts: Alerts;
 let fetcher: Fetcher;
 
@@ -42,14 +46,21 @@ beforeEach(async () => {
   byDestination = {};
   pushed = [];
   outcomes = [];
+  receiptFor = new Map();
   const source = new SimulatedSource({ script: (q) => byDestination[q.destination] ?? step, now });
   status = new SourceStatus(db.pool, now, source.declaration.id);
   const push: PushProvider = {
     send: async (messages) => {
       const local = await new LocalPush((m) => pushed.push(m)).send(messages);
-      return messages.map((_, i) => outcomes.shift() ?? local[i] ?? 'ok');
+      return messages.map((m, i) => {
+        const outcome = outcomes.shift() ?? local[i] ?? 'ok';
+        // Like Expo: an accepted push carries a ticket for the receipt (DS-10).
+        return m.provider === 'expo' && outcome === 'ok' ? { outcome, ticket: `ticket-${m.deliveryId}` } : outcome;
+      });
     },
+    receipts: async (tickets) => new Map(tickets.flatMap((t) => (receiptFor.has(t) ? [[t, receiptFor.get(t) as PushReceipt] as const] : []))),
   };
+  inbox = new Inbox(db.pool, airports, now, source.declaration);
   alerts = new Alerts({ pool: db.pool, now, source: source.declaration, push });
   fetcher = new Fetcher({ pool: db.pool, source, now, random: () => 0.5, alerts });
   app = buildApp({ config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: db.url }), pool: db.pool, now, airports, source: source.declaration, alerts, sourceStatus: status });
@@ -387,5 +398,77 @@ describe('editing the condition (A-13, CS-08, TC-07)', () => {
     expect(d.suppressed).toEqual([{ reason: 'not_rearmed', priceMinor: 198_000, at: new Date(START + HOUR).toISOString() }]);
     await inject(auth, 'POST', `/v1/monitors/${id}/end`, {});
     expect((await inject(auth, 'GET', `/v1/monitors/${id}`)).json<{ summary: { alerts: number } }>().summary.alerts).toBe(1);
+  });
+});
+
+describe('Expo push (乙, DS-10, DS-11, E9)', () => {
+  const expoToken = (n: string) => `ExponentPushToken[${n}xxxxxxxxxxxxxxxxxx]`;
+  const delivery = async () =>
+    (await db.pool.query<{ id: string; status: string; push_ticket: string | null; receipt: string | null }>('select id, status, push_ticket, receipt from deliveries order by created_at desc limit 1')).rows[0];
+  const pushedToken = async (auth: string) => (await inject(auth, 'GET', '/v1/devices/current')).json<{ push: string | null }>().push;
+
+  it('refuses something that is not an Expo token', async () => {
+    const auth = await device();
+    const bad = await inject(auth, 'PUT', '/v1/devices/current', { notifications: 'granted', push: { provider: 'expo', token: 'not-a-token-at-all' }, quiet: null, timezone: 'Asia/Shanghai' });
+    expect(bad.statusCode).toBe(400);
+  });
+
+  it('keeps the ticket and confirms the receipt 15 minutes later (DS-10)', async () => {
+    const auth = await device(undefined, { push: { provider: 'expo', token: expoToken('a') }, quiet: null });
+    await monitor(auth);
+    await check(START, 210_000);
+    await check(START + HOUR, 199_000);
+    expect(pushed.at(-1)).toMatchObject({ provider: 'expo', token: expoToken('a'), type: 'price' });
+    const d = await delivery();
+    expect(d).toMatchObject({ status: 'sent', push_ticket: `ticket-${d?.id}`, receipt: null });
+    receiptFor.set(`ticket-${d?.id}`, 'ok');
+    await tickAt(START + HOUR + 10 * MIN);
+    expect((await delivery())?.receipt).toBeNull(); // too early to ask
+    await tickAt(START + HOUR + 16 * MIN);
+    expect(await delivery()).toMatchObject({ status: 'sent', receipt: 'ok' });
+  });
+
+  it('a dead token in the receipt stops pushes to that device, unless the app already sent a new one (DS-11)', async () => {
+    const auth = await device(undefined, { push: { provider: 'expo', token: expoToken('b') }, quiet: null });
+    await monitor(auth);
+    await check(START, 210_000);
+    await check(START + HOUR, 199_000);
+    const first = await delivery();
+    receiptFor.set(`ticket-${first?.id}`, 'invalid');
+    await tickAt(START + HOUR + 16 * MIN);
+    expect(await delivery()).toMatchObject({ status: 'failed', receipt: 'invalid' });
+    expect(await pushedToken(auth)).toBeNull();
+    expect((await brief(auth))[0]).toBe('price:done:199000:failed');
+
+    // The app registers a new token; a late receipt for an older push must not remove it.
+    await device(auth, { push: { provider: 'expo', token: expoToken('c') }, quiet: null });
+    await check(START + 2 * HOUR, 190_000);
+    const second = await delivery();
+    await device(auth, { push: { provider: 'expo', token: expoToken('d') }, quiet: null });
+    receiptFor.set(`ticket-${second?.id}`, 'invalid');
+    await tickAt(START + 2 * HOUR + 16 * MIN);
+    expect(await pushedToken(auth)).toBe('expo');
+  });
+
+  it('marks a receipt that never comes as missing after 24 hours', async () => {
+    const auth = await device(undefined, { push: { provider: 'expo', token: expoToken('e') }, quiet: null });
+    await monitor(auth);
+    await check(START, 210_000);
+    await check(START + HOUR, 199_000);
+    const d = await delivery();
+    await tickAt(START + 26 * HOUR);
+    const { rows } = await db.pool.query('select receipt from deliveries where id = $1', [d?.id]);
+    expect(rows).toEqual([{ receipt: 'missing' }]);
+  });
+
+  it("words the push like the app, in the receiving phone's time zone (E9)", async () => {
+    const auth = await device(undefined, { push: { provider: 'expo', token: expoToken('f') }, quiet: null, timezone: 'Asia/Tokyo' });
+    await monitor(auth);
+    await check(START, 210_000);
+    await check(START + HOUR, 199_000);
+    const d = await delivery();
+    const text = (await inbox.pushTexts([d?.id as string])).get(d?.id as string);
+    // 11:00 in Shanghai is 12:00 in Tokyo.
+    expect(text).toEqual({ title: '上海 → 东京 降到 ¥1,990', body: '1月20日周三 出发，每人含税，低于目标价 ¥2,000。12/3 12:00 的价格，来源：示例数据源' });
   });
 });
