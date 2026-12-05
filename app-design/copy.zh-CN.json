@@ -369,6 +369,10 @@
       "text": "{date} 由你结束",
       "figma": "same"
     },
+    "card.time.merge": {
+      "text": "{date} 合并时结束",
+      "figma": "new"
+    },
     "card.status.noresult": {
       "text": "暂无报价",
       "figma": "same"
@@ -391,6 +395,10 @@
     },
     "card.status.ended": {
       "text": "已结束",
+      "figma": "new"
+    },
+    "card.status.merge": {
+      "text": "合并未保留",
       "figma": "new"
     },
     "card.note.target": {
@@ -983,6 +991,10 @@
     },
     "d12.banner.ended": {
       "text": "监测已结束",
+      "figma": "new"
+    },
+    "d12.banner.merge": {
+      "text": "{date} 登录合并时没有选择保留。不会再抓价和提醒。",
       "figma": "new"
     },
     "d12.summary": {
