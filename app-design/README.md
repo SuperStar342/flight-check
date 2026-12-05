@@ -26,7 +26,7 @@ Figma：https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL
 | `screens/A-onboarding.md` 至 `F-settings.md` | 每屏说明 |
 | `screens.json` | 屏幕的机器可读索引，供之后的截图测试使用 |
 | `state-matrix.md` | 六类状态的覆盖情况 |
-| `copy.zh-CN.json` | 461 条界面文案，标明与 Figma 是否一致 |
+| `copy.zh-CN.json` | 466 条界面文案，标明与 Figma 是否一致 |
 | `design-review.md` | 审校记录、差异、缺口、验证程度、待办 |
 
 ## 怎么用

@@ -1655,7 +1655,7 @@
     },
     "f16.over": {
       "text": "合并后会超过 {limit} 个上限，请选择要保留的监测",
-      "figma": "G-02"
+      "figma": "same"
     },
     "f16.merge": {
       "text": "合并",
@@ -1663,6 +1663,26 @@
     },
     "f16.keepAccount": {
       "text": "只用账号里的",
+      "figma": "same"
+    },
+    "f16a.count": {
+      "text": "账号里已有 {m} 个，这台设备有 {n} 个。",
+      "figma": "same"
+    },
+    "f16a.source.account": {
+      "text": "账号",
+      "figma": "same"
+    },
+    "f16a.source.device": {
+      "text": "这台设备",
+      "figma": "same"
+    },
+    "f16a.selected": {
+      "text": "已选 {selected} 个（上限 {limit} 个），共 {total} 个，向下滑动查看全部。没选的会结束，记录保留在「已结束」里。",
+      "figma": "same"
+    },
+    "f16a.keep": {
+      "text": "保留选中的 {selected} 个并合并",
       "figma": "same"
     },
     "card.a11y.route": {
