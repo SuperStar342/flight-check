@@ -354,7 +354,14 @@
           "to": "离开 App，打开应用商店的本 App 页面"
         }
       ],
-      "rules": [],
+      "rules": [
+        "V-01",
+        "V-02",
+        "V-03",
+        "V-04",
+        "V-05",
+        "V-06"
+      ],
       "pending": [],
       "light": {
         "scriptAudit": "not-run",
