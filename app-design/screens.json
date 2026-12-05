@@ -2,7 +2,7 @@
   "meta": {
     "figma": "https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL",
     "page": "02 屏幕 · 浅色",
-    "count": 84,
+    "count": 85,
     "seen": {
       "full": "看过可读截图，之后未改",
       "changed": "看过可读截图，之后又改过",
@@ -335,6 +335,35 @@
         "rebind": "done",
         "scriptAudit": "contrast-passed",
         "screenshot": "none"
+      }
+    },
+    {
+      "id": "A10",
+      "name": "强制升级",
+      "figmaNode": "30:6225",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "edge"
+      ],
+      "base": null,
+      "when": "服务端告知这个 App 版本已低于最低支持版本（G-10）。任何页面都可能进入。",
+      "actions": [
+        {
+          "label": "前往应用商店更新",
+          "to": "离开 App，打开应用商店的本 App 页面"
+        }
+      ],
+      "rules": [],
+      "pending": [],
+      "light": {
+        "scriptAudit": "not-run",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "done",
+        "scriptAudit": "not-run",
+        "screenshot": "full"
       }
     },
     {

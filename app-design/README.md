@@ -6,7 +6,7 @@ Figma：https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL
 
 ## 当前状态（2026-12-05）
 
-- 浅色、深色各 84 屏（12/5 补了 C1a、C1b、C7a、F16a，以及 G-10 的 B1a、C1c）。浅色脚本检查通过；深色逐屏文字对比度通过；逐屏截图都只看了一部分。
+- 浅色、深色各 85 屏（12/5 补了 C1a、C1b、C7a、F16a，以及 G-10 的 B1a、C1c、A10）。浅色脚本检查通过；深色逐屏文字对比度通过；逐屏截图都只看了一部分。
 - 审校的修改已在 12/5 同步到 Figma，例外和待你定的事见 `design-review.md` 第 6 节。
 - 往返区间、合并超上限、人数加减已补画；App 已按 Figma 改了往返区间和舱位乘客面板（12/5）。
 
@@ -26,7 +26,7 @@ Figma：https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL
 | `screens/A-onboarding.md` 至 `F-settings.md` | 每屏说明 |
 | `screens.json` | 屏幕的机器可读索引，供之后的截图测试使用 |
 | `state-matrix.md` | 六类状态的覆盖情况 |
-| `copy.zh-CN.json` | 485 条界面文案，标明与 Figma 是否一致 |
+| `copy.zh-CN.json` | 489 条界面文案，标明与 Figma 是否一致 |
 | `design-review.md` | 审校记录、差异、缺口、验证程度、待办 |
 
 ## 怎么用

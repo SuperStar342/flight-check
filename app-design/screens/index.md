@@ -1,6 +1,6 @@
 # 屏幕索引
 
-共 84 屏（2026-12-05 补了 C1a、C1b、C7a、F16a，又补了 G-10 的 B1a、C1c）。机器可读版本：`../screens.json`。
+共 85 屏（2026-12-05 补了 C1a、C1b、C7a、F16a，又补了 G-10 的 B1a、C1c、A10）。机器可读版本：`../screens.json`。
 
 | 编号 | 名称 | 类型 | Figma | 待改 |
 | --- | --- | --- | --- | --- |
@@ -13,6 +13,7 @@
 | [A7](A-onboarding.md) | 登录 · 无网络 | 无网络 | [5:481](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=5-481) | 无 |
 | [A8](A-onboarding.md) | 验证码 · 输入中 | 默认 | [5:525](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=5-525) | 无 |
 | [A9](A-onboarding.md) | 验证码 · 错误或过期 | 错误、数据过期 | [5:575](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=5-575) | G-11 |
+| [A10](A-onboarding.md) | 强制升级 | 边界 | [30:6225](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=30-6225) | 无 |
 | [B1](B-home.md) | 首页 · 默认 | 默认 | [5:825](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=5-825) | R-12 |
 | [B1a](B-home.md) | 首页 · 数据源停止 | 空、边界 | [29:6149](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=29-6149) | 无 |
 | [B2](B-home.md) | 首页 · 加载 | 加载 | [5:911](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=5-911) | 无 |
