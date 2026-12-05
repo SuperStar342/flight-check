@@ -27,7 +27,8 @@
     "export:web": "node scripts/expo.mjs export --platform web --output-dir dist",
     "test:ui": "playwright test",
     "verify": "node scripts/verify.mjs",
-    "sim:schedule": "node scripts/simulate-schedule.ts 1000"
+    "sim:schedule": "node scripts/simulate-schedule.ts 1000",
+    "probe:travelpayouts": "node --env-file-if-exists=.local/travelpayouts.env scripts/sources/travelpayouts-probe.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

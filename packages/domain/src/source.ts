@@ -56,3 +56,16 @@ export interface FareSource {
 export function cheapest(offers: readonly Offer[]): Offer | null {
   return offers.reduce<Offer | null>((best, o) => (best === null || o.amountMinor < best.amountMinor ? o : best), null);
 }
+
+export type LicenceProblem = 'no_terms' | 'schedule' | 'storeHistory' | 'display' | 'notify';
+
+/**
+ * G0 (docs/开发计划书.md 8.2): what stops a source from serving users. A production source needs a
+ * written-terms record and permission to query on a schedule, keep history, show and notify.
+ * Links are optional: without them the app offers "copy route" (J-03).
+ */
+export function licenceProblems(d: SourceDeclaration): LicenceProblem[] {
+  const problems: LicenceProblem[] = d.terms ? [] : ['no_terms'];
+  for (const k of ['schedule', 'storeHistory', 'display', 'notify'] as const) if (!d.allows[k]) problems.push(k);
+  return problems;
+}

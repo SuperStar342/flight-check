@@ -4,12 +4,13 @@ import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { Fetcher } from './fetcher.ts';
 import { migrate } from './migrate.ts';
-import { createSource } from './sources/index.ts';
+import { assertLicensed, createSource } from './sources/index.ts';
 
 const TICK_MS = 5_000;
 
 const config = loadConfig(process.env);
 const source = createSource(config.env, config.devBookUrl);
+assertLicensed(config.env, source);
 const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 10 });
 const applied = await migrate(pool);
 // 甲（docs/M4计划.md）：还没有推送服务，「推送」只记日志，App 取提醒时用本机通知显示。
