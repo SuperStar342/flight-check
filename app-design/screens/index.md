@@ -1,6 +1,6 @@
 # 屏幕索引
 
-共 82 屏（2026-12-05 补了 C1a、C1b、C7a、F16a）。机器可读版本：`../screens.json`。
+共 84 屏（2026-12-05 补了 C1a、C1b、C7a、F16a，又补了 G-10 的 B1a、C1c）。机器可读版本：`../screens.json`。
 
 | 编号 | 名称 | 类型 | Figma | 待改 |
 | --- | --- | --- | --- | --- |
@@ -14,6 +14,7 @@
 | [A8](A-onboarding.md) | 验证码 · 输入中 | 默认 | [5:525](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=5-525) | 无 |
 | [A9](A-onboarding.md) | 验证码 · 错误或过期 | 错误、数据过期 | [5:575](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=5-575) | G-11 |
 | [B1](B-home.md) | 首页 · 默认 | 默认 | [5:825](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=5-825) | R-12 |
+| [B1a](B-home.md) | 首页 · 数据源停止 | 空、边界 | [29:6149](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=29-6149) | 无 |
 | [B2](B-home.md) | 首页 · 加载 | 加载 | [5:911](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=5-911) | 无 |
 | [B3](B-home.md) | 首页 · 空 | 空 | [5:977](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=5-977) | 无 |
 | [B4](B-home.md) | 首页 · 加载失败 | 错误 | [5:1036](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=5-1036) | 无 |
@@ -25,6 +26,7 @@
 | [C1](C-create.md) | 新建 · 默认 | 默认 | [6:1447](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=6-1447) | 无 |
 | [C1a](C-create.md) | 新建 · 带出草稿 | 默认、边界 | [26:5841](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=26-5841) | 无 |
 | [C1b](C-create.md) | 新建 · 舱位与乘客 | 底部面板 | [26:5894](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=26-5894) | 无 |
+| [C1c](C-create.md) | 新建 · 数据源停止 | 边界 | [29:6237](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=29-6237) | 无 |
 | [C2](C-create.md) | 机场搜索 · 结果 | 默认 | [6:1509](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=6-1509) | 无 |
 | [C3](C-create.md) | 机场搜索 · 加载 | 加载 | [6:1550](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=6-1550) | 无 |
 | [C4](C-create.md) | 机场搜索 · 无匹配 | 空 | [6:1600](https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL?node-id=6-1600) | 无 |

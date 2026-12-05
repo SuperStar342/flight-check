@@ -289,6 +289,26 @@
       "text": "记下一条航线，我们按计划查询价格，达到条件时提醒你。",
       "figma": "same"
     },
+    "b1a.banner.title": {
+      "text": "数据源已停止提供价格",
+      "figma": "same"
+    },
+    "b1a.banner.body": {
+      "text": "{source} 在 {date} 停止服务，进行中的监测都已结束。接入新的数据源之前，不能新建监测。",
+      "figma": "same"
+    },
+    "b1a.empty.title": {
+      "text": "没有进行中的监测",
+      "figma": "same"
+    },
+    "b1a.empty.body": {
+      "text": "之前的监测都在「已结束」里，走势和记录仍保留。",
+      "figma": "same"
+    },
+    "b1a.empty.action": {
+      "text": "查看已结束 {n}",
+      "figma": "same"
+    },
     "b4.title": {
       "text": "监测列表没有加载出来",
       "figma": "same"
@@ -519,6 +539,14 @@
     },
     "c1b.confirm": {
       "text": "确定",
+      "figma": "same"
+    },
+    "c1c.title": {
+      "text": "暂时不能新建监测",
+      "figma": "same"
+    },
+    "c1c.body": {
+      "text": "{source} 已停止提供价格，接入新的数据源后才能新建。",
       "figma": "same"
     },
     "c.when": {
@@ -1403,6 +1431,14 @@
     },
     "push.sourceEnded.body": {
       "text": "数据源 {source} 停止提供价格，监测已结束。走势和记录仍保留。",
+      "figma": "new"
+    },
+    "push.sourceStopped.title": {
+      "text": "数据源已停止提供价格",
+      "figma": "new"
+    },
+    "push.sourceStopped.body": {
+      "text": "{n} 个监测已结束，走势和记录仍保留。",
       "figma": "new"
     },
     "push.merged.title": {

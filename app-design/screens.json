@@ -2,7 +2,7 @@
   "meta": {
     "figma": "https://www.figma.com/design/QIjl5A9nctZ01ZRylOZaqL",
     "page": "02 屏幕 · 浅色",
-    "count": 82,
+    "count": 84,
     "seen": {
       "full": "看过可读截图，之后未改",
       "changed": "看过可读截图，之后又改过",
@@ -393,6 +393,46 @@
       }
     },
     {
+      "id": "B1a",
+      "name": "首页 · 数据源停止",
+      "figmaNode": "29:6149",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "empty",
+        "edge"
+      ],
+      "base": "B3",
+      "when": "唯一可用的数据源停止服务，进行中的监测都已结束（G-10）。",
+      "actions": [
+        {
+          "label": "查看已结束",
+          "to": "B9"
+        },
+        {
+          "label": "已结束",
+          "to": "B9"
+        },
+        {
+          "label": "新建监测",
+          "to": "禁用"
+        }
+      ],
+      "rules": [
+        "M-07"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "not-run",
+        "screenshot": "full"
+      },
+      "dark": {
+        "rebind": "done",
+        "scriptAudit": "not-run",
+        "screenshot": "changed"
+      }
+    },
+    {
       "id": "B2",
       "name": "首页 · 加载",
       "figmaNode": "5:911",
@@ -761,6 +801,38 @@
         "rebind": "done",
         "scriptAudit": "contrast-passed",
         "screenshot": "changed"
+      }
+    },
+    {
+      "id": "C1c",
+      "name": "新建 · 数据源停止",
+      "figmaNode": "29:6237",
+      "width": 390,
+      "height": 844,
+      "tags": [
+        "edge"
+      ],
+      "base": "C1",
+      "when": "没有可用的数据源时进入新建（例如从 D12 按此航线新建）（G-10）。",
+      "actions": [
+        {
+          "label": "关闭",
+          "to": "返回来处，草稿照常保存"
+        }
+      ],
+      "rules": [
+        "M-07",
+        "M-08"
+      ],
+      "pending": [],
+      "light": {
+        "scriptAudit": "not-run",
+        "screenshot": "changed"
+      },
+      "dark": {
+        "rebind": "done",
+        "scriptAudit": "not-run",
+        "screenshot": "full"
       }
     },
     {
