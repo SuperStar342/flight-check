@@ -12,6 +12,7 @@ import { askBookedBody, bookedBody, IDEMPOTENCY_KEY, monitorBody, Monitors } fro
 import { RateLimiter } from './rate-limit.ts';
 import { createAnonymous, identify } from './sessions.ts';
 import { SourceStatus } from './source-status.ts';
+import { belowFloor } from './version-gate.ts';
 
 export interface AppDeps {
   readonly config: Config;
@@ -68,12 +69,16 @@ export function buildApp({ config, pool, now = Date.now, logger = false, airport
     const origin = request.headers.origin;
     if (origin && config.devOrigins.includes(origin)) {
       reply.header('access-control-allow-origin', origin);
-      reply.header('access-control-allow-headers', 'authorization, content-type, idempotency-key');
+      reply.header('access-control-allow-headers', 'authorization, content-type, idempotency-key, x-app-platform, x-app-version');
       reply.header('access-control-allow-methods', 'GET, POST, PUT, DELETE, OPTIONS');
       reply.header('vary', 'origin');
       if (request.method === 'OPTIONS') return reply.code(204).send();
     }
     reply.header('cache-control', 'no-store');
+    // V-01: a version below the platform's floor gets only this answer, never business processing.
+    if (request.url === '/health' || request.url.startsWith('/dev/')) return;
+    const floor = belowFloor(config.versionFloors, request.headers['x-app-platform'], request.headers['x-app-version']);
+    if (floor) return reply.code(426).send({ error: { code: 'app_too_old', minVersion: floor.minVersion, storeUrl: floor.storeUrl } });
   });
 
   app.setErrorHandler((error, request, reply) => {
@@ -99,6 +104,9 @@ export function buildApp({ config, pool, now = Date.now, logger = false, airport
     }
   });
 
+  // V-01: asked once at launch, before any session exists; the version gate above does the work.
+  app.get('/v1/version', async () => ({ status: 'ok' }));
+
   app.post('/v1/sessions/anonymous', async (request, reply) => {
     const wait = signups.take(request.ip);
     if (wait > 0) {
@@ -122,14 +130,17 @@ export function buildApp({ config, pool, now = Date.now, logger = false, airport
 
   app.get('/v1/monitors', async (request) => {
     const identity = await identify(pool, request.headers.authorization);
-    // F-11: the home screen shows F13 while the source is down.
-    return { ...(await monitors.list(identity.accountId)), source: status ? await status.current() : { state: 'ok', since: null } };
+    // F-11: the home screen shows F13 while the source is down; F-16: B1a once it has stopped.
+    const state = status ? await status.current() : { state: 'ok', since: null };
+    return { ...(await monitors.list(identity.accountId)), source: { ...state, name: source?.name ?? '' } };
   });
 
   app.post('/v1/monitors', async (request, reply) => {
     const identity = await identify(pool, request.headers.authorization);
     const key = request.headers['idempotency-key'];
     if (typeof key !== 'string' || !IDEMPOTENCY_KEY.test(key)) throw new HttpError(400, 'idempotency_key_missing');
+    // F-16: no usable source, so nothing new can be monitored (C1c).
+    if (status && (await status.current()).state === 'stopped') throw new HttpError(409, 'source_stopped');
     const outcome = await monitors.create(identity.accountId, key, monitorBody.parse(request.body));
     return reply.code(outcome.status).send(outcome.body);
   });

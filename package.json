@@ -28,6 +28,7 @@
     "test:ui": "playwright test",
     "verify": "node scripts/verify.mjs",
     "sim:schedule": "node scripts/simulate-schedule.ts 1000",
+    "source:stop": "node scripts/source-stop.mjs",
     "probe:travelpayouts": "node --env-file-if-exists=.local/travelpayouts.env scripts/sources/travelpayouts-probe.ts"
   },
   "devDependencies": {

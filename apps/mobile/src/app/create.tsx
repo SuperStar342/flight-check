@@ -15,6 +15,7 @@ import { ListRow } from '@/components/ListRow';
 import { NavBar } from '@/components/NavBar';
 import { Screen } from '@/components/Screen';
 import { Sheet } from '@/components/Sheet';
+import { StateBlock } from '@/components/StateBlock';
 import { Touch } from '@/components/Touch';
 import { Txt } from '@/components/Txt';
 import { errorNumber, type ApiError } from '@/lib/api';
@@ -171,6 +172,9 @@ export default function CreateMonitor() {
   const [paxOpen, setPaxOpen] = useState(false);
   const monitors = useMonitors();
   const submitting = useRef(false);
+  // F-16: no usable source. Known from the home list, or learned from the server's answer to a submit.
+  const [refusedStopped, setRefusedStopped] = useState(false);
+  const stopped = refusedStopped || monitors.query.data?.source?.state === 'stopped';
 
   const set = (patch: Partial<Draft>) => {
     draftStore.update(patch);
@@ -217,6 +221,10 @@ export default function CreateMonitor() {
       void client.invalidateQueries({ queryKey: ['monitors'] });
     }
     else if (outcome.kind === 'limit') setPanel({ kind: 'limit', max: outcome.max });
+    else if (outcome.kind === 'stopped') {
+      setRefusedStopped(true);
+      void client.invalidateQueries({ queryKey: ['monitors'] });
+    }
     else if (outcome.kind === 'refused') setPanel({ kind: 'refused', error: outcome.error });
     else {
       const next: Partial<Record<FieldName, string>> = {};
@@ -293,6 +301,15 @@ export default function CreateMonitor() {
         actionLabel={t('common.retry')}
         onAction={() => void submit()}
       />
+    );
+  }
+
+  if (stopped) {
+    // C1c: no form; whatever route was brought here stays in the draft (M-08).
+    return (
+      <Screen header={<NavBar kind="close" title={t('c.nav')} onLeave={leave} />} center>
+        <StateBlock icon="warning" title={t('c1c.title')} body={t('c1c.body', { source: monitors.query.data?.source?.name || t('common.source.placeholder') })} />
+      </Screen>
     );
   }
 

@@ -2,12 +2,21 @@
 import { t } from '@flightcheck/design';
 import { priceDelta } from '@flightcheck/domain';
 import type { MonitorCardProps } from '@/components/MonitorCard';
-import { absTime, cabinName, conditionNote, formatDay, price, relTime } from './format';
+import { absTime, cabinName, conditionNote, dayOf, formatDay, price, relTime } from './format';
 import { isPriceStale, type Monitor } from './monitors';
 
-const ENDED_STATUS: Record<string, 'card.status.expired' | 'card.status.booked' | 'card.status.ended'> = {
+// M-07: why it ended. account_deleted never reaches a list, but an offline copy may still hold it.
+const ENDED_STATUS: Record<string, 'card.status.expired' | 'card.status.booked' | 'card.status.source' | 'card.status.merge' | 'card.status.accountDeleted'> = {
   expired: 'card.status.expired',
   booked: 'card.status.booked',
+  source: 'card.status.source',
+  merge: 'card.status.merge',
+  account_deleted: 'card.status.accountDeleted',
+};
+const ENDED_TIME: Record<string, 'card.time.source' | 'card.time.merge' | 'card.time.accountDeleted'> = {
+  source: 'card.time.source',
+  merge: 'card.time.merge',
+  account_deleted: 'card.time.accountDeleted',
 };
 
 /** The condition line under a priced card: how far from the target, or reached (card.note.*). */
@@ -44,7 +53,7 @@ export function cardProps(m: Monitor, now: number, onPress: () => void, offline 
       time:
         m.endReason === 'expired' || !m.endedAt
           ? t('card.time.expired', { date: formatDay(m.query.departDate) })
-          : t('card.time.ended', { date: formatDay(m.endedAt.slice(0, 10)) }),
+          : t(ENDED_TIME[m.endReason ?? ''] ?? 'card.time.ended', { date: dayOf(m.endedAt) }),
     };
   }
   if (m.status === 'paused') return { ...common, state: 'paused', status: t('card.status.paused'), time: current ? t('card.time.live', { relTime: priceAge }) : '', note: t('card.note.paused') };

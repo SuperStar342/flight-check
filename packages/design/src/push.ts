@@ -22,7 +22,7 @@ export function absTime(ms: number, timeZone?: string): string {
 }
 
 export interface PushTextInput {
-  readonly type: 'price' | 'available' | 'expiring' | 'outage';
+  readonly type: 'price' | 'available' | 'expiring' | 'outage' | 'source';
   readonly fromCity: string;
   readonly toCity: string;
   readonly departDate: string;
@@ -38,6 +38,8 @@ export interface PushTextInput {
   /** When the alert settled (or was created). */
   readonly atMs: number;
   readonly timeZone?: string;
+  /** source (F-15): how many monitors this stop ended for the account; 2 or more get one combined text. */
+  readonly merged?: number;
 }
 
 const pct = (a: number, b: number) => `${(Math.round((Math.abs(a - b) / b) * 1000) / 10).toString()}%`;
@@ -50,6 +52,12 @@ export function pushText(a: PushTextInput): { title: string; body: string } {
   const amount = a.amountMinor;
   if (a.type === 'expiring') return { title: t('push.expiring.title', { fromCity, toCity, date }), body: t('push.expiring.body') };
   if (a.type === 'outage') return { title: t('push.outage.title', { fromCity, toCity }), body: t('push.outage.body') };
+  if (a.type === 'source') {
+    const n = a.merged ?? 1;
+    return n >= 2
+      ? { title: t('push.sourceStopped.title'), body: t('push.sourceStopped.body', { n }) }
+      : { title: t('push.sourceEnded.title', { fromCity, toCity }), body: t('push.sourceEnded.body', { source }) };
+  }
   const shown = amount === null ? '--' : formatMoney({ minor: amount, currency: cur });
   if (a.type === 'available') return { title: t('push.available.title', { fromCity, toCity }), body: t('push.available.body', { date, price: shown, source }) };
   const at = absTime(a.atMs, a.timeZone);

@@ -1,4 +1,4 @@
-import { absTime as sharedAbsTime, t } from '@flightcheck/design';
+import { absTime as sharedAbsTime, formatDay, t } from '@flightcheck/design';
 import { formatMoney, relativeTime, type Cabin, type ConditionInput } from '@flightcheck/domain';
 
 export function relTime(thenMs: number, nowMs: number): string {
@@ -27,6 +27,12 @@ const fullFormat = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'n
 
 /** "1月20日周三"; shared with the server's push text. */
 export { formatDay } from '@flightcheck/design';
+const pad = (n: number) => String(n).padStart(2, '0');
+/** The phone's calendar day of a moment (an ISO time), shown like formatDay. */
+export function dayOf(iso: string): string {
+  const d = new Date(iso);
+  return formatDay(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+}
 export const formatFullDate = (date: string) => fullFormat.format(Date.parse(`${date}T00:00:00Z`));
 const monthFormat = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', timeZone: 'UTC' });
 /** "2026年12月" for a YYYY-MM month. */

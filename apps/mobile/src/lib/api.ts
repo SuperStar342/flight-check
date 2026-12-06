@@ -1,3 +1,5 @@
+import { APP_HEADERS, markTooOld } from './version';
+
 const BASE = process.env.EXPO_PUBLIC_API_URL ?? 'http://127.0.0.1:3333';
 const TIMEOUT_MS = 15_000;
 
@@ -36,6 +38,7 @@ export async function api<T>(path: string, { method = 'GET', body, token, header
       method,
       signal: controller.signal,
       headers: {
+        ...APP_HEADERS,
         ...headers,
         ...(body === undefined ? {} : { 'content-type': 'application/json' }),
         ...(token === undefined ? {} : { authorization: `Bearer ${token}` }),
@@ -45,6 +48,8 @@ export async function api<T>(path: string, { method = 'GET', body, token, header
     const json = (await response.json().catch(() => null)) as { error?: Record<string, unknown> } | null;
     if (!response.ok) {
       const error = json?.error ?? {};
+      // V-03: A10 covers everything at once; whatever was in flight just stops, without retrying.
+      if (response.status === 426 && error.code === 'app_too_old') markTooOld(error);
       throw new ApiError(response.status, typeof error.code === 'string' ? error.code : 'unknown', error);
     }
     return json as T;

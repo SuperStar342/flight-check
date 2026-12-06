@@ -30,7 +30,7 @@ import { Txt } from '@/components/Txt';
 import { errorNumber } from '@/lib/api';
 import { bookButton, bookingChoices, needsRefreshFirst, routeText } from '@/lib/booking';
 import { failedEmpty, isOffline } from '@/lib/cache';
-import { absTime, cabinName, conditionNote, formatDay, price, relTime } from '@/lib/format';
+import { absTime, cabinName, conditionNote, dayOf, formatDay, price, relTime } from '@/lib/format';
 import { draftStore } from '@/lib/draft';
 import { copyText } from '@/lib/handoff';
 import { deleteMonitor, isPriceStale, monitorAction, refreshMonitor, useMonitor, type MonitorDetail } from '@/lib/monitors';
@@ -275,15 +275,21 @@ export default function MonitorScreen() {
 
   let banner = null;
   if (m.status === 'ended') {
+    // M-07, F-14, U-02: say why it ended where the reason has its own words.
+    const endedDay = m.endedAt ? dayOf(m.endedAt) : '';
+    const endedNote =
+      m.endReason === 'booked' && m.bookedPriceMinor
+        ? t('card.note.booked', { price: price(m.bookedPriceMinor, cur) })
+        : m.endReason === 'source'
+          ? t('d12.banner.source', { source: m.source.name || t('common.source.placeholder'), date: endedDay })
+          : m.endReason === 'merge'
+            ? t('d12.banner.merge', { date: endedDay })
+            : null;
     banner =
       m.endReason === 'expired' ? (
         <Banner kind="info" title={t('d12.banner.title')} body={t('d12.banner.body', { date: formatDay(m.query.departDate) })} />
       ) : (
-        <Banner
-          kind="info"
-          title={t('d12.banner.ended')}
-          {...(m.endReason === 'booked' && m.bookedPriceMinor ? { body: t('card.note.booked', { price: price(m.bookedPriceMinor, cur) }) } : {})}
-        />
+        <Banner kind="info" title={t('d12.banner.ended')} {...(endedNote ? { body: endedNote } : {})} />
       );
   } else if (m.status === 'paused') {
     banner = <Banner kind="info" icon="pause" title={t('d11.banner.title')} body={t('d11.banner.body')} />;

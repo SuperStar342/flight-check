@@ -11,8 +11,9 @@ export interface AlertItemProps {
   unread: boolean;
   icon: IconName;
   title: string;
-  from: string;
-  to: string;
+  /** Left out when the alert is about several routes at once (F-15). */
+  from?: string;
+  to?: string;
   body: string;
   /** 提醒时的价格；到期、连续失败这类提醒没有价格。 */
   price?: string;
@@ -28,7 +29,7 @@ export function AlertItem({ unread, icon, title, from, to, body, price, delta, t
   const label = [
     unread ? t('e.unread') : null,
     title,
-    t('card.a11y.route', { from, to }),
+    from && to ? t('card.a11y.route', { from, to }) : null,
     body,
     price,
     delta === undefined ? null : trendText(delta),
@@ -67,7 +68,7 @@ export function AlertItem({ unread, icon, title, from, to, body, price, delta, t
             </View>
           ) : null}
         </View>
-        <Txt variant="price-md">{`${from} → ${to}`}</Txt>
+        {from && to ? <Txt variant="price-md">{`${from} → ${to}`}</Txt> : null}
         <Txt variant="caption" color="ink-700">
           {body}
         </Txt>

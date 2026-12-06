@@ -19,7 +19,8 @@ import {
 import type { Pool, PoolClient } from 'pg';
 import { HttpError } from './errors.ts';
 
-export type AlertType = 'price' | 'available' | 'expiring' | 'outage';
+/** source: F-15, one per account for each source stop; not tied to a notification setting. */
+export type AlertType = 'price' | 'available' | 'expiring' | 'outage' | 'source';
 
 export interface PushMessage {
   readonly deliveryId: string;
@@ -113,7 +114,13 @@ async function saveState(client: PoolClient, monitorId: string, version: number,
 const OUTAGE_DUE = `not m.outage_alerted and coalesce(q.last_valid_at, m.created_at) <= $2 and m.created_at <= $2
   and not exists (select 1 from source_outages s where s.ended_at is null or s.ended_at > $2)`;
 
-const NOTIFY_COLUMN: Record<AlertType, string> = { price: 'notify_price', available: 'notify_available', expiring: 'notify_expiring', outage: 'notify_outage' };
+const NOTIFY_SQL: Record<AlertType, string> = {
+  price: 'acc.notify_price',
+  available: 'acc.notify_available',
+  expiring: 'acc.notify_expiring',
+  outage: 'acc.notify_outage',
+  source: 'true', // F-15: the user learns once that their monitors ended
+};
 const RETRY_BACKOFF_MS = [60_000, 5 * 60_000, 15 * 60_000];
 /** Expo: check receipts 15 minutes after sending; they are kept for 24 hours (docs.expo.dev, sending-notifications). */
 const RECEIPT_DELAY_MS = 15 * 60_000;
@@ -134,8 +141,10 @@ export class Alerts {
   readonly #push: PushProvider;
   readonly #params: AlertParams;
   readonly #staleAfterMs: number;
+  readonly #sourceId: string | null;
 
   constructor({ pool, now, source, push = new LocalPush(), params = DEFAULT_ALERT_PARAMS }: AlertsOptions) {
+    this.#sourceId = source?.id ?? null;
     this.#pool = pool;
     this.#now = now;
     this.#push = push;
@@ -214,11 +223,14 @@ export class Alerts {
       priceMinor: number | null;
       currency: string | null;
       before: ConditionState | null;
+      /** F-15: how many monitors one source-stop alert stands for, and that stop. */
+      merged?: number;
+      sourceStopId?: string;
     },
   ): Promise<string> {
     const { rows: devices } = await client.query<{ id: string; enabled: boolean; timezone: string; quiet_start: number | null; quiet_end: number | null }>(
       `select d.id, d.timezone, d.quiet_start, d.quiet_end,
-              (acc.${NOTIFY_COLUMN[a.type]} and d.notifications = 'granted' and d.push_token is not null) as enabled
+              (${NOTIFY_SQL[a.type]} and d.notifications = 'granted' and d.push_token is not null) as enabled
          from devices d join accounts acc on acc.id = d.account_id
         where d.account_id = $1 and exists (select 1 from sessions s where s.device_id = d.id and s.revoked_at is null)`,
       [a.accountId],
@@ -234,10 +246,10 @@ export class Alerts {
     // Held only when no device gets it now; then the price alert is rechecked at release (A-05).
     const held = enabled.length > 0 && enabled.every((p) => p.status === 'held');
     const { rows } = await client.query<{ id: string }>(
-      `insert into alerts (account_id, monitor_id, type, condition_version, seq, observation_id, price_minor, currency, status, first_check, before_state, created_at, settled_at)
+      `insert into alerts (account_id, monitor_id, type, condition_version, seq, observation_id, price_minor, currency, status, first_check, before_state, created_at, settled_at, merged, source_stop_id)
        values ($1, $2, $3, $4,
                (select coalesce(max(seq), 0) + 1 from alerts where monitor_id = $2 and type = $3 and condition_version = $4),
-               $5, $6, $7, $8, $9, $10, $11, $12)
+               $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
        returning id`,
       [
         a.accountId,
@@ -252,6 +264,8 @@ export class Alerts {
         held && !a.firstCheck && a.before ? stateJson(a.before) : null,
         new Date(a.now),
         held ? null : new Date(a.now),
+        a.merged ?? 1,
+        a.sourceStopId ?? null,
       ],
     );
     const alertId = rows[0]?.id as string;
@@ -268,12 +282,80 @@ export class Alerts {
   }
 
   /** One notifier round: time-based alerts, held releases, then sending. */
-  async tick(limit = 100): Promise<{ created: number; settled: number; sent: number; receipts: number }> {
+  async tick(limit = 100): Promise<{ ended: number; created: number; settled: number; sent: number; receipts: number }> {
+    const ended = await this.#sourceStops();
     const created = await this.#timeAlerts();
     const settled = await this.#release(limit);
     const sent = await this.#send(limit);
     const receipts = await this.#receipts();
-    return { created, settled, sent, receipts };
+    return { ended, created, settled, sent, receipts };
+  }
+
+  /**
+   * F-14, F-15: applies each recorded stop of our source once it takes effect. Monitors in its scope
+   * that are running or paused end with reason 'source'; their scheduled checks and unsent alerts are
+   * dropped; each affected account gets one 'source' alert. Records are kept (P-KEEP-ENDED).
+   */
+  async #sourceStops(): Promise<number> {
+    if (this.#sourceId === null) return 0;
+    const now = this.#now();
+    const { rows: due } = await this.#pool.query<{ id: string }>(
+      `select id from source_stops where source = $1 and processed_at is null and lifted_at is null and effective_at <= $2 order by effective_at`,
+      [this.#sourceId, new Date(now)],
+    );
+    let total = 0;
+    for (const { id } of due) {
+      await this.#transaction(async (client) => {
+        const stop = (
+          await client.query<{ routes: string[] | null }>(`select routes from source_stops where id = $1 and processed_at is null and lifted_at is null for update`, [id])
+        ).rows[0];
+        if (!stop) return; // another worker got it, or it was lifted meanwhile
+        const { rows: ended } = await client.query<{ id: string; account_id: string; query_key_id: string; created_at: Date; version: number }>(
+          `update monitors m set status = 'ended', end_reason = 'source', ended_at = $1
+             from query_keys q
+            where q.id = m.query_key_id and m.status in ('active', 'paused')
+              and ($2::text[] is null or (q.origin || '-' || q.destination) = any($2::text[]))
+           returning m.id, m.account_id, m.query_key_id, m.created_at,
+                     (select c.version from conditions c where c.monitor_id = m.id and c.is_current) as version`,
+          [new Date(now), stop.routes],
+        );
+        const ids = ended.map((m) => m.id);
+        await client.query(
+          `update deliveries set status = 'cancelled', release_at = null
+            where status in ('held', 'queued') and alert_id in (select id from alerts where monitor_id = any($1::uuid[]))`,
+          [ids],
+        );
+        await client.query(`update alerts set status = 'cancelled', settled_at = $2 where monitor_id = any($1::uuid[]) and status = 'held'`, [ids, new Date(now)]);
+        await client.query(
+          `update query_keys q set next_check_at = null
+            where q.id = any($1::uuid[]) and not exists (select 1 from monitors m where m.query_key_id = q.id and m.status = 'active')`,
+          [[...new Set(ended.map((m) => m.query_key_id))]],
+        );
+        const byAccount = new Map<string, typeof ended>();
+        for (const m of ended) byAccount.set(m.account_id, [...(byAccount.get(m.account_id) ?? []), m]);
+        for (const [accountId, list] of byAccount) {
+          const first = [...list].sort((a, b) => a.created_at.getTime() - b.created_at.getTime() || a.id.localeCompare(b.id))[0];
+          if (!first) continue;
+          await this.#create(client, {
+            monitorId: first.id,
+            accountId,
+            type: 'source',
+            version: first.version,
+            now,
+            firstCheck: false,
+            observationId: null,
+            priceMinor: null,
+            currency: null,
+            before: null,
+            merged: list.length,
+            sourceStopId: id,
+          });
+        }
+        await client.query(`update source_stops set processed_at = $2, ended = $3 where id = $1`, [id, new Date(now), ended.length]);
+        total += ended.length;
+      });
+    }
+    return total;
   }
 
   /** A-08 (no valid price for P-OUTAGE) and P-EXPIRY-NOTICE, once each. */
@@ -362,7 +444,8 @@ export class Alerts {
     let outcome: 'done' | 'cancelled';
     let delivered: number | null = null;
     const active = m !== undefined && m.status === 'active' && m.expires_at.getTime() > now;
-    if (!m || !active) outcome = 'cancelled'; // DS-05, A-05: paused or ended monitors never push
+    if (a.type === 'source') outcome = 'done'; // F-15: it is about the monitors having ended
+    else if (!m || !active) outcome = 'cancelled'; // DS-05, A-05: paused or ended monitors never push
     else if (a.first_check) outcome = 'done'; // A-12: nobody confirmed seeing it within a minute
     else if (a.type === 'price') {
       if (m.version !== a.condition_version || !a.before_state) outcome = 'cancelled'; // A-03: an old condition no longer alerts
@@ -410,8 +493,8 @@ export class Alerts {
       `select d.id, d.alert_id, a.monitor_id, a.type, dv.push_provider as provider, dv.push_token as token, d.attempts, d.created_at, d.device_id,
               (dv.notifications = 'granted' and dv.push_token is not null and
                case a.type when 'price' then acc.notify_price when 'available' then acc.notify_available
-                           when 'expiring' then acc.notify_expiring else acc.notify_outage end) as deliverable,
-              (m.status = 'active' and m.expires_at > $1) as monitor_active
+                           when 'expiring' then acc.notify_expiring when 'outage' then acc.notify_outage else true end) as deliverable,
+              (a.type = 'source' or (m.status = 'active' and m.expires_at > $1)) as monitor_active
          from deliveries d
          join alerts a on a.id = d.alert_id
          join devices dv on dv.id = d.device_id

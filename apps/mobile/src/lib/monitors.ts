@@ -94,8 +94,8 @@ export interface MonitorList {
   readonly monitors: readonly Monitor[];
   readonly counts: { readonly open: number; readonly ended: number };
   readonly max: number;
-  /** F-11: down while every recent request to the source failed. */
-  readonly source: { readonly state: 'ok' | 'down'; readonly since: string | null };
+  /** F-11: down while every recent request to the source failed; F-16: stopped once the whole source ended (B1a, C1c). */
+  readonly source: { readonly state: 'ok' | 'down' | 'stopped'; readonly since: string | null; readonly name?: string };
 }
 
 export interface MonitorRequest extends RouteQuery {
@@ -141,6 +141,8 @@ export type SubmitOutcome =
   | { readonly kind: 'duplicate'; readonly monitorId: string }
   | { readonly kind: 'limit'; readonly max: number }
   | { readonly kind: 'invalid'; readonly problems: readonly string[] }
+  /** F-16: no usable source; C1c, the draft stays. */
+  | { readonly kind: 'stopped' }
   | { readonly kind: 'refused'; readonly error: ApiError }
   /** No answer: the monitor may or may not exist. Retry with the same key (M-09, R-16). */
   | { readonly kind: 'unknown'; readonly error: ApiError };
@@ -153,6 +155,7 @@ export async function submitMonitor(token: string, key: string, body: MonitorReq
     const error = e instanceof ApiError ? e : new ApiError(0, 'network');
     if (error.code === 'monitor_duplicate') return { kind: 'duplicate', monitorId: String(error.detail.monitorId) };
     if (error.code === 'monitor_limit') return { kind: 'limit', max: Number(error.detail.max) };
+    if (error.code === 'source_stopped') return { kind: 'stopped' };
     if (error.code === 'invalid_monitor') return { kind: 'invalid', problems: (error.detail.problems as string[] | undefined) ?? [] };
     if (error.unanswered || error.status >= 500) return { kind: 'unknown', error };
     return { kind: 'refused', error };

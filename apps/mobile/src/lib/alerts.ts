@@ -12,7 +12,8 @@ import { expoPushToken, permission, type Permission } from './notify';
 import { prefs } from './prefs';
 import { useSession } from './session';
 
-export type AlertType = 'price' | 'available' | 'expiring' | 'outage';
+/** source: F-15, the source stopped and ended `merged` monitors at once. */
+export type AlertType = 'price' | 'available' | 'expiring' | 'outage' | 'source';
 
 export interface AlertView {
   readonly id: string;
@@ -66,6 +67,7 @@ export const alertTime = (a: AlertView) => Date.parse(a.delivery?.sentAt ?? a.cr
 export function alertTitle(a: AlertView): string {
   if (a.type === 'available') return t('e.type.available');
   if (a.type === 'outage') return t('e.type.outage');
+  if (a.type === 'source') return t('push.sourceStopped.title');
   if (a.type === 'expiring') return t('e.type.expiring', { date: formatDay(a.route.departDate) });
   if (a.condition.type === 'drop') return t('e.type.drop', { pct: `${a.condition.dropPercent ?? 0}%` });
   return t(a.condition.type === 'target' ? 'e.type.target' : 'e.type.any');
@@ -88,6 +90,7 @@ export function pushText(a: AlertView, previous: number | null): { title: string
     previousMinor: previous,
     source: a.source,
     atMs: Date.parse(a.settledAt ?? a.createdAt),
+    merged: a.merged,
   });
 }
 

@@ -313,7 +313,10 @@ describe('other alert types (A-07, A-08, P-EXPIRY-NOTICE)', () => {
     const b = await monitor(auth, undefined, { destination: 'ICN' });
     await check(START, 210_000);
     await check(START + 12 * HOUR, { kind: 'error' });
-    const sourceOf = async () => (await inject(auth, 'GET', '/v1/monitors')).json<{ source: unknown }>().source;
+    const sourceOf = async () => {
+      const { name: _name, ...rest } = (await inject(auth, 'GET', '/v1/monitors')).json<{ source: { name: string } }>().source;
+      return rest;
+    };
     expect(await sourceOf()).toEqual({ state: 'ok', since: null }); // 2 requests: under the threshold
     await check(START + 12 * HOUR + 30 * MIN, { kind: 'error' });
     expect(await sourceOf()).toEqual({ state: 'down', since: new Date(START + 12 * HOUR).toISOString() });
@@ -335,7 +338,7 @@ describe('other alert types (A-07, A-08, P-EXPIRY-NOTICE)', () => {
     const auth = await device();
     await monitor(auth);
     for (let i = 0; i < 4; i += 1) await check(START + i * 20 * MIN, { kind: 'error' });
-    expect((await inject(auth, 'GET', '/v1/monitors')).json<{ source: unknown }>().source).toEqual({ state: 'ok', since: null });
+    expect((await inject(auth, 'GET', '/v1/monitors')).json<{ source: unknown }>().source).toEqual({ state: 'ok', since: null, name: '示例数据源' });
   });
 
   it('warns 24 h before expiry, once', async () => {

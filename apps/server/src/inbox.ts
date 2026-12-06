@@ -147,12 +147,13 @@ export class Inbox {
       currency: string | null;
       start_price_minor: string | null;
       previous_minor: string | null;
+      merged: number;
       at: Date;
       timezone: string;
     }>(
       `select d.id as delivery_id, a.type, q.origin, q.destination, to_char(q.depart_date, 'YYYY-MM-DD') as depart_date,
               c.type as ctype, c.target_minor, c.drop_percent, coalesce(a.delivered_price_minor, a.price_minor) as amount_minor, a.currency,
-              m.start_price_minor, coalesce(a.settled_at, a.created_at) as at, dv.timezone,
+              m.start_price_minor, a.merged, coalesce(a.settled_at, a.created_at) as at, dv.timezone,
               (select coalesce(b.delivered_price_minor, b.price_minor) from alerts b
                 where b.monitor_id = a.monitor_id and b.type = 'price' and b.status = 'done' and b.created_at < a.created_at
                 order by b.created_at desc limit 1) as previous_minor
@@ -183,6 +184,7 @@ export class Inbox {
           source: this.#source,
           atMs: r.at.getTime(),
           timeZone: r.timezone,
+          merged: r.merged,
         }),
       ]),
     );

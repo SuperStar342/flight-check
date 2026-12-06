@@ -1,10 +1,11 @@
 // F-11 数据源整体状态：按最近 P-SOURCE-DOWN 内的请求判定异常与恢复，记下异常时段。
+// F-16：整个来源已登记终止（F-13）时状态为 stopped，优先于异常。
 import { DEFAULT_SOURCE_HEALTH, sourceVerdict, type SourceHealthParams } from '@flightcheck/domain';
 import type { Pool } from 'pg';
 
 export interface SourceState {
-  readonly state: 'ok' | 'down';
-  /** When the current outage started; null while ok. */
+  readonly state: 'ok' | 'down' | 'stopped';
+  /** When the current outage started, or when the stop took effect; null while ok. */
   readonly since: string | null;
 }
 
@@ -51,6 +52,14 @@ export class SourceStatus {
   }
 
   async current(): Promise<SourceState> {
+    // F-16: a whole-source stop in effect and not lifted. Another source connected means another id, so it no longer applies.
+    const stop = (
+      await this.#pool.query<{ effective_at: Date }>(
+        `select effective_at from source_stops where source = $1 and routes is null and lifted_at is null and effective_at <= $2 order by effective_at limit 1`,
+        [this.#source, new Date(this.#now())],
+      )
+    ).rows[0];
+    if (stop) return { state: 'stopped', since: stop.effective_at.toISOString() };
     const { rows } = await this.#pool.query<{ started_at: Date }>(`select started_at from source_outages where source = $1 and ended_at is null`, [this.#source]);
     const open = rows[0];
     return open ? { state: 'down', since: open.started_at.toISOString() } : { state: 'ok', since: null };

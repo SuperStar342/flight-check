@@ -4,7 +4,7 @@ import type { AlertItemProps } from '@/components/AlertItem';
 import { alertPrice, alertTime, alertTitle, type AlertView } from './alerts';
 import { absTime, conditionNote, formatDay, price } from './format';
 
-const ICONS: Record<AlertView['type'], IconName> = { price: 'trend-down', available: 'price', expiring: 'calendar', outage: 'warning' };
+const ICONS: Record<AlertView['type'], IconName> = { price: 'trend-down', available: 'price', expiring: 'calendar', outage: 'warning', source: 'source' };
 
 export function alertItemProps(a: AlertView, onPress?: () => void): AlertItemProps {
   const cur = a.currency ?? 'CNY';
@@ -20,13 +20,16 @@ export function alertItemProps(a: AlertView, onPress?: () => void): AlertItemPro
   const date = formatDay(a.route.departDate);
   // A-05: checked again after quiet hours and the price had come back up.
   const cancelled = a.status === 'cancelled';
+  // F-15: one alert for several monitors names none of their routes.
+  const several = a.type === 'source' && a.merged >= 2;
   return {
     unread: a.readAt === null && a.status !== 'held' && !cancelled,
     icon: cancelled ? 'alert-off' : ICONS[a.type],
     title: alertTitle(a),
-    from: a.route.origin.iata,
-    to: a.route.destination.iata,
-    body: cancelled && a.priceMinor !== null ? t('e.quiet.expired', { price: price(a.priceMinor, cur) }) : a.type === 'price' ? `${date} · ${conditionNote(cond, cur)}` : date,
+    ...(several ? {} : { from: a.route.origin.iata, to: a.route.destination.iata }),
+    body: several
+      ? t('push.sourceStopped.body', { n: a.merged })
+      : cancelled && a.priceMinor !== null ? t('e.quiet.expired', { price: price(a.priceMinor, cur) }) : a.type === 'price' ? `${date} · ${conditionNote(cond, cur)}` : date,
     ...(amount !== null && !cancelled ? { price: price(amount, cur) } : {}),
     time: a.delivery?.delayed ? t('e.time.quiet', { absTime: when }) : t('e.time', { absTime: when, tz }),
     source: a.source || t('common.source.placeholder'),

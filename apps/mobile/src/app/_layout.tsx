@@ -8,6 +8,8 @@ import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AlertsBridge } from '@/components/AlertsBridge';
 import { BookingReturn } from '@/components/BookingReturn';
+import { UpgradeGate } from '@/components/UpgradeGate';
+import { ApiError } from '@/lib/api';
 import { OnboardingProvider, useOnboarding } from '@/lib/onboarding';
 import { showGallery } from '@/lib/flags';
 import { useAppFonts } from '@/theme/fonts';
@@ -48,6 +50,7 @@ function Routes() {
       </Stack>
       {done ? <AlertsBridge /> : null}
       {done ? <BookingReturn /> : null}
+      <UpgradeGate ask={done} />
     </>
   );
 }
@@ -63,7 +66,10 @@ function useAppFocus() {
 
 export default function RootLayout() {
   const ready = useAppFonts();
-  const [client] = useState(() => new QueryClient());
+  // V-03: an outdated app does not retry; A10 is already up.
+  const [client] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: (n, error) => !(error instanceof ApiError && error.status === 426) && n < 3 } } }),
+  );
   useAppFocus();
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();

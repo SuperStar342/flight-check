@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.ts';
 import { loadConfig } from '../src/config.ts';
 import { migrate } from '../src/migrate.ts';
+import { compareVersions } from '../src/version-gate.ts';
 import { createTestDatabase, type TestDatabase } from './database.ts';
 
 const device = { platform: 'ios', appVersion: '0.1.0', timezone: 'Asia/Shanghai', locale: 'zh-CN' };
@@ -159,5 +160,50 @@ describe('errors', () => {
   it('answers unknown paths', async () => {
     const res = await app.inject({ url: '/nope' });
     expect([res.statusCode, res.json()]).toEqual([404, { error: { code: 'not_found' } }]);
+  });
+});
+
+describe('minimum app version (V-01, V-06)', () => {
+  const floors = {
+    MIN_VERSION_ANDROID: '1.2.0',
+    STORE_URL_ANDROID: 'https://play.google.com/store/apps/details?id=example.flightcheck',
+  };
+  const gated = () => buildApp({ config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: db.url, ...floors }), pool: db.pool, now: () => clock });
+  const ask = (instance: FastifyInstance, headers: Record<string, string>, url = '/v1/version') => instance.inject({ method: 'GET', url, headers });
+
+  it('compares dotted versions part by part', () => {
+    expect(compareVersions('1.2', '1.2.0')).toBe(0);
+    expect(compareVersions('1.10.0', '1.9.9')).toBe(1);
+    expect(compareVersions('0.9', '1')).toBe(-1);
+  });
+
+  it('answers a too-old version with its own code and the store page, and does nothing else', async () => {
+    const instance = gated();
+    const old = await ask(instance, { 'x-app-platform': 'android', 'x-app-version': '1.1.9' });
+    expect([old.statusCode, old.json()]).toEqual([426, { error: { code: 'app_too_old', minVersion: '1.2.0', storeUrl: floors.STORE_URL_ANDROID } }]);
+    // No business processing: an old app cannot even sign up.
+    const signup = await instance.inject({ method: 'POST', url: '/v1/sessions/anonymous', headers: { 'x-app-platform': 'android', 'x-app-version': '1.0.0' }, payload: device });
+    expect(signup.statusCode).toBe(426);
+    expect((await db.pool.query('select 1 from accounts')).rowCount).toBe(0);
+  });
+
+  it('lets through the floor and above, other platforms, and requests without a version', async () => {
+    const instance = gated();
+    for (const headers of [
+      { 'x-app-platform': 'android', 'x-app-version': '1.2' },
+      { 'x-app-platform': 'android', 'x-app-version': '2.0.0' },
+      { 'x-app-platform': 'ios', 'x-app-version': '0.1.0' }, // no iOS floor set
+      { 'x-app-platform': 'web', 'x-app-version': '0.1.0' },
+      { 'x-app-platform': 'android', 'x-app-version': 'garbage' },
+      {},
+    ]) {
+      expect((await ask(instance, headers)).statusCode).toBe(200);
+    }
+    expect((await ask(instance, { 'x-app-platform': 'android', 'x-app-version': '0.1.0' }, '/health')).statusCode).toBe(200);
+  });
+
+  it('refuses a floor without a store page', () => {
+    expect(() => loadConfig({ NODE_ENV: 'test', DATABASE_URL: 'x', MIN_VERSION_IOS: '1.0.0' })).toThrow();
+    expect(() => loadConfig({ NODE_ENV: 'test', DATABASE_URL: 'x', MIN_VERSION_IOS: '1.0.0', STORE_URL_IOS: 'http://apps.apple.com/app/x' })).toThrow();
   });
 });

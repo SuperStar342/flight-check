@@ -13,8 +13,8 @@ interface Call {
 
 type Reply = { status: number; json: unknown } | 'abort';
 
-async function mockApi(page: Page, reply: (call: Call, n: number) => Reply): Promise<Call[]> {
-  const calls: Call[] = [];
+async function mockApi(page: Page, reply: (call: Call, n: number) => Reply): Promise<Call[] & { versionAsks: number }> {
+  const calls = Object.assign([] as Call[], { versionAsks: 0 });
   await page.route(`${API}/**`, async (route: Route) => {
     const request = route.request();
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
@@ -25,6 +25,11 @@ async function mockApi(page: Page, reply: (call: Call, n: number) => Reply): Pro
     }
     // M4 起 App 会取提醒、登记本机通知状态；同样回空，不计入调用记录。
     if (new URL(request.url()).pathname === '/v1/alerts') return route.fulfill({ status: 200, headers: cors, json: { alerts: [], unread: 0 } });
+    // V-01：看过隐私告知后启动时问一次版本，单独计数（TC-28 要求告知之前一次都没有）。
+    if (new URL(request.url()).pathname === '/v1/version') {
+      calls.versionAsks += 1;
+      return route.fulfill({ status: 200, headers: cors, json: { status: 'ok' } });
+    }
     if (new URL(request.url()).pathname === '/v1/devices/current') return route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-methods': '*' } });
     const call = { method: request.method(), path: new URL(request.url()).pathname, auth: request.headers().authorization, body: request.postDataJSON() as unknown };
     calls.push(call);
@@ -62,11 +67,13 @@ test('nothing leaves the device before the privacy notice (TC-28)', async ({ pag
   const privacy = page.getByRole('link', { name: '继续即表示你已阅读《隐私政策》' });
   await expect(privacy).toBeInViewport();
   await page.waitForTimeout(800);
-  expect(calls).toEqual([]);
+  expect(calls).toHaveLength(0);
+  expect(calls.versionAsks).toBe(0);
   expect(other).toEqual([]);
   await privacy.click();
   await expect(page.getByText('这是草稿')).toBeVisible();
-  expect(calls).toEqual([]);
+  expect(calls).toHaveLength(0);
+  expect(calls.versionAsks).toBe(0);
   await page.getByRole('button', { name: '关闭' }).click();
   await page.getByRole('button', { name: '跳过' }).click();
   await expect(page.getByText('还没有监测')).toBeVisible();
@@ -94,7 +101,7 @@ test('deep links cannot skip onboarding', async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('heading', { name: '记下航线，替你看着价格' })).toBeVisible();
   }
-  expect(calls).toEqual([]);
+  expect(calls).toHaveLength(0);
 });
 
 test('creates one anonymous account with only the declared fields', async ({ page }) => {

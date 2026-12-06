@@ -97,7 +97,12 @@ export default function AlertDetail() {
               onPress={() => router.push({ pathname: '/monitor/[id]', params: { id: alert.monitorId, book: '1' } })}
             />
           ) : null}
-          <Button variant="secondary" label={t('e7.detail')} onPress={() => router.push({ pathname: '/monitor/[id]', params: { id: alert.monitorId } })} />
+          {alert.type === 'source' && alert.merged >= 2 ? (
+            // F-15: several monitors ended together; they are all in B9.
+            <Button variant="secondary" label={t('b1a.empty.action', { n: alert.merged })} onPress={() => router.push({ pathname: '/', params: { tab: 'ended' } })} />
+          ) : (
+            <Button variant="secondary" label={t('e7.detail')} onPress={() => router.push({ pathname: '/monitor/[id]', params: { id: alert.monitorId } })} />
+          )}
         </>
       }
     >
